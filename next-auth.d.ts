@@ -7,7 +7,7 @@ declare module "next-auth" {
       id?: string | null;
       regNo?: string | null;
       phone?: string | null;
-      roles?: (typeof roles.$inferSelect)[];
+      roles?: Omit<typeof roles.$inferSelect, "createdAt" | "updatedAt">[];
     } & DefaultSession["user"];
   }
 }

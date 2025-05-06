@@ -1,14 +1,55 @@
 import type { AdapterAccountType } from "next-auth/adapters";
 import { accounts, roles, users } from "./drizzle/schema";
+import Credentials from "next-auth/providers/credentials";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import Google from "next-auth/providers/google";
+import { compareData } from "./lib/utils";
+import { eq, and } from "drizzle-orm";
 import { db } from "./drizzle/db";
 import NextAuth from "next-auth";
-import { eq } from "drizzle-orm";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: DrizzleAdapter(db),
-  providers: [Google],
+  providers: [
+    Credentials({
+      credentials: {
+        regNo: {
+          type: "text",
+          label: "Registration Number",
+          placeholder: "2022-00-0000",
+        },
+        password: {
+          type: "password",
+          label: "Password",
+          placeholder: "*****",
+        },
+      },
+      authorize: async (credentials) => {
+        if (!credentials?.regNo || !credentials?.password) return null;
+        const res = await db.query.users.findFirst({
+          where: and(eq(users.regNo, credentials.regNo as string)),
+          columns: {
+            id: true,
+            email: true,
+            name: true,
+            image: true,
+            password: true,
+            phone: true,
+            regNo: true,
+          },
+        });
+        if (res) {
+          if (!res?.password) return null;
+          if (compareData(credentials.password as string, res.password)) {
+            const { password, ...safeUser } = res;
+            return safeUser;
+          }
+        }
+        return null;
+      },
+    }),
+    Google,
+  ],
   trustHost: true,
   session: { strategy: "jwt" },
   callbacks: {
@@ -53,7 +94,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
     async jwt({ trigger, session, user, token }) {
       if (user) {
-        console.log(user);
         //@ts-expect-error no defined type
         if (!user?.roles || !user?.id || !user?.regNo || !user?.phone) {
           const present = await db.query.users.findFirst({
@@ -70,7 +110,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                   userId: false,
                 },
                 with: {
-                  role: true,
+                  role: {
+                    columns: {
+                      createdAt: false,
+                      updatedAt: false,
+                    },
+                  },
                 },
               },
             },
@@ -80,7 +125,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             if (present?.regNo) token.id = present.regNo;
             if (present?.phone) token.id = present.phone;
             if (present?.userRoles) {
-              const userRoles: (typeof roles.$inferSelect)[] = [];
+              const userRoles: Omit<
+                typeof roles.$inferSelect,
+                "createdAt" | "updatedAt"
+              >[] = [];
               present.userRoles.forEach(({ role }) => {
                 userRoles.push(role);
               });

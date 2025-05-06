@@ -8,6 +8,9 @@ import {
   integer,
   varchar,
   uniqueIndex,
+  serial,
+  json,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
 
@@ -17,12 +20,21 @@ export const users = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => crypto.randomUUID()),
-    regNo: varchar("regNo", { length: 20 }).unique(),
     name: text("name"),
+    regNo: varchar("regNo", { length: 20 }).unique(),
     email: text("email").unique(),
     phone: varchar("phone", { length: 20 }).unique(),
     emailVerified: timestamp("emailVerified", { mode: "date" }),
     image: text("image"),
+    password: text("password"),
+    programmeId: text("programmeId").references(() => programmes.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
+    hostelId: text("hostelId").references(() => hostels.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt")
       .defaultNow()
@@ -112,10 +124,12 @@ export const authenticators = pgTable(
 );
 
 export const roles = pgTable("role", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  name: varchar("name", { length: 20 }).notNull(),
+  name: text("name").notNull().unique().primaryKey(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt")
+    .defaultNow()
+    .notNull()
+    .$onUpdateFn(() => new Date()),
 });
 
 export const userRoles = pgTable(
@@ -129,7 +143,7 @@ export const userRoles = pgTable(
       }),
     roleId: text("roleId")
       .notNull()
-      .references(() => roles.id, {
+      .references(() => roles.name, {
         onDelete: "cascade",
         onUpdate: "cascade",
       }),
@@ -141,13 +155,327 @@ export const userRoles = pgTable(
   })
 );
 
+export const colleges = pgTable("college", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  name: text("name").notNull().unique(),
+  code: varchar("code", { length: 10 }).notNull().unique(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt")
+    .defaultNow()
+    .notNull()
+    .$onUpdateFn(() => new Date()),
+});
+
+export const departments = pgTable("department", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  name: text("name").notNull(),
+  code: varchar("code", { length: 10 }).notNull(),
+  collegeId: text("collegeId")
+    .notNull()
+    .references(() => colleges.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt")
+    .defaultNow()
+    .notNull()
+    .$onUpdateFn(() => new Date()),
+});
+
+export const programmes = pgTable("programme", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  name: text("name").notNull(),
+  code: varchar("code", { length: 10 }).notNull(),
+  years: integer("years").notNull(),
+  departmentId: text("departmentId")
+    .notNull()
+    .references(() => departments.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt")
+    .defaultNow()
+    .notNull()
+    .$onUpdateFn(() => new Date()),
+});
+
+export const categories = pgTable("category", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 20 }),
+  image: json("image").$type<{
+    url: string;
+    blur: string | null;
+    width: number | null;
+    height: number | null;
+  }>(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt")
+    .defaultNow()
+    .notNull()
+    .$onUpdateFn(() => new Date()),
+});
+
+export const posts = pgTable("post", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  media: jsonb("media").$type<{
+    [key: number]: {
+      url: string;
+      blur: string | null;
+      width: number | null;
+      height: number | null;
+    };
+  }>(),
+  type: varchar("type", { length: 20 })
+    .notNull()
+    .$type<
+      "news" | "college" | "department" | "class" | "special" | "category"
+    >(),
+  title: text("title"),
+  content: text("content"),
+  availability: boolean("availability").notNull().default(true),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt")
+    .defaultNow()
+    .notNull()
+    .$onUpdateFn(() => new Date()),
+});
+
+export const postCategories = pgTable(
+  "post-category",
+  {
+    postId: text("postId")
+      .notNull()
+      .references(() => posts.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    categoryId: integer("categoryId")
+      .notNull()
+      .references(() => categories.id, {
+        onDelete: "restrict",
+        onUpdate: "cascade",
+      }),
+  },
+  ({ postId, categoryId }) => ({
+    compositePK: primaryKey({
+      columns: [postId, categoryId],
+    }),
+  })
+);
+
+export const hostels = pgTable("hostel", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  name: text("name").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt")
+    .defaultNow()
+    .notNull()
+    .$onUpdateFn(() => new Date()),
+});
+
+export const hostelLeaders = pgTable(
+  "hostel-leader",
+  {
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, {
+        onDelete: "restrict",
+        onUpdate: "cascade",
+      }),
+    hostelId: text("hostelId")
+      .notNull()
+      .references(() => hostels.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+  },
+  ({ userId, hostelId }) => ({
+    compositePK: primaryKey({
+      columns: [userId, hostelId],
+    }),
+  })
+);
+
+export const postHostels = pgTable(
+  "post-hostels",
+  {
+    postId: text("postId")
+      .notNull()
+      .references(() => posts.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    hostelId: text("hostelId")
+      .notNull()
+      .references(() => hostels.id, {
+        onDelete: "restrict",
+        onUpdate: "cascade",
+      }),
+  },
+  ({ postId, hostelId }) => ({
+    compositePK: primaryKey({
+      columns: [postId, hostelId],
+    }),
+  })
+);
+
+export const postColleges = pgTable(
+  "post-colleges",
+  {
+    postId: text("postId")
+      .notNull()
+      .references(() => posts.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    collegeId: text("collegeId")
+      .notNull()
+      .references(() => colleges.id, {
+        onDelete: "restrict",
+        onUpdate: "cascade",
+      }),
+  },
+  ({ postId, collegeId }) => ({
+    compositePK: primaryKey({
+      columns: [postId, collegeId],
+    }),
+  })
+);
+
+export const postDepartments = pgTable(
+  "post-departments",
+  {
+    postId: text("postId")
+      .notNull()
+      .references(() => posts.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    departmentId: text("departmentId")
+      .notNull()
+      .references(() => departments.id, {
+        onDelete: "restrict",
+        onUpdate: "cascade",
+      }),
+  },
+  ({ postId, departmentId }) => ({
+    compositePK: primaryKey({
+      columns: [postId, departmentId],
+    }),
+  })
+);
+
+export const postProgrammes = pgTable(
+  "post-programmes",
+  {
+    postId: text("postId")
+      .notNull()
+      .references(() => posts.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    programmeId: text("programmeId")
+      .notNull()
+      .references(() => programmes.id, {
+        onDelete: "restrict",
+        onUpdate: "cascade",
+      }),
+  },
+  ({ postId, programmeId }) => ({
+    compositePK: primaryKey({
+      columns: [postId, programmeId],
+    }),
+  })
+);
+
+export const events = pgTable("event", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  title: text("title").notNull(),
+  content: text("content"),
+  media: jsonb("media").$type<{
+    [key: number]: {
+      url: string;
+      blur: string | null;
+      width: number | null;
+      height: number | null;
+    };
+  }>(),
+  organizers: jsonb("organizers").$type<{
+    [key: number]: {
+      name: string;
+      url: string;
+      image: {
+        url: string;
+        blur: string | null;
+        width: number | null;
+        height: number | null;
+      };
+    };
+  }>(),
+  location: varchar("location", { length: 255 }),
+  date: timestamp("date"),
+  startTime: varchar("startTime", { length: 10 }),
+  endTime: varchar("endTime", { length: 10 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt")
+    .defaultNow()
+    .notNull()
+    .$onUpdateFn(() => new Date()),
+});
+
+export const eventCategories = pgTable(
+  "event-categories",
+  {
+    eventId: text("eventId")
+      .notNull()
+      .references(() => events.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    categoryId: integer("categoryId")
+      .notNull()
+      .references(() => categories.id, {
+        onDelete: "restrict",
+        onUpdate: "cascade",
+      }),
+  },
+  ({ eventId, categoryId }) => ({
+    compositePK: primaryKey({
+      columns: [eventId, categoryId],
+    }),
+  })
+);
+
 // RELATIONS
 
-export const usersRelations = relations(users, ({ many }) => ({
+export const usersRelations = relations(users, ({ one, many }) => ({
   accounts: many(accounts),
   sessions: many(sessions),
   authenticators: many(authenticators),
   userRoles: many(userRoles),
+  hostelLeaders: many(hostelLeaders),
+  programme: one(programmes, {
+    fields: [users.programmeId],
+    references: [programmes.id],
+  }),
+  hostel: one(hostels, {
+    fields: [users.hostelId],
+    references: [hostels.id],
+  }),
 }));
 
 export const accountsRelations = relations(accounts, ({ one }) => ({
@@ -182,6 +510,131 @@ export const userRolesRelations = relations(userRoles, ({ one }) => ({
   }),
   role: one(roles, {
     fields: [userRoles.roleId],
-    references: [roles.id],
+    references: [roles.name],
+  }),
+}));
+
+export const collegeRelations = relations(colleges, ({ many }) => ({
+  departments: many(departments),
+  postColleges: many(postColleges),
+}));
+
+export const departmentRelations = relations(departments, ({ one, many }) => ({
+  college: one(colleges, {
+    fields: [departments.collegeId],
+    references: [colleges.id],
+  }),
+  programmes: many(programmes),
+  postDepartments: many(postDepartments),
+}));
+
+export const programmeRelations = relations(programmes, ({ one, many }) => ({
+  department: one(departments, {
+    fields: [programmes.departmentId],
+    references: [departments.id],
+  }),
+  users: many(users),
+}));
+
+export const categoryRelations = relations(categories, ({ many }) => ({
+  posts: many(postCategories),
+  events: many(eventCategories),
+}));
+
+export const postCategoryRelatipns = relations(postCategories, ({ one }) => ({
+  post: one(posts, {
+    fields: [postCategories.postId],
+    references: [posts.id],
+  }),
+  category: one(categories, {
+    fields: [postCategories.categoryId],
+    references: [categories.id],
+  }),
+}));
+
+export const postRelations = relations(posts, ({ many }) => ({
+  postCategories: many(postCategories),
+  postHostels: many(postHostels),
+  postColleges: many(postColleges),
+  postDepartments: many(postDepartments),
+  postProgrammes: many(postProgrammes),
+}));
+
+export const hostelRelations = relations(hostels, ({ many }) => ({
+  users: many(users),
+  posts: many(postHostels),
+  leaders: many(hostelLeaders),
+}));
+
+export const hostelLeaderRelations = relations(hostelLeaders, ({ one }) => ({
+  user: one(users, {
+    fields: [hostelLeaders.userId],
+    references: [users.id],
+  }),
+  hostel: one(hostels, {
+    fields: [hostelLeaders.hostelId],
+    references: [hostels.id],
+  }),
+}));
+
+export const postHostelRelatipns = relations(postHostels, ({ one }) => ({
+  post: one(posts, {
+    fields: [postHostels.postId],
+    references: [posts.id],
+  }),
+  hostel: one(hostels, {
+    fields: [postHostels.hostelId],
+    references: [hostels.id],
+  }),
+}));
+
+export const postCollegeRelatipns = relations(postColleges, ({ one }) => ({
+  post: one(posts, {
+    fields: [postColleges.postId],
+    references: [posts.id],
+  }),
+  college: one(colleges, {
+    fields: [postColleges.collegeId],
+    references: [colleges.id],
+  }),
+}));
+
+export const postDepartmentRelatipns = relations(
+  postDepartments,
+  ({ one }) => ({
+    post: one(posts, {
+      fields: [postDepartments.postId],
+      references: [posts.id],
+    }),
+    department: one(departments, {
+      fields: [postDepartments.departmentId],
+      references: [departments.id],
+    }),
+  })
+);
+
+export const postProgrammeRelatipns = relations(postProgrammes, ({ one }) => ({
+  post: one(posts, {
+    fields: [postProgrammes.postId],
+    references: [posts.id],
+  }),
+  programme: one(programmes, {
+    fields: [postProgrammes.programmeId],
+    references: [programmes.id],
+  }),
+}));
+
+export const eventsRelations = relations(events, ({ many }) => ({
+  categories: many(eventCategories),
+}));
+
+export const eventCategoryRelations = relations(eventCategories, ({ one }) => ({
+  event: one(events, {
+    fields: [eventCategories.eventId],
+    references: [events.id],
+  }),
+  category: one(categories, {
+    fields: [eventCategories.categoryId],
+    references: [categories.id],
   }),
 }));
