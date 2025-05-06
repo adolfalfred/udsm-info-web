@@ -1,16 +1,14 @@
-import { auth } from "@/auth";
 import deleteRequest from "./delete";
-import getRequest from "./get";
 import patchRequest from "./update";
+import getRequest from "./get";
+import { auth } from "@/auth";
 
 export async function GET(
   _request: Request,
   props: { params: Promise<{ id: string }> }
 ) {
-  const params = await props.params;
-  const newId = Number(params.id);
-  if (isNaN(newId)) return new Response(`Invalid id!`, { status: 400 });
-  return getRequest(newId);
+  const { id } = await props.params;
+  return getRequest(id);
 }
 
 export async function PATCH(
@@ -19,10 +17,8 @@ export async function PATCH(
 ) {
   const session = await auth();
   if (!session) return new Response("Login to continue!", { status: 401 });
-  const params = await props.params;
-  const newId = Number(params.id);
-  if (isNaN(newId)) return new Response(`Invalid id!`, { status: 400 });
-  return patchRequest(request, newId);
+  const { id } = await props.params;
+  return patchRequest(request, id);
 }
 
 export async function DELETE(
@@ -31,8 +27,6 @@ export async function DELETE(
 ) {
   const session = await auth();
   if (!session) return new Response("Login to continue!", { status: 401 });
-  const params = await props.params;
-  const newId = Number(params.id);
-  if (isNaN(newId)) return new Response(`Invalid id!`, { status: 400 });
-  return deleteRequest(newId);
+  const { id } = await props.params;
+  return deleteRequest(id);
 }

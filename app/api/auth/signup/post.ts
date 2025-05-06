@@ -12,7 +12,6 @@ export default async function postRequest(request: Request) {
     const missingFields = [];
     if (!e?.name) missingFields.push("Name");
     if (!e?.regNo) missingFields.push("Registration Number");
-    if (!e?.regNo) missingFields.push("Registration Number");
     if (!e?.password) missingFields.push("Password");
     if (missingFields.length > 0) {
       const formattedFields =

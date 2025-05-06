@@ -64,6 +64,15 @@ export default async function getRequest(request: NextRequest) {
       );
     if (err instanceof TypeError)
       return new Response(err.message, { status: 400 });
+    if (err instanceof Error) {
+      if (err?.message && err.message.includes("uplicate"))
+        return new Response("Duplicate entry!", {
+          status: 400,
+        });
+      return new Response(err?.message || "Data query failed!", {
+        status: 400,
+      });
+    }
     return new Response("Fetch failed!", { status: 500 });
   }
 }

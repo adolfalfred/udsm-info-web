@@ -209,7 +209,7 @@ export const programmes = pgTable("programme", {
 
 export const categories = pgTable("category", {
   id: serial("id").primaryKey(),
-  name: varchar("name", { length: 20 }),
+  name: varchar("name", { length: 20 }).unique(),
   image: json("image").$type<{
     url: string;
     blur: string | null;
