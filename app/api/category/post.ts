@@ -68,7 +68,10 @@ export default async function postRequest(request: Request) {
           .update(categories)
           .set({ image: { url, blur, width, height } })
           .where(eq(categories.id, res[0].id));
-      } else return new Response("Failed to upload image!", { status: 201 });
+      } else {
+        revalidatePath("/", "layout");
+        return new Response("Failed to upload image!", { status: 201 });
+      }
     }
 
     revalidatePath("/", "layout");

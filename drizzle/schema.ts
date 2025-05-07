@@ -233,6 +233,7 @@ export const posts = pgTable("post", {
       blur: string | null;
       width: number | null;
       height: number | null;
+      duration: number | null;
     };
   }>(),
   type: varchar("type", { length: 20 })
@@ -412,6 +413,7 @@ export const events = pgTable("event", {
       blur: string | null;
       width: number | null;
       height: number | null;
+      duration: number | null;
     };
   }>(),
   organizers: jsonb("organizers").$type<{
@@ -419,7 +421,7 @@ export const events = pgTable("event", {
       name: string;
       url: string;
       image: {
-        url: string;
+        url: string | null;
         blur: string | null;
         width: number | null;
         height: number | null;
