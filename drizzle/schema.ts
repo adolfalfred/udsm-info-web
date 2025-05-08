@@ -31,10 +31,6 @@ export const users = pgTable(
       onDelete: "restrict",
       onUpdate: "cascade",
     }),
-    hostelId: text("hostelId").references(() => hostels.id, {
-      onDelete: "restrict",
-      onUpdate: "cascade",
-    }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt")
       .defaultNow()
@@ -274,11 +270,12 @@ export const postCategories = pgTable(
   })
 );
 
-export const hostels = pgTable("hostel", {
+export const units = pgTable("unit", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
-  name: text("name").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt")
     .defaultNow()
@@ -286,8 +283,8 @@ export const hostels = pgTable("hostel", {
     .$onUpdateFn(() => new Date()),
 });
 
-export const hostelLeaders = pgTable(
-  "hostel-leader",
+export const unitLeaders = pgTable(
+  "unit-leader",
   {
     userId: text("userId")
       .notNull()
@@ -295,22 +292,45 @@ export const hostelLeaders = pgTable(
         onDelete: "restrict",
         onUpdate: "cascade",
       }),
-    hostelId: text("hostelId")
+    unitId: text("unitId")
       .notNull()
-      .references(() => hostels.id, {
+      .references(() => units.id, {
         onDelete: "cascade",
         onUpdate: "cascade",
       }),
   },
-  ({ userId, hostelId }) => ({
+  ({ userId, unitId }) => ({
     compositePK: primaryKey({
-      columns: [userId, hostelId],
+      columns: [userId, unitId],
     }),
   })
 );
 
-export const postHostels = pgTable(
-  "post-hostels",
+export const unitUsers = pgTable(
+  "unit-user",
+  {
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, {
+        onDelete: "restrict",
+        onUpdate: "cascade",
+      }),
+    unitId: text("unitId")
+      .notNull()
+      .references(() => units.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+  },
+  ({ userId, unitId }) => ({
+    compositePK: primaryKey({
+      columns: [userId, unitId],
+    }),
+  })
+);
+
+export const postUnits = pgTable(
+  "post-units",
   {
     postId: text("postId")
       .notNull()
@@ -318,16 +338,16 @@ export const postHostels = pgTable(
         onDelete: "cascade",
         onUpdate: "cascade",
       }),
-    hostelId: text("hostelId")
+    unitId: text("unitId")
       .notNull()
-      .references(() => hostels.id, {
+      .references(() => units.id, {
         onDelete: "restrict",
         onUpdate: "cascade",
       }),
   },
-  ({ postId, hostelId }) => ({
+  ({ postId, unitId }) => ({
     compositePK: primaryKey({
-      columns: [postId, hostelId],
+      columns: [postId, unitId],
     }),
   })
 );
@@ -405,7 +425,7 @@ export const events = pgTable("event", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
-  title: text("title").notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
   content: text("content"),
   media: jsonb("media").$type<{
     [key: number]: {
@@ -462,6 +482,40 @@ export const eventCategories = pgTable(
   })
 );
 
+export const feedbackTypes = pgTable("feedback-type", {
+  name: varchar("id").primaryKey().unique().notNull(),
+});
+
+export const feedbacks = pgTable("feedback", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  userId: integer("userId")
+    .notNull()
+    .references(() => users.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
+  typeId: varchar("typeId", { length: 255 })
+    .notNull()
+    .references(() => feedbackTypes.name, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+  status: varchar("status", { length: 255 })
+    .notNull()
+    .default("submitted")
+    .$type<"submitted" | "pending" | "reviewed">(),
+  reviewDate: timestamp("reviewDate"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt")
+    .defaultNow()
+    .notNull()
+    .$onUpdateFn(() => new Date()),
+});
+
 // RELATIONS
 
 export const usersRelations = relations(users, ({ one, many }) => ({
@@ -469,14 +523,11 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   sessions: many(sessions),
   authenticators: many(authenticators),
   userRoles: many(userRoles),
-  hostelLeaders: many(hostelLeaders),
+  leadingUnits: many(unitLeaders),
+  subscribedUnits: many(unitUsers),
   programme: one(programmes, {
     fields: [users.programmeId],
     references: [programmes.id],
-  }),
-  hostel: one(hostels, {
-    fields: [users.hostelId],
-    references: [hostels.id],
   }),
 }));
 
@@ -556,37 +607,48 @@ export const postCategoryRelatipns = relations(postCategories, ({ one }) => ({
 
 export const postRelations = relations(posts, ({ many }) => ({
   postCategories: many(postCategories),
-  postHostels: many(postHostels),
+  postUnits: many(postUnits),
   postColleges: many(postColleges),
   postDepartments: many(postDepartments),
   postProgrammes: many(postProgrammes),
 }));
 
-export const hostelRelations = relations(hostels, ({ many }) => ({
-  users: many(users),
-  posts: many(postHostels),
-  leaders: many(hostelLeaders),
+export const unitRelations = relations(units, ({ many }) => ({
+  subscribers: many(unitUsers),
+  posts: many(postUnits),
+  leaders: many(unitLeaders),
 }));
 
-export const hostelLeaderRelations = relations(hostelLeaders, ({ one }) => ({
+export const unitUserRelations = relations(unitUsers, ({ one }) => ({
   user: one(users, {
-    fields: [hostelLeaders.userId],
+    fields: [unitUsers.userId],
     references: [users.id],
   }),
-  hostel: one(hostels, {
-    fields: [hostelLeaders.hostelId],
-    references: [hostels.id],
+  unit: one(units, {
+    fields: [unitUsers.unitId],
+    references: [units.id],
   }),
 }));
 
-export const postHostelRelatipns = relations(postHostels, ({ one }) => ({
+export const unitLeaderRelations = relations(unitLeaders, ({ one }) => ({
+  user: one(users, {
+    fields: [unitLeaders.userId],
+    references: [users.id],
+  }),
+  unit: one(units, {
+    fields: [unitLeaders.unitId],
+    references: [units.id],
+  }),
+}));
+
+export const postUnitRelatipns = relations(postUnits, ({ one }) => ({
   post: one(posts, {
-    fields: [postHostels.postId],
+    fields: [postUnits.postId],
     references: [posts.id],
   }),
-  hostel: one(hostels, {
-    fields: [postHostels.hostelId],
-    references: [hostels.id],
+  unit: one(units, {
+    fields: [postUnits.unitId],
+    references: [units.id],
   }),
 }));
 
@@ -638,5 +700,20 @@ export const eventCategoryRelations = relations(eventCategories, ({ one }) => ({
   category: one(categories, {
     fields: [eventCategories.categoryId],
     references: [categories.id],
+  }),
+}));
+
+export const feedbackTypeRelations = relations(feedbackTypes, ({ many }) => ({
+  feedbacks: many(feedbacks),
+}));
+
+export const feedbackRelations = relations(feedbacks, ({ one }) => ({
+  user: one(users, {
+    fields: [feedbacks.userId],
+    references: [users.id],
+  }),
+  type: one(feedbackTypes, {
+    fields: [feedbacks.typeId],
+    references: [feedbackTypes.name],
   }),
 }));

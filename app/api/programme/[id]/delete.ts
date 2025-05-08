@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 export default async function deleteRequest(id: string) {
   try {
     await db.delete(departments).where(eq(departments.id, id));
-    revalidatePath(`/`);
+    revalidatePath(`/`, "layout");
     return new Response(`${id}`);
   } catch (err) {
     console.log(err);

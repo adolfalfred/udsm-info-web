@@ -1,8 +1,14 @@
+import { eventCategories, events } from "@/drizzle/schema";
+import { bucketName, cloudFrontUrl, s3 } from "@/lib/s3";
 import { NeonDbError } from "@neondatabase/serverless";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import getBlur from "@/lib/getPlaiceholderBlur";
+import getVideoMeta from "@/lib/getVideoMeta";
 import { revalidatePath } from "next/cache";
-import { events } from "@/drizzle/schema";
 import { db } from "@/drizzle/db";
 import { eq } from "drizzle-orm";
+
+type Props = typeof events.$inferInsert;
 
 export default async function patchRequest(request: Request, id: string) {
   try {
@@ -23,13 +29,219 @@ export default async function patchRequest(request: Request, id: string) {
     if (startTime) data.startTime = startTime;
     if (endTime) data.endTime = endTime;
 
-    // const present = await db.query.events.findFirst({
-    //   where: eq(events.id, id),
-    //   columns: {
-    //     media: true,
-    //     organizers: true,
-    //   },
-    // });
+    const categoryLength = e?.get("categoryLength") as string;
+    const categoryIds = Array.from(
+      { length: Number(categoryLength) },
+      (_, i) => {
+        const categoryIdData = e?.get(`category-${i + 1}`) as string | null;
+        const categoryId = isNaN(Number(categoryIdData))
+          ? null
+          : Number(categoryIdData);
+        return { categoryId, eventId: id };
+      }
+    ).filter(
+      (dt): dt is { categoryId: number; eventId: string } => dt !== null
+    );
+    if (categoryIds.length > 0)
+      await db
+        .delete(eventCategories)
+        .where(eq(eventCategories.eventId, id))
+        .then(async () => await db.insert(eventCategories).values(categoryIds));
+
+    const present = await db.query.events.findFirst({
+      where: eq(events.id, id),
+      columns: {
+        media: true,
+        organizers: true,
+      },
+    });
+
+    const mediaLength = e?.get("mediaLength") as string;
+    const media = Array.from({ length: Number(mediaLength) }, (_, i) => {
+      return e?.get(`media-${i + 1}`) as File | string | null;
+    }).filter((dt): dt is File | string => Boolean(dt));
+
+    if (media.length > 0) {
+      const uploads = await Promise.all(
+        media.map(async (file, i) => {
+          if (file instanceof File) {
+            const ext = file ? file.type.split("/")[1] : "octet-stream";
+            if (!file || ext === "octet-stream") return null;
+
+            const getImageData = file.type.startsWith("image/")
+              ? await getBlur("", await file.arrayBuffer())
+              : null;
+
+            const getVideoData = file.type.startsWith("video/")
+              ? await getVideoMeta(file)
+              : null;
+
+            let blur = null;
+            let width = null;
+            let height = null;
+            let duration = null;
+
+            if (getImageData) {
+              blur = getImageData.base64;
+              width = getImageData.width;
+              height = getImageData.height;
+            }
+
+            if (getVideoData) {
+              blur = getVideoData.thumbnail;
+              width = getVideoData.width;
+              height = getVideoData.height;
+              duration = getVideoData.duration;
+            }
+
+            const command = new PutObjectCommand({
+              Bucket: bucketName,
+              Key: `udsm/event/${id}-${i + 1}.${ext}`,
+              Body: Buffer.from(await file.arrayBuffer()),
+              ContentType: file.type,
+            });
+
+            const result = await s3.send(command);
+
+            if (
+              result?.["$metadata"]?.httpStatusCode &&
+              result["$metadata"].httpStatusCode >= 200 &&
+              result["$metadata"].httpStatusCode <= 299
+            ) {
+              const url = `${cloudFrontUrl}/udsm/event/${id}-${i + 1}.${ext}`;
+              return { index: i + 1, url, blur, width, height, duration };
+            }
+          } else if (
+            typeof file === "string" &&
+            present?.media &&
+            present.media[i + 1]
+          ) {
+            return {
+              index: i + 1,
+              url: present.media[i + 1].url,
+              height: present.media[i + 1].height,
+              width: present.media[i + 1].width,
+              blur: present.media[i + 1].blur,
+              duration: present.media[i + 1].duration,
+            };
+          }
+
+          return null;
+        })
+      );
+
+      if (uploads.length > 0) {
+        const files: Props["media"] = {};
+        uploads.forEach((item) => {
+          if (item) {
+            files[item.index] = {
+              url: item.url,
+              blur: item.blur,
+              width: item.width,
+              height: item.height,
+              duration: item.duration,
+            };
+          }
+        });
+        data.media = files;
+      }
+    }
+
+    const organizersLength = e?.get("organizersLength") as string;
+    if (organizersLength.length > 0) {
+      const organizersArray = await Promise.all(
+        Array.from({ length: Number(organizersLength) }, async (_, i) => {
+          const organizersName = e?.get(`organizersName-${i + 1}`) as
+            | string
+            | null;
+          const organizersUrl = e?.get(`organizersUrl-${i + 1}`) as
+            | string
+            | null;
+          const organizersImage = e?.get(
+            `organizersImage-${i + 1}`
+          ) as File | null;
+
+          let blur = null;
+          let width = null;
+          let height = null;
+          if (
+            organizersImage &&
+            organizersImage.type.split("/")[1] !== "octet-stream"
+          ) {
+            const ext = organizersImage.type.split("/")[1];
+            const getImageData = organizersImage.type.startsWith("image/")
+              ? await getBlur("", await organizersImage.arrayBuffer())
+              : null;
+
+            if (getImageData) {
+              blur = getImageData.base64;
+              width = getImageData.width;
+              height = getImageData.height;
+            }
+
+            const command = new PutObjectCommand({
+              Bucket: bucketName,
+              Key: `udsm/event/${res[0].id}-${i + 1}.${ext}`,
+              Body: Buffer.from(await organizersImage.arrayBuffer()),
+              ContentType: organizersImage.type,
+            });
+
+            const result = await s3.send(command);
+
+            if (
+              result?.["$metadata"]?.httpStatusCode &&
+              result["$metadata"].httpStatusCode >= 200 &&
+              result["$metadata"].httpStatusCode <= 299
+            ) {
+              const url = `${cloudFrontUrl}/udsm/event/${res[0].id}-${
+                i + 1
+              }.${ext}`;
+              if (present?.organizers && present.organizers[i + 1])
+                return {
+                  index: i + 1,
+                  name: organizersName || present?.organizers[i + 1].name,
+                  url: organizersUrl || present?.organizers[i + 1].url,
+                  image: {
+                    url: url || present?.organizers[i + 1].image.url,
+                    blur: blur || present?.organizers[i + 1].image.blur,
+                    width: width || present?.organizers[i + 1].image.width,
+                    height: height || present?.organizers[i + 1].image.height,
+                  },
+                };
+              return {
+                index: i + 1,
+                name: organizersName,
+                url: organizersUrl,
+                image: { url, blur, width, height },
+              };
+            }
+          }
+          if (present?.organizers && present.organizers[i + 1])
+            return {
+              index: i + 1,
+              name: organizersName || present?.organizers[i + 1].name,
+              url: organizersUrl || present?.organizers[i + 1].url,
+              image: {
+                url: present?.organizers[i + 1].image.url || null,
+                blur: blur || present?.organizers[i + 1].image.blur,
+                width: width || present?.organizers[i + 1].image.width,
+                height: height || present?.organizers[i + 1].image.height,
+              },
+            };
+          return {
+            index: i + 1,
+            name: organizersName,
+            url: organizersUrl,
+            image: { url: null, blur, width, height },
+          };
+        })
+      );
+
+      const organizersObject = Object.fromEntries(
+        organizersArray.map((org) => [org.index, org])
+      );
+      data.organizers = organizersObject;
+    }
 
     const res = await db
       .update(events)

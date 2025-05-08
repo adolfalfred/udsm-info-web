@@ -1,10 +1,10 @@
+import { eventCategories, events } from "@/drizzle/schema";
 import { bucketName, cloudFrontUrl, s3 } from "@/lib/s3";
 import { NeonDbError } from "@neondatabase/serverless";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import getBlur from "@/lib/getPlaiceholderBlur";
 import getVideoMeta from "@/lib/getVideoMeta";
 import { revalidatePath } from "next/cache";
-import { events } from "@/drizzle/schema";
 import { db } from "@/drizzle/db";
 import { eq } from "drizzle-orm";
 
@@ -58,6 +58,22 @@ export default async function postRequest(request: Request) {
       .insert(events)
       .values(data)
       .returning({ id: events.id });
+
+    const categoryLength = e?.get("categoryLength") as string;
+    const categoryIds = Array.from(
+      { length: Number(categoryLength) },
+      (_, i) => {
+        const categoryIdData = e?.get(`category-${i + 1}`) as string | null;
+        const categoryId = isNaN(Number(categoryIdData))
+          ? null
+          : Number(categoryIdData);
+        return { categoryId, eventId: res[0].id };
+      }
+    ).filter(
+      (dt): dt is { categoryId: number; eventId: string } => dt !== null
+    );
+    if (categoryIds.length > 0)
+      await db.insert(eventCategories).values(categoryIds);
 
     if (media.length > 0) {
       const uploads = await Promise.all(

@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 export default async function deleteRequest(id: string) {
   try {
     await db.delete(colleges).where(eq(colleges.id, id));
-    revalidatePath(`/`);
+    revalidatePath(`/`, "layout");
     return new Response(`${id}`);
   } catch (err) {
     console.log(err);

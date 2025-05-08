@@ -4,7 +4,7 @@ import {
   postCategories,
   postColleges,
   postDepartments,
-  postHostels,
+  postUnits,
   postProgrammes,
   posts,
 } from "@/drizzle/schema";
@@ -55,16 +55,16 @@ export default async function patchRequest(request: Request, id: string) {
         .where(eq(postCategories.postId, id))
         .then(async () => await db.insert(postCategories).values(categoryIds));
 
-    const hostelLength = e?.get("hostelLength") as string;
-    const hostelIds = Array.from({ length: Number(hostelLength) }, (_, i) => {
-      const hostelId = e?.get(`hostelId-${i + 1}`) as string | null;
-      return { hostelId, postId: id };
-    }).filter((dt): dt is { hostelId: string; postId: string } => dt !== null);
-    if (hostelIds.length > 0)
+    const unitLength = e?.get("unitLength") as string;
+    const unitIds = Array.from({ length: Number(unitLength) }, (_, i) => {
+      const unitId = e?.get(`unitId-${i + 1}`) as string | null;
+      return { unitId, postId: id };
+    }).filter((dt): dt is { unitId: string; postId: string } => dt !== null);
+    if (unitIds.length > 0)
       await db
-        .delete(postHostels)
-        .where(eq(postHostels.postId, id))
-        .then(async () => await db.insert(postHostels).values(hostelIds));
+        .delete(postUnits)
+        .where(eq(postUnits.postId, id))
+        .then(async () => await db.insert(postUnits).values(unitIds));
 
     const collegeLength = e?.get("collegeLength") as string;
     const collegeIds = Array.from({ length: Number(collegeLength) }, (_, i) => {
