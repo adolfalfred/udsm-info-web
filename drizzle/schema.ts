@@ -492,7 +492,7 @@ export const feedbacks = pgTable("feedback", {
     .$defaultFn(() => crypto.randomUUID()),
   title: text("title").notNull(),
   description: text("description").notNull(),
-  userId: integer("userId")
+  userId: text("userId")
     .notNull()
     .references(() => users.id, {
       onDelete: "restrict",

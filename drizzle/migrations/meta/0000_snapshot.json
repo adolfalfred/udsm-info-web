@@ -1,5 +1,5 @@
 {
-  "id": "3c07a287-8cc4-41c0-b2c5-9027f7766463",
+  "id": "e79bb422-845b-4359-9b62-3dad71f499d8",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -220,7 +220,15 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "category_name_unique": {
+          "name": "category_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -265,7 +273,22 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "college_name_unique": {
+          "name": "college_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        },
+        "college_code_unique": {
+          "name": "college_code_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "code"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -407,7 +430,7 @@
         },
         "title": {
           "name": "title",
-          "type": "text",
+          "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true
         },
@@ -476,68 +499,35 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.hostel-leader": {
-      "name": "hostel-leader",
+    "public.feedback-type": {
+      "name": "feedback-type",
       "schema": "",
       "columns": {
-        "userId": {
-          "name": "userId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "hostelId": {
-          "name": "hostelId",
-          "type": "text",
-          "primaryKey": false,
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
           "notNull": true
         }
       },
       "indexes": {},
-      "foreignKeys": {
-        "hostel-leader_userId_user_id_fk": {
-          "name": "hostel-leader_userId_user_id_fk",
-          "tableFrom": "hostel-leader",
-          "tableTo": "user",
-          "columnsFrom": [
-            "userId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "cascade"
-        },
-        "hostel-leader_hostelId_hostel_id_fk": {
-          "name": "hostel-leader_hostelId_hostel_id_fk",
-          "tableFrom": "hostel-leader",
-          "tableTo": "hostel",
-          "columnsFrom": [
-            "hostelId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        }
-      },
-      "compositePrimaryKeys": {
-        "hostel-leader_userId_hostelId_pk": {
-          "name": "hostel-leader_userId_hostelId_pk",
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "feedback-type_id_unique": {
+          "name": "feedback-type_id_unique",
+          "nullsNotDistinct": false,
           "columns": [
-            "userId",
-            "hostelId"
+            "id"
           ]
         }
       },
-      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.hostel": {
-      "name": "hostel",
+    "public.feedback": {
+      "name": "feedback",
       "schema": "",
       "columns": {
         "id": {
@@ -546,11 +536,42 @@
           "primaryKey": true,
           "notNull": true
         },
-        "name": {
-          "name": "name",
+        "title": {
+          "name": "title",
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "userId": {
+          "name": "userId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "typeId": {
+          "name": "typeId",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'submitted'"
+        },
+        "reviewDate": {
+          "name": "reviewDate",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
         },
         "createdAt": {
           "name": "createdAt",
@@ -568,7 +589,34 @@
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "feedback_userId_user_id_fk": {
+          "name": "feedback_userId_user_id_fk",
+          "tableFrom": "feedback",
+          "tableTo": "user",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "feedback_typeId_feedback-type_id_fk": {
+          "name": "feedback_typeId_feedback-type_id_fk",
+          "tableFrom": "feedback",
+          "tableTo": "feedback-type",
+          "columnsFrom": [
+            "typeId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -755,66 +803,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.post-hostels": {
-      "name": "post-hostels",
-      "schema": "",
-      "columns": {
-        "postId": {
-          "name": "postId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "hostelId": {
-          "name": "hostelId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "post-hostels_postId_post_id_fk": {
-          "name": "post-hostels_postId_post_id_fk",
-          "tableFrom": "post-hostels",
-          "tableTo": "post",
-          "columnsFrom": [
-            "postId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        },
-        "post-hostels_hostelId_hostel_id_fk": {
-          "name": "post-hostels_hostelId_hostel_id_fk",
-          "tableFrom": "post-hostels",
-          "tableTo": "hostel",
-          "columnsFrom": [
-            "hostelId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "cascade"
-        }
-      },
-      "compositePrimaryKeys": {
-        "post-hostels_postId_hostelId_pk": {
-          "name": "post-hostels_postId_hostelId_pk",
-          "columns": [
-            "postId",
-            "hostelId"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.post-programmes": {
       "name": "post-programmes",
       "schema": "",
@@ -867,6 +855,66 @@
           "columns": [
             "postId",
             "programmeId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.post-units": {
+      "name": "post-units",
+      "schema": "",
+      "columns": {
+        "postId": {
+          "name": "postId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unitId": {
+          "name": "unitId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "post-units_postId_post_id_fk": {
+          "name": "post-units_postId_post_id_fk",
+          "tableFrom": "post-units",
+          "tableTo": "post",
+          "columnsFrom": [
+            "postId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "post-units_unitId_unit_id_fk": {
+          "name": "post-units_unitId_unit_id_fk",
+          "tableFrom": "post-units",
+          "tableTo": "unit",
+          "columnsFrom": [
+            "unitId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "post-units_postId_unitId_pk": {
+          "name": "post-units_postId_unitId_pk",
+          "columns": [
+            "postId",
+            "unitId"
           ]
         }
       },
@@ -1096,6 +1144,171 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.unit-leader": {
+      "name": "unit-leader",
+      "schema": "",
+      "columns": {
+        "userId": {
+          "name": "userId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unitId": {
+          "name": "unitId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "unit-leader_userId_user_id_fk": {
+          "name": "unit-leader_userId_user_id_fk",
+          "tableFrom": "unit-leader",
+          "tableTo": "user",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "unit-leader_unitId_unit_id_fk": {
+          "name": "unit-leader_unitId_unit_id_fk",
+          "tableFrom": "unit-leader",
+          "tableTo": "unit",
+          "columnsFrom": [
+            "unitId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "unit-leader_userId_unitId_pk": {
+          "name": "unit-leader_userId_unitId_pk",
+          "columns": [
+            "userId",
+            "unitId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.unit-user": {
+      "name": "unit-user",
+      "schema": "",
+      "columns": {
+        "userId": {
+          "name": "userId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unitId": {
+          "name": "unitId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "unit-user_userId_user_id_fk": {
+          "name": "unit-user_userId_user_id_fk",
+          "tableFrom": "unit-user",
+          "tableTo": "user",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "unit-user_unitId_unit_id_fk": {
+          "name": "unit-user_unitId_unit_id_fk",
+          "tableFrom": "unit-user",
+          "tableTo": "unit",
+          "columnsFrom": [
+            "unitId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "unit-user_userId_unitId_pk": {
+          "name": "unit-user_userId_unitId_pk",
+          "columns": [
+            "userId",
+            "unitId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.unit": {
+      "name": "unit",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.user-role": {
       "name": "user-role",
       "schema": "",
@@ -1214,12 +1427,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "hostelId": {
-          "name": "hostelId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "createdAt": {
           "name": "createdAt",
           "type": "timestamp",
@@ -1289,19 +1496,6 @@
           "tableTo": "programme",
           "columnsFrom": [
             "programmeId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "cascade"
-        },
-        "user_hostelId_hostel_id_fk": {
-          "name": "user_hostelId_hostel_id_fk",
-          "tableFrom": "user",
-          "tableTo": "hostel",
-          "columnsFrom": [
-            "hostelId"
           ],
           "columnsTo": [
             "id"
