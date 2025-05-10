@@ -27,10 +27,6 @@ export const users = pgTable(
     emailVerified: timestamp("emailVerified", { mode: "date" }),
     image: text("image"),
     password: text("password"),
-    programmeId: text("programmeId").references(() => programmes.id, {
-      onDelete: "restrict",
-      onUpdate: "cascade",
-    }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt")
       .defaultNow()
@@ -202,6 +198,31 @@ export const programmes = pgTable("programme", {
     .notNull()
     .$onUpdateFn(() => new Date()),
 });
+
+export const userProgrammes = pgTable(
+  "user-program",
+  {
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    programmeId: text("programmeId")
+      .notNull()
+      .references(() => programmes.id, {
+        onDelete: "restrict",
+        onUpdate: "cascade",
+      }),
+    startYear: integer("startYear").notNull(),
+    currentStudyYear: integer("currentStudyYear").notNull(),
+  },
+  ({ userId, programmeId }) => ({
+    compositePK: primaryKey({
+      columns: [userId, programmeId],
+    }),
+  })
+);
 
 export const categories = pgTable("category", {
   id: serial("id").primaryKey(),
@@ -518,17 +539,14 @@ export const feedbacks = pgTable("feedback", {
 
 // RELATIONS
 
-export const usersRelations = relations(users, ({ one, many }) => ({
+export const usersRelations = relations(users, ({ many }) => ({
   accounts: many(accounts),
   sessions: many(sessions),
   authenticators: many(authenticators),
   userRoles: many(userRoles),
   leadingUnits: many(unitLeaders),
   subscribedUnits: many(unitUsers),
-  programme: one(programmes, {
-    fields: [users.programmeId],
-    references: [programmes.id],
-  }),
+  programme: many(userProgrammes),
 }));
 
 export const accountsRelations = relations(accounts, ({ one }) => ({
@@ -586,8 +604,22 @@ export const programmeRelations = relations(programmes, ({ one, many }) => ({
     fields: [programmes.departmentId],
     references: [departments.id],
   }),
-  users: many(users),
+  users: many(userProgrammes),
 }));
+
+export const userProgrammeRelations = relations(
+  userProgrammes,
+  ({ one, many }) => ({
+    user: one(users, {
+      fields: [userProgrammes.userId],
+      references: [users.id],
+    }),
+    programme: one(programmes, {
+      fields: [userProgrammes.programmeId],
+      references: [programmes.id],
+    }),
+  })
+);
 
 export const categoryRelations = relations(categories, ({ many }) => ({
   posts: many(postCategories),
