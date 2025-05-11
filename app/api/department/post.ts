@@ -52,6 +52,6 @@ export default async function postRequest(request: Request) {
         status: 400,
       });
     }
-    return new Response("Failed to add Ward!", { status: 500 });
+    return new Response("Failed to add data!", { status: 500 });
   }
 }
