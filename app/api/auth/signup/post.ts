@@ -46,23 +46,25 @@ export default async function postRequest(request: Request) {
     else if (photo instanceof File) {
       const ext = photo.type.split("/")[1];
 
-      if (!ext.startsWith("image/")) return null;
-      const command = new PutObjectCommand({
-        Bucket: bucketName,
-        Key: `udsm/avatar/${regNo}.${ext}`,
-        Body: Buffer.from(await photo.arrayBuffer()),
-        ContentType: photo.type,
-      });
+      if (ext.startsWith("image/")) {
+        const command = new PutObjectCommand({
+          Bucket: bucketName,
+          Key: `udsm/avatar/${regNo}.${ext}`,
+          Body: Buffer.from(await photo.arrayBuffer()),
+          ContentType: photo.type,
+        });
 
-      const result = await s3.send(command);
+        const result = await s3.send(command);
 
-      if (
-        result?.["$metadata"]?.httpStatusCode &&
-        result["$metadata"].httpStatusCode >= 200 &&
-        result["$metadata"].httpStatusCode <= 299
-      )
-        image = `${cloudFrontUrl}/udsm/avatar/${regNo}.${ext}`;
-      else return new Response("Failed to upload image!", { status: 400 });
+        if (
+          result?.["$metadata"]?.httpStatusCode &&
+          result["$metadata"].httpStatusCode >= 200 &&
+          result["$metadata"].httpStatusCode <= 299
+        )
+          image = `${cloudFrontUrl}/udsm/avatar/${regNo}.${ext}`;
+        else return new Response("Failed to upload image!", { status: 400 });
+      } else
+        return new Response("Only image files are required!", { status: 400 });
     } else image = null;
 
     const password = hashData(pass);

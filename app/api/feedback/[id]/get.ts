@@ -12,7 +12,6 @@ export default async function getRequest(id: string) {
             createdAt: false,
             emailVerified: false,
             password: false,
-            programmeId: false,
             updatedAt: false,
           },
         },

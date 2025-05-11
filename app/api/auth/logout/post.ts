@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { signOut } from "@/auth";
 
-export default async function POST() {
+export default async function postRequest() {
   try {
     await signOut();
     return NextResponse.json({ message: "Logout successful" }, { status: 200 });

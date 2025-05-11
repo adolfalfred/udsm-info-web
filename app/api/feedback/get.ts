@@ -45,7 +45,6 @@ export default async function getRequest(request: NextRequest) {
             createdAt: false,
             emailVerified: false,
             password: false,
-            programmeId: false,
             updatedAt: false,
           },
         },
