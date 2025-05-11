@@ -1,4 +1,6 @@
+import { bucketName, cloudFrontUrl, s3 } from "@/lib/s3";
 import { NeonDbError } from "@neondatabase/serverless";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { revalidatePath } from "next/cache";
 import { users } from "@/drizzle/schema";
 import { hashData } from "@/lib/utils";
@@ -8,11 +10,20 @@ type Props = typeof users.$inferInsert;
 
 export default async function postRequest(request: Request) {
   try {
-    const e = await request.json();
+    const e = await request.formData();
+    const name = e.get("name") as string;
+    const email = e.get("email") as string;
+    const regNo = e.get("regNo") as string;
+    const phone = e.get("phone") as string;
+    const pass = e.get("password") as string;
+    const photo = e.get("image") as string | File | null;
+
     const missingFields = [];
-    if (!e?.name) missingFields.push("Name");
-    if (!e?.regNo) missingFields.push("Registration Number");
-    if (!e?.password) missingFields.push("Password");
+    if (!name) missingFields.push("Name");
+    if (!email) missingFields.push("Email");
+    if (!phone) missingFields.push("Phone Number");
+    if (!regNo) missingFields.push("Registration Number");
+    if (!pass) missingFields.push("Password");
     if (missingFields.length > 0) {
       const formattedFields =
         missingFields.length > 1
@@ -30,13 +41,38 @@ export default async function postRequest(request: Request) {
       );
     }
 
-    const password = hashData(e.password);
+    let image = null;
+    if (typeof photo === "string") image = photo;
+    else if (photo instanceof File) {
+      const ext = photo.type.split("/")[1];
+
+      if (!ext.startsWith("image/")) return null;
+      const command = new PutObjectCommand({
+        Bucket: bucketName,
+        Key: `udsm/avatar/${regNo}.${ext}`,
+        Body: Buffer.from(await photo.arrayBuffer()),
+        ContentType: photo.type,
+      });
+
+      const result = await s3.send(command);
+
+      if (
+        result?.["$metadata"]?.httpStatusCode &&
+        result["$metadata"].httpStatusCode >= 200 &&
+        result["$metadata"].httpStatusCode <= 299
+      )
+        image = `${cloudFrontUrl}/udsm/avatar/${regNo}.${ext}`;
+      else return new Response("Failed to upload image!", { status: 400 });
+    } else image = null;
+
+    const password = hashData(pass);
     const data: Props = {
-      name: e.name,
-      regNo: e.regNo,
-      password: password,
-      email: e?.email || null,
-      phone: e?.phone || null,
+      name,
+      regNo,
+      password,
+      email,
+      phone,
+      image,
     };
     const res = await db.insert(users).values(data).returning({ id: users.id });
     revalidatePath("/", "layout");
