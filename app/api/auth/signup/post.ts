@@ -2,7 +2,7 @@ import { bucketName, cloudFrontUrl, s3 } from "@/lib/s3";
 import { NeonDbError } from "@neondatabase/serverless";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { revalidatePath } from "next/cache";
-import { users } from "@/drizzle/schema";
+import { userProgrammes, users } from "@/drizzle/schema";
 import { hashData } from "@/lib/utils";
 import { db } from "@/drizzle/db";
 
@@ -17,6 +17,11 @@ export default async function postRequest(request: Request) {
     const phone = e.get("phone") as string;
     const pass = e.get("password") as string;
     const photo = e.get("image") as string | File | null;
+    const programmeId = e.get("programmeId") as string;
+    const start = e.get("startYear") as string;
+    const startYear = start ? Number(start) : null;
+    const currentYear = e.get("currentStudyYear") as string;
+    const currentStudyYear = currentYear ? Number(currentYear) : null;
 
     const missingFields = [];
     if (!name) missingFields.push("Name");
@@ -24,6 +29,9 @@ export default async function postRequest(request: Request) {
     if (!phone) missingFields.push("Phone Number");
     if (!regNo) missingFields.push("Registration Number");
     if (!pass) missingFields.push("Password");
+    if (!startYear || isNaN(startYear)) missingFields.push("Starting Year");
+    if (!currentStudyYear || isNaN(currentStudyYear))
+      missingFields.push("Study Year");
     if (missingFields.length > 0) {
       const formattedFields =
         missingFields.length > 1
@@ -77,6 +85,13 @@ export default async function postRequest(request: Request) {
       image,
     };
     const res = await db.insert(users).values(data).returning({ id: users.id });
+    if (programmeId && currentStudyYear && startYear)
+      await db.insert(userProgrammes).values({
+        currentStudyYear,
+        programmeId,
+        startYear,
+        userId: res[0].id,
+      });
     revalidatePath("/", "layout");
     return new Response(`${res[0].id}`, { status: 201 });
   } catch (err) {
