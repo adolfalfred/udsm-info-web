@@ -54,7 +54,7 @@ export default async function postRequest(request: Request) {
     else if (photo instanceof File) {
       const ext = photo.type.split("/")[1];
 
-      if (ext.startsWith("image/")) {
+      if (photo.type.startsWith("image/")) {
         const command = new PutObjectCommand({
           Bucket: bucketName,
           Key: `udsm/avatar/${regNo}.${ext}`,
