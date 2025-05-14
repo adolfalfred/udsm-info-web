@@ -92,7 +92,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
       return true;
     },
-    async jwt({ trigger, session, user, token }) {
+    async jwt({ trigger, session, user, token, account }) {
       if (user) {
         //@ts-expect-error no defined type
         if (!user?.roles || !user?.id || !user?.regNo || !user?.phone) {
@@ -122,8 +122,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           });
           if (present) {
             if (present?.id) token.id = present.id;
-            if (present?.regNo) token.id = present.regNo;
-            if (present?.phone) token.id = present.phone;
+            if (present?.regNo) token.regNo = present.regNo;
+            if (present?.phone) token.phone = present.phone;
             if (present?.userRoles) {
               const userRoles: Omit<
                 typeof roles.$inferSelect,
@@ -154,6 +154,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.picture = session.user?.image;
         token.roles = session.user?.roles;
       }
+      if (account) token.accessToken = account.access_token;
       return token;
     },
     async session({ session, token }) {
@@ -167,6 +168,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           image: token?.picture || null,
           roles: token?.roles || null,
         },
+        accessToken: token.accessToken,
       });
       return session;
     },

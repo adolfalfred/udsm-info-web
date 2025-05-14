@@ -8,7 +8,7 @@ export default async function postRequest(request: Request) {
     const user = await signIn("credentials", {
       regNo,
       password,
-      redirect: false, // Important for API endpoints
+      redirect: false,
     });
 
     if (user?.error)

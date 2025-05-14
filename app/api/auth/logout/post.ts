@@ -3,7 +3,7 @@ import { signOut } from "@/auth";
 
 export default async function postRequest() {
   try {
-    await signOut();
+    await signOut({ redirect: false });
     return NextResponse.json({ message: "Logout successful" }, { status: 200 });
   } catch (err) {
     console.error(err);
