@@ -1,5 +1,5 @@
 {
-  "id": "3b086d00-da94-4deb-91f0-8dc595230119",
+  "id": "01a9a800-1061-4f38-b247-4bdd2d10a097",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -476,6 +476,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "userId": {
+          "name": "userId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
         "createdAt": {
           "name": "createdAt",
           "type": "timestamp",
@@ -492,7 +498,21 @@
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "event_userId_user_id_fk": {
+          "name": "event_userId_user_id_fk",
+          "tableFrom": "event",
+          "tableTo": "user",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -503,8 +523,8 @@
       "name": "feedback_type",
       "schema": "",
       "columns": {
-        "id": {
-          "name": "id",
+        "name": {
+          "name": "name",
           "type": "varchar",
           "primaryKey": true,
           "notNull": true
@@ -514,11 +534,11 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "feedback_type_id_unique": {
-          "name": "feedback_type_id_unique",
+        "feedback_type_name_unique": {
+          "name": "feedback_type_name_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "id"
+            "name"
           ]
         }
       },
@@ -603,15 +623,15 @@
           "onDelete": "restrict",
           "onUpdate": "cascade"
         },
-        "feedback_typeId_feedback_type_id_fk": {
-          "name": "feedback_typeId_feedback_type_id_fk",
+        "feedback_typeId_feedback_type_name_fk": {
+          "name": "feedback_typeId_feedback_type_name_fk",
           "tableFrom": "feedback",
           "tableTo": "feedback_type",
           "columnsFrom": [
             "typeId"
           ],
           "columnsTo": [
-            "id"
+            "name"
           ],
           "onDelete": "cascade",
           "onUpdate": "cascade"

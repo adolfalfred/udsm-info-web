@@ -68,13 +68,14 @@ CREATE TABLE "event" (
 	"date" timestamp,
 	"startTime" varchar(10),
 	"endTime" varchar(10),
+	"userId" text NOT NULL,
 	"createdAt" timestamp DEFAULT now() NOT NULL,
 	"updatedAt" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "feedback_type" (
-	"id" varchar PRIMARY KEY NOT NULL,
-	CONSTRAINT "feedback_type_id_unique" UNIQUE("id")
+	"name" varchar PRIMARY KEY NOT NULL,
+	CONSTRAINT "feedback_type_name_unique" UNIQUE("name")
 );
 --> statement-breakpoint
 CREATE TABLE "feedback" (
@@ -224,8 +225,9 @@ ALTER TABLE "authenticator" ADD CONSTRAINT "authenticator_userId_user_id_fk" FOR
 ALTER TABLE "department" ADD CONSTRAINT "department_collegeId_college_id_fk" FOREIGN KEY ("collegeId") REFERENCES "public"."college"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
 ALTER TABLE "event_categories" ADD CONSTRAINT "event_categories_eventId_event_id_fk" FOREIGN KEY ("eventId") REFERENCES "public"."event"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
 ALTER TABLE "event_categories" ADD CONSTRAINT "event_categories_categoryId_category_id_fk" FOREIGN KEY ("categoryId") REFERENCES "public"."category"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "event" ADD CONSTRAINT "event_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
 ALTER TABLE "feedback" ADD CONSTRAINT "feedback_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "feedback" ADD CONSTRAINT "feedback_typeId_feedback_type_id_fk" FOREIGN KEY ("typeId") REFERENCES "public"."feedback_type"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "feedback" ADD CONSTRAINT "feedback_typeId_feedback_type_name_fk" FOREIGN KEY ("typeId") REFERENCES "public"."feedback_type"("name") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
 ALTER TABLE "post_category" ADD CONSTRAINT "post_category_postId_post_id_fk" FOREIGN KEY ("postId") REFERENCES "public"."post"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
 ALTER TABLE "post_category" ADD CONSTRAINT "post_category_categoryId_category_id_fk" FOREIGN KEY ("categoryId") REFERENCES "public"."category"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
 ALTER TABLE "post_colleges" ADD CONSTRAINT "post_colleges_postId_post_id_fk" FOREIGN KEY ("postId") REFERENCES "public"."post"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
