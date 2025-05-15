@@ -1,5 +1,5 @@
 import { NeonDbError } from "@neondatabase/serverless";
-import { asc, desc, ilike, and } from "drizzle-orm";
+import { asc, desc, ilike, and, or, eq } from "drizzle-orm";
 import { posts } from "@/drizzle/schema";
 import { NextRequest } from "next/server";
 import { db } from "@/drizzle/db";
@@ -14,6 +14,10 @@ export default async function getRequest(request: NextRequest) {
     const s = searchParams.get("s") || "";
     const sort = searchParams.get("sort");
     const order = searchParams.get("order");
+    const available = searchParams.get("available");
+    const resolvedAvailable =
+      available === "false" ? false : available === "all" ? undefined : true;
+    const type = searchParams.get("type");
 
     let orderBy;
     if (order === "asc") {
@@ -29,8 +33,15 @@ export default async function getRequest(request: NextRequest) {
     }
 
     const where = and(
-      ilike(posts.title, `%${s}%`),
-      ilike(posts.content, `%${s}%`)
+      or(ilike(posts.title, `%${s}%`), ilike(posts.content, `%${s}%`)),
+      resolvedAvailable
+        ? eq(posts.availability, true)
+        : resolvedAvailable === false
+        ? eq(posts.availability, false)
+        : or(eq(posts.availability, false), eq(posts.availability, true)),
+      type
+        ? eq(posts.type, type as (typeof posts.$inferSelect)["type"])
+        : undefined
     );
 
     const data = await db.query.posts.findMany({
@@ -38,6 +49,107 @@ export default async function getRequest(request: NextRequest) {
       offset: limit * (page - 1),
       orderBy,
       where,
+      with: {
+        postCategories: {
+          columns: {
+            postId: false,
+          },
+          with: {
+            category: {
+              columns: {
+                id: false,
+                createdAt: false,
+                updatedAt: false,
+              },
+            },
+          },
+        },
+        postColleges: {
+          columns: {
+            postId: false,
+          },
+          with: {
+            college: {
+              columns: {
+                createdAt: false,
+                id: false,
+                updatedAt: false,
+              },
+            },
+          },
+        },
+        postDepartments: {
+          columns: {
+            postId: false,
+          },
+          with: {
+            department: {
+              columns: {
+                createdAt: false,
+                id: false,
+                updatedAt: false,
+              },
+              with: {
+                college: {
+                  columns: {
+                    id: false,
+                    createdAt: false,
+                    updatedAt: false,
+                  },
+                },
+              },
+            },
+          },
+        },
+        postProgrammes: {
+          columns: {
+            postId: false,
+          },
+          with: {
+            programme: {
+              columns: {
+                createdAt: false,
+                departmentId: false,
+                id: false,
+                updatedAt: false,
+              },
+            },
+          },
+        },
+        postUnits: {
+          columns: {
+            postId: false,
+          },
+          with: {
+            unit: {
+              columns: {
+                createdAt: false,
+                id: false,
+                updatedAt: false,
+              },
+              with: {
+                unitType: {
+                  columns: {
+                    createdAt: false,
+                    id: false,
+                    updatedAt: false,
+                  },
+                },
+              },
+            },
+          },
+        },
+        user: {
+          columns: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            image: true,
+            regNo: true,
+          },
+        },
+      },
     });
     const total = (
       await db.query.posts.findMany({ where, columns: { id: true } })

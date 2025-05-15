@@ -23,6 +23,7 @@ export default async function postRequest(request: Request) {
     const type = e.get("type") as Props["type"];
     const title = e.get("title") as string;
     const content = e.get("content") as string;
+    const userId = e.get("userId") as string;
 
     const available = e.get("availability") as string;
     const availability = available
@@ -38,6 +39,7 @@ export default async function postRequest(request: Request) {
 
     const missingFields = [];
     if (!type) missingFields.push("Type");
+    if (!userId) missingFields.push("User");
     if (media.length === 0 && !content)
       missingFields.push("Media file(s) and/or Content");
     if (missingFields.length > 0) {
@@ -62,6 +64,7 @@ export default async function postRequest(request: Request) {
       availability,
       content,
       title,
+      userId,
     };
 
     const res = await db.insert(posts).values(data).returning({ id: posts.id });

@@ -5,6 +5,107 @@ export default async function getRequest(id: string) {
   try {
     const data = await db.query.posts.findFirst({
       where: (table, { eq }) => eq(table.id, id),
+      with: {
+        postCategories: {
+          columns: {
+            postId: false,
+          },
+          with: {
+            category: {
+              columns: {
+                id: false,
+                createdAt: false,
+                updatedAt: false,
+              },
+            },
+          },
+        },
+        postColleges: {
+          columns: {
+            postId: false,
+          },
+          with: {
+            college: {
+              columns: {
+                createdAt: false,
+                id: false,
+                updatedAt: false,
+              },
+            },
+          },
+        },
+        postDepartments: {
+          columns: {
+            postId: false,
+          },
+          with: {
+            department: {
+              columns: {
+                createdAt: false,
+                id: false,
+                updatedAt: false,
+              },
+              with: {
+                college: {
+                  columns: {
+                    id: false,
+                    createdAt: false,
+                    updatedAt: false,
+                  },
+                },
+              },
+            },
+          },
+        },
+        postProgrammes: {
+          columns: {
+            postId: false,
+          },
+          with: {
+            programme: {
+              columns: {
+                createdAt: false,
+                departmentId: false,
+                id: false,
+                updatedAt: false,
+              },
+            },
+          },
+        },
+        postUnits: {
+          columns: {
+            postId: false,
+          },
+          with: {
+            unit: {
+              columns: {
+                createdAt: false,
+                id: false,
+                updatedAt: false,
+              },
+              with: {
+                unitType: {
+                  columns: {
+                    createdAt: false,
+                    id: false,
+                    updatedAt: false,
+                  },
+                },
+              },
+            },
+          },
+        },
+        user: {
+          columns: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            image: true,
+            regNo: true,
+          },
+        },
+      },
     });
     if (!data) return new Response(null, { status: 404 });
     return Response.json(data);

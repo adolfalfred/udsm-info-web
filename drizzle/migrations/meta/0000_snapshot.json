@@ -1,5 +1,5 @@
 {
-  "id": "e79bb422-845b-4359-9b62-3dad71f499d8",
+  "id": "3b086d00-da94-4deb-91f0-8dc595230119",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -358,8 +358,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.event-categories": {
-      "name": "event-categories",
+    "public.event_categories": {
+      "name": "event_categories",
       "schema": "",
       "columns": {
         "eventId": {
@@ -377,9 +377,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "event-categories_eventId_event_id_fk": {
-          "name": "event-categories_eventId_event_id_fk",
-          "tableFrom": "event-categories",
+        "event_categories_eventId_event_id_fk": {
+          "name": "event_categories_eventId_event_id_fk",
+          "tableFrom": "event_categories",
           "tableTo": "event",
           "columnsFrom": [
             "eventId"
@@ -390,9 +390,9 @@
           "onDelete": "cascade",
           "onUpdate": "cascade"
         },
-        "event-categories_categoryId_category_id_fk": {
-          "name": "event-categories_categoryId_category_id_fk",
-          "tableFrom": "event-categories",
+        "event_categories_categoryId_category_id_fk": {
+          "name": "event_categories_categoryId_category_id_fk",
+          "tableFrom": "event_categories",
           "tableTo": "category",
           "columnsFrom": [
             "categoryId"
@@ -405,8 +405,8 @@
         }
       },
       "compositePrimaryKeys": {
-        "event-categories_eventId_categoryId_pk": {
-          "name": "event-categories_eventId_categoryId_pk",
+        "event_categories_eventId_categoryId_pk": {
+          "name": "event_categories_eventId_categoryId_pk",
           "columns": [
             "eventId",
             "categoryId"
@@ -499,8 +499,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.feedback-type": {
-      "name": "feedback-type",
+    "public.feedback_type": {
+      "name": "feedback_type",
       "schema": "",
       "columns": {
         "id": {
@@ -514,8 +514,8 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "feedback-type_id_unique": {
-          "name": "feedback-type_id_unique",
+        "feedback_type_id_unique": {
+          "name": "feedback_type_id_unique",
           "nullsNotDistinct": false,
           "columns": [
             "id"
@@ -603,10 +603,10 @@
           "onDelete": "restrict",
           "onUpdate": "cascade"
         },
-        "feedback_typeId_feedback-type_id_fk": {
-          "name": "feedback_typeId_feedback-type_id_fk",
+        "feedback_typeId_feedback_type_id_fk": {
+          "name": "feedback_typeId_feedback_type_id_fk",
           "tableFrom": "feedback",
-          "tableTo": "feedback-type",
+          "tableTo": "feedback_type",
           "columnsFrom": [
             "typeId"
           ],
@@ -623,8 +623,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.post-category": {
-      "name": "post-category",
+    "public.post_category": {
+      "name": "post_category",
       "schema": "",
       "columns": {
         "postId": {
@@ -642,9 +642,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "post-category_postId_post_id_fk": {
-          "name": "post-category_postId_post_id_fk",
-          "tableFrom": "post-category",
+        "post_category_postId_post_id_fk": {
+          "name": "post_category_postId_post_id_fk",
+          "tableFrom": "post_category",
           "tableTo": "post",
           "columnsFrom": [
             "postId"
@@ -655,9 +655,9 @@
           "onDelete": "cascade",
           "onUpdate": "cascade"
         },
-        "post-category_categoryId_category_id_fk": {
-          "name": "post-category_categoryId_category_id_fk",
-          "tableFrom": "post-category",
+        "post_category_categoryId_category_id_fk": {
+          "name": "post_category_categoryId_category_id_fk",
+          "tableFrom": "post_category",
           "tableTo": "category",
           "columnsFrom": [
             "categoryId"
@@ -670,8 +670,8 @@
         }
       },
       "compositePrimaryKeys": {
-        "post-category_postId_categoryId_pk": {
-          "name": "post-category_postId_categoryId_pk",
+        "post_category_postId_categoryId_pk": {
+          "name": "post_category_postId_categoryId_pk",
           "columns": [
             "postId",
             "categoryId"
@@ -683,8 +683,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.post-colleges": {
-      "name": "post-colleges",
+    "public.post_colleges": {
+      "name": "post_colleges",
       "schema": "",
       "columns": {
         "postId": {
@@ -702,9 +702,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "post-colleges_postId_post_id_fk": {
-          "name": "post-colleges_postId_post_id_fk",
-          "tableFrom": "post-colleges",
+        "post_colleges_postId_post_id_fk": {
+          "name": "post_colleges_postId_post_id_fk",
+          "tableFrom": "post_colleges",
           "tableTo": "post",
           "columnsFrom": [
             "postId"
@@ -715,9 +715,9 @@
           "onDelete": "cascade",
           "onUpdate": "cascade"
         },
-        "post-colleges_collegeId_college_id_fk": {
-          "name": "post-colleges_collegeId_college_id_fk",
-          "tableFrom": "post-colleges",
+        "post_colleges_collegeId_college_id_fk": {
+          "name": "post_colleges_collegeId_college_id_fk",
+          "tableFrom": "post_colleges",
           "tableTo": "college",
           "columnsFrom": [
             "collegeId"
@@ -730,8 +730,8 @@
         }
       },
       "compositePrimaryKeys": {
-        "post-colleges_postId_collegeId_pk": {
-          "name": "post-colleges_postId_collegeId_pk",
+        "post_colleges_postId_collegeId_pk": {
+          "name": "post_colleges_postId_collegeId_pk",
           "columns": [
             "postId",
             "collegeId"
@@ -743,8 +743,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.post-departments": {
-      "name": "post-departments",
+    "public.post_departments": {
+      "name": "post_departments",
       "schema": "",
       "columns": {
         "postId": {
@@ -762,9 +762,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "post-departments_postId_post_id_fk": {
-          "name": "post-departments_postId_post_id_fk",
-          "tableFrom": "post-departments",
+        "post_departments_postId_post_id_fk": {
+          "name": "post_departments_postId_post_id_fk",
+          "tableFrom": "post_departments",
           "tableTo": "post",
           "columnsFrom": [
             "postId"
@@ -775,9 +775,9 @@
           "onDelete": "cascade",
           "onUpdate": "cascade"
         },
-        "post-departments_departmentId_department_id_fk": {
-          "name": "post-departments_departmentId_department_id_fk",
-          "tableFrom": "post-departments",
+        "post_departments_departmentId_department_id_fk": {
+          "name": "post_departments_departmentId_department_id_fk",
+          "tableFrom": "post_departments",
           "tableTo": "department",
           "columnsFrom": [
             "departmentId"
@@ -790,8 +790,8 @@
         }
       },
       "compositePrimaryKeys": {
-        "post-departments_postId_departmentId_pk": {
-          "name": "post-departments_postId_departmentId_pk",
+        "post_departments_postId_departmentId_pk": {
+          "name": "post_departments_postId_departmentId_pk",
           "columns": [
             "postId",
             "departmentId"
@@ -803,8 +803,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.post-programmes": {
-      "name": "post-programmes",
+    "public.post_programmes": {
+      "name": "post_programmes",
       "schema": "",
       "columns": {
         "postId": {
@@ -822,9 +822,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "post-programmes_postId_post_id_fk": {
-          "name": "post-programmes_postId_post_id_fk",
-          "tableFrom": "post-programmes",
+        "post_programmes_postId_post_id_fk": {
+          "name": "post_programmes_postId_post_id_fk",
+          "tableFrom": "post_programmes",
           "tableTo": "post",
           "columnsFrom": [
             "postId"
@@ -835,9 +835,9 @@
           "onDelete": "cascade",
           "onUpdate": "cascade"
         },
-        "post-programmes_programmeId_programme_id_fk": {
-          "name": "post-programmes_programmeId_programme_id_fk",
-          "tableFrom": "post-programmes",
+        "post_programmes_programmeId_programme_id_fk": {
+          "name": "post_programmes_programmeId_programme_id_fk",
+          "tableFrom": "post_programmes",
           "tableTo": "programme",
           "columnsFrom": [
             "programmeId"
@@ -850,8 +850,8 @@
         }
       },
       "compositePrimaryKeys": {
-        "post-programmes_postId_programmeId_pk": {
-          "name": "post-programmes_postId_programmeId_pk",
+        "post_programmes_postId_programmeId_pk": {
+          "name": "post_programmes_postId_programmeId_pk",
           "columns": [
             "postId",
             "programmeId"
@@ -863,8 +863,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.post-units": {
-      "name": "post-units",
+    "public.post_units": {
+      "name": "post_units",
       "schema": "",
       "columns": {
         "postId": {
@@ -882,9 +882,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "post-units_postId_post_id_fk": {
-          "name": "post-units_postId_post_id_fk",
-          "tableFrom": "post-units",
+        "post_units_postId_post_id_fk": {
+          "name": "post_units_postId_post_id_fk",
+          "tableFrom": "post_units",
           "tableTo": "post",
           "columnsFrom": [
             "postId"
@@ -895,9 +895,9 @@
           "onDelete": "cascade",
           "onUpdate": "cascade"
         },
-        "post-units_unitId_unit_id_fk": {
-          "name": "post-units_unitId_unit_id_fk",
-          "tableFrom": "post-units",
+        "post_units_unitId_unit_id_fk": {
+          "name": "post_units_unitId_unit_id_fk",
+          "tableFrom": "post_units",
           "tableTo": "unit",
           "columnsFrom": [
             "unitId"
@@ -910,8 +910,8 @@
         }
       },
       "compositePrimaryKeys": {
-        "post-units_postId_unitId_pk": {
-          "name": "post-units_postId_unitId_pk",
+        "post_units_postId_unitId_pk": {
+          "name": "post_units_postId_unitId_pk",
           "columns": [
             "postId",
             "unitId"
@@ -964,6 +964,12 @@
           "notNull": true,
           "default": true
         },
+        "userId": {
+          "name": "userId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
         "createdAt": {
           "name": "createdAt",
           "type": "timestamp",
@@ -980,7 +986,21 @@
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "post_userId_user_id_fk": {
+          "name": "post_userId_user_id_fk",
+          "tableFrom": "post",
+          "tableTo": "user",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -1144,8 +1164,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.unit-leader": {
-      "name": "unit-leader",
+    "public.unit_leader": {
+      "name": "unit_leader",
       "schema": "",
       "columns": {
         "userId": {
@@ -1163,9 +1183,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "unit-leader_userId_user_id_fk": {
-          "name": "unit-leader_userId_user_id_fk",
-          "tableFrom": "unit-leader",
+        "unit_leader_userId_user_id_fk": {
+          "name": "unit_leader_userId_user_id_fk",
+          "tableFrom": "unit_leader",
           "tableTo": "user",
           "columnsFrom": [
             "userId"
@@ -1176,9 +1196,9 @@
           "onDelete": "restrict",
           "onUpdate": "cascade"
         },
-        "unit-leader_unitId_unit_id_fk": {
-          "name": "unit-leader_unitId_unit_id_fk",
-          "tableFrom": "unit-leader",
+        "unit_leader_unitId_unit_id_fk": {
+          "name": "unit_leader_unitId_unit_id_fk",
+          "tableFrom": "unit_leader",
           "tableTo": "unit",
           "columnsFrom": [
             "unitId"
@@ -1191,8 +1211,8 @@
         }
       },
       "compositePrimaryKeys": {
-        "unit-leader_userId_unitId_pk": {
-          "name": "unit-leader_userId_unitId_pk",
+        "unit_leader_userId_unitId_pk": {
+          "name": "unit_leader_userId_unitId_pk",
           "columns": [
             "userId",
             "unitId"
@@ -1204,73 +1224,13 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.unit-user": {
-      "name": "unit-user",
-      "schema": "",
-      "columns": {
-        "userId": {
-          "name": "userId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "unitId": {
-          "name": "unitId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "unit-user_userId_user_id_fk": {
-          "name": "unit-user_userId_user_id_fk",
-          "tableFrom": "unit-user",
-          "tableTo": "user",
-          "columnsFrom": [
-            "userId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "cascade"
-        },
-        "unit-user_unitId_unit_id_fk": {
-          "name": "unit-user_unitId_unit_id_fk",
-          "tableFrom": "unit-user",
-          "tableTo": "unit",
-          "columnsFrom": [
-            "unitId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        }
-      },
-      "compositePrimaryKeys": {
-        "unit-user_userId_unitId_pk": {
-          "name": "unit-user_userId_unitId_pk",
-          "columns": [
-            "userId",
-            "unitId"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.unit": {
-      "name": "unit",
+    "public.unit_type": {
+      "name": "unit_type",
       "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "text",
+          "type": "serial",
           "primaryKey": true,
           "notNull": true
         },
@@ -1309,8 +1269,205 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.user-role": {
-      "name": "user-role",
+    "public.unit_user": {
+      "name": "unit_user",
+      "schema": "",
+      "columns": {
+        "userId": {
+          "name": "userId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unitId": {
+          "name": "unitId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "unit_user_userId_user_id_fk": {
+          "name": "unit_user_userId_user_id_fk",
+          "tableFrom": "unit_user",
+          "tableTo": "user",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "unit_user_unitId_unit_id_fk": {
+          "name": "unit_user_unitId_unit_id_fk",
+          "tableFrom": "unit_user",
+          "tableTo": "unit",
+          "columnsFrom": [
+            "unitId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "unit_user_userId_unitId_pk": {
+          "name": "unit_user_userId_unitId_pk",
+          "columns": [
+            "userId",
+            "unitId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.unit": {
+      "name": "unit",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "unitTypeId": {
+          "name": "unitTypeId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "unit_unitTypeId_unit_type_id_fk": {
+          "name": "unit_unitTypeId_unit_type_id_fk",
+          "tableFrom": "unit",
+          "tableTo": "unit_type",
+          "columnsFrom": [
+            "unitTypeId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.user_program": {
+      "name": "user_program",
+      "schema": "",
+      "columns": {
+        "userId": {
+          "name": "userId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "programmeId": {
+          "name": "programmeId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "startYear": {
+          "name": "startYear",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currentStudyYear": {
+          "name": "currentStudyYear",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "user_program_userId_user_id_fk": {
+          "name": "user_program_userId_user_id_fk",
+          "tableFrom": "user_program",
+          "tableTo": "user",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "user_program_programmeId_programme_id_fk": {
+          "name": "user_program_programmeId_programme_id_fk",
+          "tableFrom": "user_program",
+          "tableTo": "programme",
+          "columnsFrom": [
+            "programmeId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "user_program_userId_programmeId_pk": {
+          "name": "user_program_userId_programmeId_pk",
+          "columns": [
+            "userId",
+            "programmeId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.user_role": {
+      "name": "user_role",
       "schema": "",
       "columns": {
         "userId": {
@@ -1328,9 +1485,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "user-role_userId_user_id_fk": {
-          "name": "user-role_userId_user_id_fk",
-          "tableFrom": "user-role",
+        "user_role_userId_user_id_fk": {
+          "name": "user_role_userId_user_id_fk",
+          "tableFrom": "user_role",
           "tableTo": "user",
           "columnsFrom": [
             "userId"
@@ -1341,9 +1498,9 @@
           "onDelete": "restrict",
           "onUpdate": "cascade"
         },
-        "user-role_roleId_role_name_fk": {
-          "name": "user-role_roleId_role_name_fk",
-          "tableFrom": "user-role",
+        "user_role_roleId_role_name_fk": {
+          "name": "user_role_roleId_role_name_fk",
+          "tableFrom": "user_role",
           "tableTo": "role",
           "columnsFrom": [
             "roleId"
@@ -1356,8 +1513,8 @@
         }
       },
       "compositePrimaryKeys": {
-        "user-role_roleId_userId_pk": {
-          "name": "user-role_roleId_userId_pk",
+        "user_role_roleId_userId_pk": {
+          "name": "user_role_roleId_userId_pk",
           "columns": [
             "roleId",
             "userId"
@@ -1417,12 +1574,6 @@
         },
         "password": {
           "name": "password",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "programmeId": {
-          "name": "programmeId",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -1489,21 +1640,7 @@
           "with": {}
         }
       },
-      "foreignKeys": {
-        "user_programmeId_programme_id_fk": {
-          "name": "user_programmeId_programme_id_fk",
-          "tableFrom": "user",
-          "tableTo": "programme",
-          "columnsFrom": [
-            "programmeId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "cascade"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "user_regNo_unique": {

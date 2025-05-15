@@ -52,10 +52,10 @@ CREATE TABLE "department" (
 	"updatedAt" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "event-categories" (
+CREATE TABLE "event_categories" (
 	"eventId" text NOT NULL,
 	"categoryId" integer NOT NULL,
-	CONSTRAINT "event-categories_eventId_categoryId_pk" PRIMARY KEY("eventId","categoryId")
+	CONSTRAINT "event_categories_eventId_categoryId_pk" PRIMARY KEY("eventId","categoryId")
 );
 --> statement-breakpoint
 CREATE TABLE "event" (
@@ -72,9 +72,9 @@ CREATE TABLE "event" (
 	"updatedAt" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "feedback-type" (
+CREATE TABLE "feedback_type" (
 	"id" varchar PRIMARY KEY NOT NULL,
-	CONSTRAINT "feedback-type_id_unique" UNIQUE("id")
+	CONSTRAINT "feedback_type_id_unique" UNIQUE("id")
 );
 --> statement-breakpoint
 CREATE TABLE "feedback" (
@@ -89,34 +89,34 @@ CREATE TABLE "feedback" (
 	"updatedAt" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "post-category" (
+CREATE TABLE "post_category" (
 	"postId" text NOT NULL,
 	"categoryId" integer NOT NULL,
-	CONSTRAINT "post-category_postId_categoryId_pk" PRIMARY KEY("postId","categoryId")
+	CONSTRAINT "post_category_postId_categoryId_pk" PRIMARY KEY("postId","categoryId")
 );
 --> statement-breakpoint
-CREATE TABLE "post-colleges" (
+CREATE TABLE "post_colleges" (
 	"postId" text NOT NULL,
 	"collegeId" text NOT NULL,
-	CONSTRAINT "post-colleges_postId_collegeId_pk" PRIMARY KEY("postId","collegeId")
+	CONSTRAINT "post_colleges_postId_collegeId_pk" PRIMARY KEY("postId","collegeId")
 );
 --> statement-breakpoint
-CREATE TABLE "post-departments" (
+CREATE TABLE "post_departments" (
 	"postId" text NOT NULL,
 	"departmentId" text NOT NULL,
-	CONSTRAINT "post-departments_postId_departmentId_pk" PRIMARY KEY("postId","departmentId")
+	CONSTRAINT "post_departments_postId_departmentId_pk" PRIMARY KEY("postId","departmentId")
 );
 --> statement-breakpoint
-CREATE TABLE "post-programmes" (
+CREATE TABLE "post_programmes" (
 	"postId" text NOT NULL,
 	"programmeId" text NOT NULL,
-	CONSTRAINT "post-programmes_postId_programmeId_pk" PRIMARY KEY("postId","programmeId")
+	CONSTRAINT "post_programmes_postId_programmeId_pk" PRIMARY KEY("postId","programmeId")
 );
 --> statement-breakpoint
-CREATE TABLE "post-units" (
+CREATE TABLE "post_units" (
 	"postId" text NOT NULL,
 	"unitId" text NOT NULL,
-	CONSTRAINT "post-units_postId_unitId_pk" PRIMARY KEY("postId","unitId")
+	CONSTRAINT "post_units_postId_unitId_pk" PRIMARY KEY("postId","unitId")
 );
 --> statement-breakpoint
 CREATE TABLE "post" (
@@ -126,6 +126,7 @@ CREATE TABLE "post" (
 	"title" text,
 	"content" text,
 	"availability" boolean DEFAULT true NOT NULL,
+	"userId" text NOT NULL,
 	"createdAt" timestamp DEFAULT now() NOT NULL,
 	"updatedAt" timestamp DEFAULT now() NOT NULL
 );
@@ -153,30 +154,47 @@ CREATE TABLE "session" (
 	"expires" timestamp NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "unit-leader" (
+CREATE TABLE "unit_leader" (
 	"userId" text NOT NULL,
 	"unitId" text NOT NULL,
-	CONSTRAINT "unit-leader_userId_unitId_pk" PRIMARY KEY("userId","unitId")
+	CONSTRAINT "unit_leader_userId_unitId_pk" PRIMARY KEY("userId","unitId")
 );
 --> statement-breakpoint
-CREATE TABLE "unit-user" (
-	"userId" text NOT NULL,
-	"unitId" text NOT NULL,
-	CONSTRAINT "unit-user_userId_unitId_pk" PRIMARY KEY("userId","unitId")
-);
---> statement-breakpoint
-CREATE TABLE "unit" (
-	"id" text PRIMARY KEY NOT NULL,
+CREATE TABLE "unit_type" (
+	"id" serial PRIMARY KEY NOT NULL,
 	"name" varchar(255) NOT NULL,
 	"description" text,
 	"createdAt" timestamp DEFAULT now() NOT NULL,
 	"updatedAt" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "user-role" (
+CREATE TABLE "unit_user" (
+	"userId" text NOT NULL,
+	"unitId" text NOT NULL,
+	CONSTRAINT "unit_user_userId_unitId_pk" PRIMARY KEY("userId","unitId")
+);
+--> statement-breakpoint
+CREATE TABLE "unit" (
+	"id" text PRIMARY KEY NOT NULL,
+	"name" varchar(255) NOT NULL,
+	"description" text,
+	"unitTypeId" integer NOT NULL,
+	"createdAt" timestamp DEFAULT now() NOT NULL,
+	"updatedAt" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "user_program" (
+	"userId" text NOT NULL,
+	"programmeId" text NOT NULL,
+	"startYear" integer NOT NULL,
+	"currentStudyYear" integer NOT NULL,
+	CONSTRAINT "user_program_userId_programmeId_pk" PRIMARY KEY("userId","programmeId")
+);
+--> statement-breakpoint
+CREATE TABLE "user_role" (
 	"userId" text NOT NULL,
 	"roleId" text NOT NULL,
-	CONSTRAINT "user-role_roleId_userId_pk" PRIMARY KEY("roleId","userId")
+	CONSTRAINT "user_role_roleId_userId_pk" PRIMARY KEY("roleId","userId")
 );
 --> statement-breakpoint
 CREATE TABLE "user" (
@@ -188,7 +206,6 @@ CREATE TABLE "user" (
 	"emailVerified" timestamp,
 	"image" text,
 	"password" text,
-	"programmeId" text,
 	"createdAt" timestamp DEFAULT now() NOT NULL,
 	"updatedAt" timestamp DEFAULT now() NOT NULL,
 	CONSTRAINT "user_regNo_unique" UNIQUE("regNo"),
@@ -205,29 +222,32 @@ CREATE TABLE "verificationToken" (
 ALTER TABLE "account" ADD CONSTRAINT "account_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "authenticator" ADD CONSTRAINT "authenticator_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "department" ADD CONSTRAINT "department_collegeId_college_id_fk" FOREIGN KEY ("collegeId") REFERENCES "public"."college"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "event-categories" ADD CONSTRAINT "event-categories_eventId_event_id_fk" FOREIGN KEY ("eventId") REFERENCES "public"."event"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "event-categories" ADD CONSTRAINT "event-categories_categoryId_category_id_fk" FOREIGN KEY ("categoryId") REFERENCES "public"."category"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "event_categories" ADD CONSTRAINT "event_categories_eventId_event_id_fk" FOREIGN KEY ("eventId") REFERENCES "public"."event"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "event_categories" ADD CONSTRAINT "event_categories_categoryId_category_id_fk" FOREIGN KEY ("categoryId") REFERENCES "public"."category"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
 ALTER TABLE "feedback" ADD CONSTRAINT "feedback_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "feedback" ADD CONSTRAINT "feedback_typeId_feedback-type_id_fk" FOREIGN KEY ("typeId") REFERENCES "public"."feedback-type"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "post-category" ADD CONSTRAINT "post-category_postId_post_id_fk" FOREIGN KEY ("postId") REFERENCES "public"."post"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "post-category" ADD CONSTRAINT "post-category_categoryId_category_id_fk" FOREIGN KEY ("categoryId") REFERENCES "public"."category"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "post-colleges" ADD CONSTRAINT "post-colleges_postId_post_id_fk" FOREIGN KEY ("postId") REFERENCES "public"."post"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "post-colleges" ADD CONSTRAINT "post-colleges_collegeId_college_id_fk" FOREIGN KEY ("collegeId") REFERENCES "public"."college"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "post-departments" ADD CONSTRAINT "post-departments_postId_post_id_fk" FOREIGN KEY ("postId") REFERENCES "public"."post"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "post-departments" ADD CONSTRAINT "post-departments_departmentId_department_id_fk" FOREIGN KEY ("departmentId") REFERENCES "public"."department"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "post-programmes" ADD CONSTRAINT "post-programmes_postId_post_id_fk" FOREIGN KEY ("postId") REFERENCES "public"."post"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "post-programmes" ADD CONSTRAINT "post-programmes_programmeId_programme_id_fk" FOREIGN KEY ("programmeId") REFERENCES "public"."programme"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "post-units" ADD CONSTRAINT "post-units_postId_post_id_fk" FOREIGN KEY ("postId") REFERENCES "public"."post"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "post-units" ADD CONSTRAINT "post-units_unitId_unit_id_fk" FOREIGN KEY ("unitId") REFERENCES "public"."unit"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "feedback" ADD CONSTRAINT "feedback_typeId_feedback_type_id_fk" FOREIGN KEY ("typeId") REFERENCES "public"."feedback_type"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "post_category" ADD CONSTRAINT "post_category_postId_post_id_fk" FOREIGN KEY ("postId") REFERENCES "public"."post"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "post_category" ADD CONSTRAINT "post_category_categoryId_category_id_fk" FOREIGN KEY ("categoryId") REFERENCES "public"."category"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "post_colleges" ADD CONSTRAINT "post_colleges_postId_post_id_fk" FOREIGN KEY ("postId") REFERENCES "public"."post"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "post_colleges" ADD CONSTRAINT "post_colleges_collegeId_college_id_fk" FOREIGN KEY ("collegeId") REFERENCES "public"."college"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "post_departments" ADD CONSTRAINT "post_departments_postId_post_id_fk" FOREIGN KEY ("postId") REFERENCES "public"."post"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "post_departments" ADD CONSTRAINT "post_departments_departmentId_department_id_fk" FOREIGN KEY ("departmentId") REFERENCES "public"."department"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "post_programmes" ADD CONSTRAINT "post_programmes_postId_post_id_fk" FOREIGN KEY ("postId") REFERENCES "public"."post"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "post_programmes" ADD CONSTRAINT "post_programmes_programmeId_programme_id_fk" FOREIGN KEY ("programmeId") REFERENCES "public"."programme"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "post_units" ADD CONSTRAINT "post_units_postId_post_id_fk" FOREIGN KEY ("postId") REFERENCES "public"."post"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "post_units" ADD CONSTRAINT "post_units_unitId_unit_id_fk" FOREIGN KEY ("unitId") REFERENCES "public"."unit"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "post" ADD CONSTRAINT "post_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
 ALTER TABLE "programme" ADD CONSTRAINT "programme_departmentId_department_id_fk" FOREIGN KEY ("departmentId") REFERENCES "public"."department"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
 ALTER TABLE "session" ADD CONSTRAINT "session_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "unit-leader" ADD CONSTRAINT "unit-leader_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "unit-leader" ADD CONSTRAINT "unit-leader_unitId_unit_id_fk" FOREIGN KEY ("unitId") REFERENCES "public"."unit"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "unit-user" ADD CONSTRAINT "unit-user_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "unit-user" ADD CONSTRAINT "unit-user_unitId_unit_id_fk" FOREIGN KEY ("unitId") REFERENCES "public"."unit"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "user-role" ADD CONSTRAINT "user-role_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "user-role" ADD CONSTRAINT "user-role_roleId_role_name_fk" FOREIGN KEY ("roleId") REFERENCES "public"."role"("name") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE "user" ADD CONSTRAINT "user_programmeId_programme_id_fk" FOREIGN KEY ("programmeId") REFERENCES "public"."programme"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "unit_leader" ADD CONSTRAINT "unit_leader_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "unit_leader" ADD CONSTRAINT "unit_leader_unitId_unit_id_fk" FOREIGN KEY ("unitId") REFERENCES "public"."unit"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "unit_user" ADD CONSTRAINT "unit_user_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "unit_user" ADD CONSTRAINT "unit_user_unitId_unit_id_fk" FOREIGN KEY ("unitId") REFERENCES "public"."unit"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "unit" ADD CONSTRAINT "unit_unitTypeId_unit_type_id_fk" FOREIGN KEY ("unitTypeId") REFERENCES "public"."unit_type"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "user_program" ADD CONSTRAINT "user_program_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "user_program" ADD CONSTRAINT "user_program_programmeId_programme_id_fk" FOREIGN KEY ("programmeId") REFERENCES "public"."programme"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "user_role" ADD CONSTRAINT "user_role_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "user_role" ADD CONSTRAINT "user_role_roleId_role_name_fk" FOREIGN KEY ("roleId") REFERENCES "public"."role"("name") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
 CREATE UNIQUE INDEX "userEmailIndex" ON "user" USING btree ("email");--> statement-breakpoint
 CREATE UNIQUE INDEX "userRegNoIndex" ON "user" USING btree ("regNo");--> statement-breakpoint
 CREATE UNIQUE INDEX "userPhone" ON "user" USING btree ("phone");

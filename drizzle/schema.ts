@@ -125,7 +125,7 @@ export const roles = pgTable("role", {
 });
 
 export const userRoles = pgTable(
-  "user-role",
+  "user_role",
   {
     userId: text("userId")
       .notNull()
@@ -200,7 +200,7 @@ export const programmes = pgTable("programme", {
 });
 
 export const userProgrammes = pgTable(
-  "user-program",
+  "user_program",
   {
     userId: text("userId")
       .notNull()
@@ -261,6 +261,12 @@ export const posts = pgTable("post", {
   title: text("title"),
   content: text("content"),
   availability: boolean("availability").notNull().default(true),
+  userId: text("userId")
+    .notNull()
+    .references(() => users.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt")
     .defaultNow()
@@ -269,7 +275,7 @@ export const posts = pgTable("post", {
 });
 
 export const postCategories = pgTable(
-  "post-category",
+  "post_category",
   {
     postId: text("postId")
       .notNull()
@@ -291,10 +297,8 @@ export const postCategories = pgTable(
   })
 );
 
-export const units = pgTable("unit", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
+export const unitTypes = pgTable("unit_type", {
+  id: serial("id").primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -304,8 +308,27 @@ export const units = pgTable("unit", {
     .$onUpdateFn(() => new Date()),
 });
 
+export const units = pgTable("unit", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  unitTypeId: integer("unitTypeId")
+    .notNull()
+    .references(() => unitTypes.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt")
+    .defaultNow()
+    .notNull()
+    .$onUpdateFn(() => new Date()),
+});
+
 export const unitLeaders = pgTable(
-  "unit-leader",
+  "unit_leader",
   {
     userId: text("userId")
       .notNull()
@@ -328,7 +351,7 @@ export const unitLeaders = pgTable(
 );
 
 export const unitUsers = pgTable(
-  "unit-user",
+  "unit_user",
   {
     userId: text("userId")
       .notNull()
@@ -351,7 +374,7 @@ export const unitUsers = pgTable(
 );
 
 export const postUnits = pgTable(
-  "post-units",
+  "post_units",
   {
     postId: text("postId")
       .notNull()
@@ -374,7 +397,7 @@ export const postUnits = pgTable(
 );
 
 export const postColleges = pgTable(
-  "post-colleges",
+  "post_colleges",
   {
     postId: text("postId")
       .notNull()
@@ -397,7 +420,7 @@ export const postColleges = pgTable(
 );
 
 export const postDepartments = pgTable(
-  "post-departments",
+  "post_departments",
   {
     postId: text("postId")
       .notNull()
@@ -420,7 +443,7 @@ export const postDepartments = pgTable(
 );
 
 export const postProgrammes = pgTable(
-  "post-programmes",
+  "post_programmes",
   {
     postId: text("postId")
       .notNull()
@@ -481,7 +504,7 @@ export const events = pgTable("event", {
 });
 
 export const eventCategories = pgTable(
-  "event-categories",
+  "event_categories",
   {
     eventId: text("eventId")
       .notNull()
@@ -503,7 +526,7 @@ export const eventCategories = pgTable(
   })
 );
 
-export const feedbackTypes = pgTable("feedback-type", {
+export const feedbackTypes = pgTable("feedback_type", {
   name: varchar("id").primaryKey().unique().notNull(),
 });
 
@@ -607,19 +630,16 @@ export const programmeRelations = relations(programmes, ({ one, many }) => ({
   users: many(userProgrammes),
 }));
 
-export const userProgrammeRelations = relations(
-  userProgrammes,
-  ({ one, many }) => ({
-    user: one(users, {
-      fields: [userProgrammes.userId],
-      references: [users.id],
-    }),
-    programme: one(programmes, {
-      fields: [userProgrammes.programmeId],
-      references: [programmes.id],
-    }),
-  })
-);
+export const userProgrammeRelations = relations(userProgrammes, ({ one }) => ({
+  user: one(users, {
+    fields: [userProgrammes.userId],
+    references: [users.id],
+  }),
+  programme: one(programmes, {
+    fields: [userProgrammes.programmeId],
+    references: [programmes.id],
+  }),
+}));
 
 export const categoryRelations = relations(categories, ({ many }) => ({
   posts: many(postCategories),
@@ -637,7 +657,11 @@ export const postCategoryRelatipns = relations(postCategories, ({ one }) => ({
   }),
 }));
 
-export const postRelations = relations(posts, ({ many }) => ({
+export const postRelations = relations(posts, ({ one, many }) => ({
+  user: one(users, {
+    fields: [posts.userId],
+    references: [users.id],
+  }),
   postCategories: many(postCategories),
   postUnits: many(postUnits),
   postColleges: many(postColleges),
@@ -645,7 +669,15 @@ export const postRelations = relations(posts, ({ many }) => ({
   postProgrammes: many(postProgrammes),
 }));
 
-export const unitRelations = relations(units, ({ many }) => ({
+export const unitTypeRelations = relations(unitTypes, ({ many }) => ({
+  units: many(units),
+}));
+
+export const unitRelations = relations(units, ({ many, one }) => ({
+  unitType: one(unitTypes, {
+    fields: [units.unitTypeId],
+    references: [unitTypes.id],
+  }),
   subscribers: many(unitUsers),
   posts: many(postUnits),
   leaders: many(unitLeaders),
