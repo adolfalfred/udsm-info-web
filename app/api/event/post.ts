@@ -19,6 +19,7 @@ export default async function postRequest(request: Request) {
     const date = e.get("date") as string;
     const startTime = e.get("startTime") as string;
     const endTime = e.get("endTime") as string;
+    const userId = e.get("userId") as string;
 
     const mediaLength = e?.get("mediaLength") as string;
     const media = Array.from({ length: Number(mediaLength) }, (_, i) => {
@@ -28,6 +29,7 @@ export default async function postRequest(request: Request) {
     const missingFields = [];
     if (!title) missingFields.push("Title");
     if (!content) missingFields.push("Content");
+    if (!userId) missingFields.push("User Id");
     if (missingFields.length > 0) {
       const formattedFields =
         missingFields.length > 1
@@ -52,6 +54,7 @@ export default async function postRequest(request: Request) {
       date: new Date(date),
       startTime,
       endTime,
+      userId,
     };
 
     const res = await db

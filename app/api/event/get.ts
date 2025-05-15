@@ -1,5 +1,5 @@
 import { NeonDbError } from "@neondatabase/serverless";
-import { asc, desc, ilike, and, inArray, eq } from "drizzle-orm";
+import { asc, desc, ilike, and, inArray, eq, or } from "drizzle-orm";
 import { eventCategories, events } from "@/drizzle/schema";
 import { NextRequest } from "next/server";
 import { db } from "@/drizzle/db";
@@ -42,9 +42,8 @@ export default async function getRequest(request: NextRequest) {
       : [];
 
     const where = and(
-      ilike(events.title, `%${s}%`),
-      ilike(events.content, `%${s}%`),
-      eventIds.length > 0 ? inArray(events.id, eventIds) : undefined
+      or(ilike(events.title, `%${s}%`), ilike(events.content, `%${s}%`)),
+      categoryId ? inArray(events.id, eventIds) : undefined
     );
 
     const data = await db.query.events.findMany({
@@ -52,6 +51,22 @@ export default async function getRequest(request: NextRequest) {
       offset: limit * (page - 1),
       orderBy,
       where,
+      with: {
+        categories: {
+          columns: {
+            eventId: false,
+          },
+          with: {
+            category: {
+              columns: {
+                createdAt: false,
+                id: false,
+                updatedAt: false,
+              },
+            },
+          },
+        },
+      },
     });
     const total = (
       await db.query.events.findMany({ where, columns: { id: true } })

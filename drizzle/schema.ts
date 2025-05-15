@@ -496,6 +496,12 @@ export const events = pgTable("event", {
   date: timestamp("date"),
   startTime: varchar("startTime", { length: 10 }),
   endTime: varchar("endTime", { length: 10 }),
+  userId: text("userId")
+    .notNull()
+    .references(() => users.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt")
     .defaultNow()
@@ -527,7 +533,7 @@ export const eventCategories = pgTable(
 );
 
 export const feedbackTypes = pgTable("feedback_type", {
-  name: varchar("id").primaryKey().unique().notNull(),
+  name: varchar("name").primaryKey().unique().notNull(),
 });
 
 export const feedbacks = pgTable("feedback", {
@@ -570,6 +576,8 @@ export const usersRelations = relations(users, ({ many }) => ({
   leadingUnits: many(unitLeaders),
   subscribedUnits: many(unitUsers),
   programme: many(userProgrammes),
+  posts: many(posts),
+  events: many(events),
 }));
 
 export const accountsRelations = relations(accounts, ({ one }) => ({
@@ -752,7 +760,11 @@ export const postProgrammeRelatipns = relations(postProgrammes, ({ one }) => ({
   }),
 }));
 
-export const eventsRelations = relations(events, ({ many }) => ({
+export const eventsRelations = relations(events, ({ one, many }) => ({
+  event: one(users, {
+    fields: [events.userId],
+    references: [users.id],
+  }),
   categories: many(eventCategories),
 }));
 

@@ -5,6 +5,22 @@ export default async function getRequest(id: string) {
   try {
     const data = await db.query.events.findFirst({
       where: (table, { eq }) => eq(table.id, id),
+      with: {
+        categories: {
+          columns: {
+            eventId: false,
+          },
+          with: {
+            category: {
+              columns: {
+                createdAt: false,
+                id: false,
+                updatedAt: false,
+              },
+            },
+          },
+        },
+      },
     });
     if (!data) return new Response(null, { status: 404 });
     return Response.json(data);

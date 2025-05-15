@@ -1,0 +1,2 @@
+ALTER TABLE "event" ADD COLUMN "userId" text NOT NULL;--> statement-breakpoint
+ALTER TABLE "event" ADD CONSTRAINT "event_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE cascade;
