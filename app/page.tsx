@@ -1,9 +1,10 @@
-import { Button } from "@heroui/button";
+import { Button} from "@heroui/button"
+import HomePage from "./(pages)/page";
 
 export default function Home() {
   return (
-    <div className="w-screen h-screen bg-white dark:bg-black">
-      <Button variant="flat" color="secondary">Hello</Button>
-    </div>
+
+<HomePage/> 
+
   );
 }
