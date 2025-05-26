@@ -1,31 +1,38 @@
 "use client";
 import React, { useState } from "react";
-import { users } from "./users";
 import Link from "next/link";
 import {
-  Checkbox,
-  CheckboxGroup,
   Dropdown,
   DropdownItem,
   DropdownMenu,
   DropdownTrigger,
 } from "@heroui/react";
+import WebModal from "./modal";
+import CollegeForm from "./collegeForm";
+import { usePathname } from "next/navigation";
+import DepartmentForm from "./departmentForm";
+import ProgrammeForm from "./programmeForm";
 
-const Table = () => {
+interface props {
+  data: Array<Record<string, any>>;
+  title: string;
+}
+
+const Table: React.FC<props> = ({ data, title }) => {
+  const pathname = usePathname();
   const allColumns =
-    users.length > 0
-      ? Object.keys(users[0]).filter((column) => column !== "profileImg")
+    data.length > 0
+      ? Object.keys(data[0]).filter((column) => column !== "profileImg")
       : [];
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [visibleColumns, setVisibleColumns] = useState(allColumns);
-  const [selectedColumns, setSelectedColumns] = useState(allColumns);
-  const filteredData = users.filter((item) =>
+  const filteredData = data.filter((item) =>
     Object.values(item).some((value) =>
       String(value).toLowerCase().includes(search.toLowerCase())
     )
   );
-  const toggleColumns = (column :string) => {
+  const toggleColumns = (column: string) => {
     setVisibleColumns((visibleColumns) =>
       visibleColumns.includes(column)
         ? visibleColumns.filter((visibleColumn) => visibleColumn !== column)
@@ -39,7 +46,7 @@ const Table = () => {
   return (
     <>
       <div className="flex justify-between items-center gap-2 py-3">
-        <span className="text-4xl font-bold w-[30%]">Users</span>
+        <span className="text-4xl font-bold w-[30%]">{title}</span>
         <div className="flex justify-between bg-[#404040] items-center flex-1 rounded-xl px-3 py-1">
           <input
             type="text"
@@ -120,23 +127,30 @@ const Table = () => {
             ))}
           </DropdownMenu>
         </Dropdown>
-        <button className="font-bold bg-[#0D6DB9] py-3 px-4 rounded-xl flex justify-center items-center gap-1 cursor-pointer">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={1.5}
-            stroke="currentColor"
-            className="size-6"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z"
-            />
-          </svg>
-          Add User
-        </button>
+        <WebModal
+          title={`Add ${title}`}
+          icon={
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.5}
+              stroke="currentColor"
+              className="size-6"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 4.5v15m7.5-7.5h-15"
+              />
+            </svg>
+          }
+          buttonText={`${title}`}
+          buttonClassName="font-bold bg-[#0D6DB9] py-3 px-4 rounded-xl flex justify-center items-center gap-1 cursor-pointer"
+        >
+          {pathname.includes("colleges") && <CollegeForm/>}
+          {pathname.includes("departments") && <DepartmentForm/>}
+        </WebModal>
       </div>
       <table className="table-auto w-full text-sm">
         <thead>
@@ -151,49 +165,79 @@ const Table = () => {
         </thead>
         <tbody>
           {paginatedData.length > 0 ? (
-            paginatedData.map((user) => (
-              <tr className="border-b-1 border-white/10" key={user.id}>
+            paginatedData.map((data) => (
+              <tr className="border-b-1 border-white/10" key={data.id}>
                 {visibleColumns.map((column) =>
                   column === "name" ? (
                     <td
                       className="py-3 flex items-center gap-4 font-bold"
                       key={column}
                     >
-                      <div className="w-[40px] h-[40px] overflow-hidden rounded-full">
+                      <div
+                        className={`w-[40px] h-[40px] overflow-hidden rounded-full ${
+                          data.profileImg ? "" : "hidden"
+                        }`}
+                      >
                         <img
-                          src={user.profileImg}
+                          src={data.profileImg}
                           alt=""
                           className="w-full h-full object-cover"
                         />
                       </div>
-                      {user.name}
+                      <span
+                        className={`${data.profileImg ? "" : " py-1 text-lg"}`}
+                      >
+                        {data.name}
+                      </span>
                     </td>
                   ) : (
                     <td className="text-white/60" key={column}>
-                     <span className={`text-white/60 ${column === "status" ? (user.status === "active" ? "bg-green-900" : "bg-red-900") + " px-2 py-1 font-bold rounded-lg " : ""}`}>{user[column]}</span>
+                      <span
+                        className={`text-white/60 ${
+                          column === "status"
+                            ? (data.status === "active"
+                                ? "bg-green-900"
+                                : "bg-red-900") +
+                              " px-2 py-1 font-bold rounded-lg "
+                            : ""
+                        }`}
+                      >
+                        {data[column as keyof typeof data]}
+                      </span>
                     </td>
                   )
                 )}
                 <td className="text-white/60">
                   <div className="flex items-center gap-2">
-                    <div className="p-2 rounded-lg hover:bg-[#404040] cursor-pointer">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        width="24"className="bg-red-900"
-                        height="24"
-                        className="lucide size-4 lucide-pencil-icon lucide-pencil"
-                      >
-                        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
-                        <path d="m15 5 4 4" />
-                      </svg>
-                    </div>
-                    <Link href={`/adminPanel/users/${user.id}`}>
+                    <WebModal
+                      title={`Edit ${title}`}
+                      icon={
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          width="24"
+                          height="24"
+                          className="lucide size-4 lucide-pencil-icon lucide-pencil"
+                        >
+                          <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+                          <path d="m15 5 4 4" />
+                        </svg>
+                      }
+                      buttonClassName="p-2 rounded-lg hover:bg-[#404040] cursor-pointer flex items-center"
+                    >
+                     {pathname.includes("colleges") && <CollegeForm defaultValues={{name: data.name, code: data.code}}/>}
+                     {pathname.includes("departments") && <DepartmentForm defaultValues={{name: data.name, code: data.code, collegeId: data.id, collegecode: data.college}}/>}
+                     {pathname.includes("programmes") && <ProgrammeForm defaultValues={{name: data.name, code: data.code, departmentId: data.id, collegecode: data.college, years: data.years}}/>}
+
+                    </WebModal>
+                    <Link
+                      href={`/adminPanel/${title.toLowerCase()}/${data.id}`}
+                    >
                       <div className="p-2 rounded-lg hover:bg-[#404040] cursor-pointer">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -259,7 +303,8 @@ const Table = () => {
             key={index}
             className={`${
               index + 1 === currentPage ? "bg-[#0D6DB9]" : ""
-            } rounded-md px-3 font-bold py-1`}
+            } rounded-md px-3 cursor-pointer font-bold py-1`}
+            onClick={() => setCurrentPage(index + 1)}
           >
             {index + 1}
           </span>
