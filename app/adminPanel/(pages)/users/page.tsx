@@ -1,6 +1,6 @@
 import React from "react";
-import Table from "../../components/table";
-import { users } from "../../components/users";
+import Table from "../../_components/table";
+import { users } from "../../_components/users";
 
 const UsersList = () => {
   return (

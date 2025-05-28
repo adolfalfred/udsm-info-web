@@ -1,14 +1,12 @@
-import React from 'react'
-import { udsmColleges } from '../../components/colleges'
-import Table from '../../components/table'
-
+import React from "react";
+import Main from "./main";
 
 const Colleges = () => {
   return (
     <div className="bg-[#262626] rounded-xl my-4 w-[97%] p-5">
-    <Table title='Colleges' data={udsmColleges}/>
-  </div>
-  )
-}
+      <Main/>
+    </div>
+  );
+};
 
-export default Colleges
+export default Colleges;
