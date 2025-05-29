@@ -1,4 +1,4 @@
-import ActivityPost from "@/app/adminPanel/components/activityPost";
+import ActivityPost from "@/app/adminPanel/_components/activityPost";
 import React from "react";
 
 const UserDetails = () => {
