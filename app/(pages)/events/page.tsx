@@ -1,4 +1,7 @@
+"use client"; // Added for completeness since we might add interactivity later
+
 import React from 'react';
+//import { useRouter } from 'next/navigation'; // Already added previously for the back button
 
 interface Event {
   id: number;
@@ -45,8 +48,12 @@ const groupedEvents = events.reduce((groups, event) => {
 }, {} as Record<string, Event[]>);
 
 const EventsPage: React.FC = () => {
+  //const router = useRouter(); // Already present from previous changes
+
   return (
     <div className="min-h-screen bg-black text-white px-4 py-6">
+    
+
       <h1 className="text-2xl font-bold mb-4 text-center">Campus Events</h1>
 
       {/* Search Bar */}
@@ -55,10 +62,10 @@ const EventsPage: React.FC = () => {
           <input
             type="text"
             placeholder="Search Events"
-            className="w-full bg-[#1f1f1f] text-gray-300 placeholder-gray-500 text-sm rounded-full py-2 pl-10 pr-4 border border-gray-700 focus:outline-none focus:border-gray-500"
+            className="w-full bg-gray-800 text-white placeholder-gray-400 text-sm rounded-full py-3 pl-12 pr-4 border border-gray-600 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
           />
           <svg
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-500"
+            className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
