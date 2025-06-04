@@ -1,0 +1,23 @@
+import { useQuery } from "@tanstack/react-query";
+
+const useProgrammeQuery = (search: string, limit: number, page: number) => {
+  return useQuery({
+    queryKey: ["programmes", { search, limit, page }],
+    queryFn: async () => {
+      const response = await fetch(
+        `/api/programme?s=${search}&limit=${limit}&page=${page}`,
+        {
+          credentials: "include",
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to Fetch Programmes");
+      }
+
+      return response.json();
+    },
+  });
+};
+
+export default useProgrammeQuery
