@@ -4,6 +4,7 @@ import { FetchData, SubmitData } from "@/actions";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { College} from "../types";
 
 type DepartmentFormData = {
   name: string;
@@ -41,7 +42,7 @@ export default function DepartmentForm({
         : { ...defaultValues, collegeId: defaultValues.collegeId.toString(), },
   });
 
-  const [colleges, setColleges] = useState([]);
+  const [colleges, setColleges] = useState<College[]>([]);
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
@@ -119,7 +120,7 @@ export default function DepartmentForm({
           >
             {defaultValues?.collegeId ? (
               <option value={defaultValues.collegeId}>
-                {colleges.find((college: any) => college.id === defaultValues.collegeId)?.code || "Unknown College"}
+                {colleges.find((college) => college.id === defaultValues.collegeId)?.code || "Unknown College"}
               </option>
             ) :
             <>
