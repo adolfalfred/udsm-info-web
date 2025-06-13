@@ -18,6 +18,7 @@ export default async function getRequest(request: NextRequest) {
     const resolvedAvailable =
       available === "false" ? false : available === "all" ? undefined : true;
     const type = searchParams.get("type");
+    const user = searchParams.get("user");
 
     let orderBy;
     if (order === "asc") {
@@ -41,7 +42,8 @@ export default async function getRequest(request: NextRequest) {
         : or(eq(posts.availability, false), eq(posts.availability, true)),
       type
         ? eq(posts.type, type as (typeof posts.$inferSelect)["type"])
-        : undefined
+        : undefined,
+      user ? eq(posts.userId, user) : undefined
     );
 
     const data = await db.query.posts.findMany({

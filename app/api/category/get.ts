@@ -1,5 +1,5 @@
 import { NeonDbError } from "@neondatabase/serverless";
-import { asc, desc, ilike, and } from "drizzle-orm";
+import { asc, desc, ilike } from "drizzle-orm";
 import { categories } from "@/drizzle/schema";
 import { NextRequest } from "next/server";
 import { db } from "@/drizzle/db";
@@ -28,7 +28,7 @@ export default async function getRequest(request: NextRequest) {
       } else orderBy = [desc(categories.updatedAt)];
     }
 
-    const where = and(ilike(categories.name, `%${s}%`));
+    const where = ilike(categories.name, `%${s}%`);
 
     const data = await db.query.categories.findMany({
       limit,
