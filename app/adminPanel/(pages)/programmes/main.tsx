@@ -11,14 +11,14 @@ const Main = () => {
 
   if (data?.data !== undefined) {
     const programmes = data.data.map((programme: any) => ({
-      ...programme,
-      department: programme.department.name,
+      id:programme.id,
+      name: programme.name,
+      code: programme.code,
+      years: programme.years,
       departmentCode: programme.department.code,
-      collegeId: programme.department.collegeId,
-      college: programme.department.college.name,
       collegeCode: programme.department.college.code,
     }));
-    return <Table data={programmes} title="Departments" />;
+    return <Table data={programmes} title="Programmes" />;
   }
 };
 
