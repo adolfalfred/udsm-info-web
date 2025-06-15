@@ -11,9 +11,11 @@ const Main = () => {
 
   if (data?.data !== undefined) {
     const departments = data.data.map((department:any) => ({
-      ...department,
+      id: department.id,
+      name: department.name,
+      code: department.code,
+      programme: department.programmes.length,
       college: department?.college?.code,
-      collegeName: department?.college?.name,
     }));
     return <Table data={departments} title="Departments" />;
   }
