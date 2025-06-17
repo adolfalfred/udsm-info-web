@@ -10,8 +10,9 @@ import { useRouter } from "next/navigation";
 
 type SignUpFormData = {
   regNo: string;
-  name: string;
   email: string;
+  phone: string;
+  name: string;
   program: string;
   college: string;
   yearOfStudy: string;
@@ -21,18 +22,23 @@ const formSteps = [
   {
     fields: [
       { name: 'regNo', label: 'Registration Number', placeholder: 'Enter your registration number' },
+      { name: 'email', label: 'Email', placeholder: 'Enter your email', type: 'email' }
+    ]
+  },
+  {
+    fields: [
+      { name: 'phone', label: 'Phone Number', placeholder: 'Enter your phone number', type: 'tel' },
       { name: 'name', label: 'Full Name', placeholder: 'Enter your full name' }
     ]
   },
   {
     fields: [
-      { name: 'email', label: 'Email', placeholder: 'Enter your email', type: 'email' },
-      { name: 'program', label: 'Program', placeholder: 'Enter your program' }
+      { name: 'program', label: 'Program', placeholder: 'Enter your program' },
+      { name: 'college', label: 'College', placeholder: 'Enter your college name' }
     ]
   },
   {
     fields: [
-      { name: 'college', label: 'College', placeholder: 'Enter your college name' },
       { name: 'yearOfStudy', label: 'Year of Study', placeholder: 'Enter your year of study' }
     ]
   }
@@ -46,6 +52,7 @@ const SignUpForm = () => {
 
   const onSubmit = async (data: SignUpFormData) => {
     try {
+      // Backend integration will be added here
       console.log('Form submitted:', data);
       toast.success('Account created successfully');
       setTimeout(() => {
