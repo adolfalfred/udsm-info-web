@@ -1,5 +1,5 @@
+import { asc, desc, ilike, and, eq, or } from "drizzle-orm";
 import { NeonDbError } from "@neondatabase/serverless";
-import { asc, desc, ilike, and, eq } from "drizzle-orm";
 import { departments } from "@/drizzle/schema";
 import { NextRequest } from "next/server";
 import { db } from "@/drizzle/db";
@@ -30,8 +30,7 @@ export default async function getRequest(request: NextRequest) {
     }
 
     const where = and(
-      ilike(departments.name, `%${s}%`),
-      ilike(departments.code, `%${s}%`),
+      or(ilike(departments.name, `%${s}%`), ilike(departments.code, `%${s}%`)),
       college ? eq(departments.collegeId, college) : undefined
     );
 
