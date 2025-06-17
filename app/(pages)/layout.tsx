@@ -28,11 +28,12 @@ const links = [
         />
       </svg>
     ),
-    activeIcon:(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-8 text-white">
-  <path d="M11.47 3.841a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.061l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 1 0 1.061 1.06l8.69-8.689Z" />
-  <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z" />
-</svg>
-),
+    activeIcon: (
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-8 text-white">
+        <path d="M11.47 3.841a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.061l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 1 0 1.061 1.06l8.69-8.689Z" />
+        <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z" />
+      </svg>
+    ),
   },
   {
     name: "Feedback",
@@ -54,11 +55,10 @@ const links = [
       </svg>
     ),
     activeIcon: (
-     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-8 text-white">
-  <path d="M4.913 2.658c2.075-.27 4.19-.408 6.337-.408 2.147 0 4.262.139 6.337.408 1.922.25 3.291 1.861 3.405 3.727a4.403 4.403 0 0 0-1.032-.211 50.89 50.89 0 0 0-8.42 0c-2.358.196-4.04 2.19-4.04 4.434v4.286a4.47 4.47 0 0 0 2.433 3.984L7.28 21.53A.75.75 0 0 1 6 21v-4.03a48.527 48.527 0 0 1-1.087-.128C2.905 16.58 1.5 14.833 1.5 12.862V6.638c0-1.97 1.405-3.718 3.413-3.979Z" />
-  <path d="M15.75 7.5c-1.376 0-2.739.057-4.086.169C10.124 7.797 9 9.103 9 10.609v4.285c0 1.507 1.128 2.814 2.67 2.94 1.243.102 2.5.157 3.768.165l2.782 2.781a.75.75 0 0 0 1.28-.53v-2.39l.33-.026c1.542-.125 2.67-1.433 2.67-2.94v-4.286c0-1.505-1.125-2.811-2.664-2.94A49.392 49.392 0 0 0 15.75 7.5Z" />
-</svg>
-
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-8 text-white">
+        <path d="M4.913 2.658c2.075-.27 4.19-.408 6.337-.408 2.147 0 4.262.139 6.337.408 1.922.25 3.291 1.861 3.405 3.727a4.403 4.403 0 0 0-1.032-.211 50.89 50.89 0 0 0-8.42 0c-2.358.196-4.04 2.19-4.04 4.434v4.286a4.47 4.47 0 0 0 2.433 3.984L7.28 21.53A.75.75 0 0 1 6 21v-4.03a48.527 48.527 0 0 1-1.087-.128C2.905 16.58 1.5 14.833 1.5 12.862V6.638c0-1.97 1.405-3.718 3.413-3.979Z" />
+        <path d="M15.75 7.5c-1.376 0-2.739.057-4.086.169C10.124 7.797 9 9.103 9 10.609v4.285c0 1.507 1.128 2.814 2.67 2.94 1.243.102 2.5.157 3.768.165l2.782 2.781a.75.75 0 0 0 1.28-.53v-2.39l.33-.026c1.542-.125 2.67-1.433 2.67-2.94v-4.286c0-1.505-1.125-2.811-2.664-2.94A49.392 49.392 0 0 0 15.75 7.5Z" />
+      </svg>
     ),
   },
   {
@@ -80,11 +80,12 @@ const links = [
         />
       </svg>
     ),
-    activeIcon:(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-8 text-white">
-  <path d="M12.75 12.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM7.5 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM8.25 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM9.75 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM10.5 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM12 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM12.75 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM14.25 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM15 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM16.5 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM15 12.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM16.5 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" />
-  <path fillRule="evenodd" d="M6.75 2.25A.75.75 0 0 1 7.5 3v1.5h9V3A.75.75 0 0 1 18 3v1.5h.75a3 3 0 0 1 3 3v11.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3H6V3a.75.75 0 0 1 .75-.75Zm13.5 9a1.5 1.5 0 0 0-1.5-1.5H5.25a1.5 1.5 0 0 0-1.5 1.5v7.5a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5v-7.5Z" clipRule="evenodd" />
-</svg>
-),
+    activeIcon: (
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-8 text-white">
+        <path d="M12.75 12.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM7.5 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM8.25 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM9.75 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM10.5 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM12 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM12.75 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM14.25 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM15 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM16.5 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM15 12.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM16.5 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" />
+        <path fillRule="evenodd" d="M6.75 2.25A.75.75 0 0 1 7.5 3v1.5h9V3A.75.75 0 0 1 18 3v1.5h.75a3 3 0 0 1 3 3v11.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3H6V3a.75.75 0 0 1 .75-.75Zm13.5 9a1.5 1.5 0 0 0-1.5-1.5H5.25a1.5 1.5 0 0 0-1.5 1.5v7.5a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5v-7.5Z" clipRule="evenodd" />
+      </svg>
+    ),
   },
   {
     name: "Chat",
@@ -105,10 +106,11 @@ const links = [
         />
       </svg>
     ),
-    activeIcon:(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-8 text-white">
-  <path fillRule="evenodd" d="M12 2.25c-2.429 0-4.817.178-7.152.521C2.87 3.061 1.5 4.795 1.5 6.741v6.018c0 1.946 1.37 3.68 3.348 3.97.877.129 1.761.234 2.652.316V21a.75.75 0 0 0 1.28.53l4.184-4.183a.39.39 0 0 1 .266-.112c2.006-.05 3.982-.22 5.922-.506 1.978-.29 3.348-2.023 3.348-3.97V6.741c0-1.947-1.37-3.68-3.348-3.97A49.145 49.145 0 0 0 12 2.25ZM8.25 8.625a1.125 1.125 0 1 0 0 2.25 1.125 1.125 0 0 0 0-2.25Zm2.625 1.125a1.125 1.125 0 1 1 2.25 0 1.125 1.125 0 0 1-2.25 0Zm4.875-1.125a1.125 1.125 0 1 0 0 2.25 1.125 1.125 0 0 0 0-2.25Z" clipRule="evenodd" />
-</svg>
-),
+    activeIcon: (
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-8 text-white">
+        <path fillRule="evenodd" d="M12 2.25c-2.429 0-4.817.178-7.152.521C2.87 3.061 1.5 4.795 1.5 6.741v6.018c0 1.946 1.37 3.68 3.348 3.97.877.129 1.761.234 2.652.316V21a.75.75 0 0 0 1.28.53l4.184-4.183a.39.39 0 0 1 .266-.112c2.006-.05 3.982-.22 5.922-.506 1.978-.29 3.348-2.023 3.348-3.97V6.741c0-1.947-1.37-3.68-3.348-3.97A49.145 49.145 0 0 0 12 2.25ZM8.25 8.625a1.125 1.125 0 1 0 0 2.25 1.125 1.125 0 0 0 0-2.25Zm2.625 1.125a1.125 1.125 0 1 1 2.25 0 1.125 1.125 0 0 1-2.25 0Zm4.875-1.125a1.125 1.125 0 1 0 0 2.25 1.125 1.125 0 0 0 0-2.25Z" clipRule="evenodd" />
+      </svg>
+    ),
   },
   {
     name: "Profile",
@@ -150,102 +152,43 @@ const WebLayout: React.FC<Props> = ({ children }) => {
   const pathname = usePathname();
 
   return (
-<<<<<<< HEAD
-    <div className='w-full flex justify-center '>
-      
-    <div className="flex min-h-screen bg-black text-white w-[80%]">
-      {/* Sidebar */}
-      <nav className="w-[240px] flex flex-col justify-between py-4 px-2 border-r border-gray-800">
-        <div className="space-y-4">
-          <div className="flex items-center justify-start pl-4 mb-8">
-            <svg className="h-8 w-8" fill="white" viewBox="0 0 24 24">
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-            </svg>
-=======
-    <div className="w-full flex justify-center">
+    <div className='w-full flex justify-center'>
       <div className="flex min-h-screen bg-black text-white w-[80%]">
         {/* Sidebar */}
-        <nav className="flex flex-col justify-between py-4 px-2 border-r border-gray-800 fixed top-0 left-0 h-screen w-60">
+        <nav className="w-[240px] flex flex-col justify-between py-4 px-2 border-r border-gray-800">
           <div className="space-y-4">
-            <div className="flex items-center justify-start pl-4 mb-4"></div>
-
-            <div className="flex flex-col space-y-2 pl-4">
-              <Link href="/news" className="hover:bg-gray-800 px-4 py-2 rounded-full w-fit">
-                NEWS
-              </Link>
-              <Link href="/events" className="hover:bg-gray-800 px-4 py-2 rounded-full w-fit">
-                EVENTS
-              </Link>
-              <Link href="/feedback" className="hover:bg-gray-800 px-4 py-2 rounded-full w-fit">
-                FEEDBACK
-              </Link>
-              <Link href="/message" className="hover:bg-gray-800 px-4 py-2 rounded-full w-fit">
-                MESSAGE
-              </Link>
-              <Link href="/school" className="hover:bg-gray-800 px-4 py-2 rounded-full w-fit">
-                SCHOOL
-              </Link>
-              <Link href="/profile" className="hover:bg-gray-800 px-4 py-2 rounded-full w-fit">
-                PROFILE
-              </Link>
-              <div className="px-4">
-                {/* <Link href="/post" className='flex items-center justify-center'>
-                  <button className="bg-white text-black font-bold py-2 px-6 rounded-full hover:bg-gray-200 text-sm w-full">
-                    POST
-                  </button>
-                </Link> */}
-              </div>
+            <div className="flex items-center justify-start pl-4 mb-8">
+              <svg className="h-8 w-8" fill="white" viewBox="0 0 24 24">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
             </div>
->>>>>>> c845e608602010b2fabeffb32eae69a5bc6d6588
+            
+            <div className="flex flex-col space-y-2 pl-4 mt-20">
+              {links.map((link, index) => {
+                const isActive =
+                  pathname === link.href ||
+                  (pathname.startsWith(link.href) && link.href !== "/");
+
+                return (
+                  <Link
+                    key={index}
+                    href={link.href}
+                    className={`flex flex-row justify-start text-white items-center gap-2 hover:bg-gray-800 px-4 py-2 rounded-full w-fit text-xl ${
+                      isActive ? "font-bold" : "font-normal"
+                    }`}
+                  >
+                    {isActive ? link.activeIcon : link.icon}
+                    {link.name}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         </nav>
 
-<<<<<<< HEAD
-          <div className="flex flex-col space-y-2 pl-4 mt-20">
-            {links.map((link, index) => {
-              const isActive =
-                pathname === link.href ||
-                (pathname.startsWith(link.href) && link.href !== "/");
-
-              return (
-                <Link
-                  key={index}
-                  href={link.href}
-                  className={`flex flex-row justify-start text-white items-center gap-2 hover:bg-gray-800 px-4 py-2 rounded-full w-fit text-xl ${
-                    isActive ? "font-bold" : "font-normal"
-                  }`}
-                >
-                  {isActive ? link.activeIcon : link.icon}
-                  {link.name}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-
-        
-      </nav>
-
-      {/* Main Content Area */}
-      <div className="flex flex-col flex-1">
-        {/* Header */}
-        <header className="bg-black text-white px-6 py-4 sticky top-0 z-10 border-b border-gray-800">
-          <h1 className="text-xl font-bold">UDSM INFO</h1>
-        </header>
-
-        {/* Page Content */}
-        <main className="flex-1 px-6 py-4 overflow-auto w-[60%]">
-          {children}
-        </main>
-
-        {/* Footer */}
-        <footer className="bg-black text-white px-6 py-4 text-center border-t border-gray-800 text-sm">
-          <p>@2025 UDSM INFO</p>
-        </footer>
-=======
         {/* Main Content Area */}
-        <div className="flex flex-col flex-1 ml-[240px]">
-          {/*Header*/}
+        <div className="flex flex-col flex-1">
+          {/* Header */}
           <header className="bg-black text-white px-6 py-4 sticky top-0 z-10 border-b border-gray-800">
             <h1 className="text-xl font-bold">UDSM INFO</h1>
           </header>
@@ -256,11 +199,10 @@ const WebLayout: React.FC<Props> = ({ children }) => {
           </main>
 
           {/* Footer */}
-          <footer className="bg-black text-white px-6 py-4 text-center border-t border-gray-800 text-sm text-gray-400">
+          <footer className="bg-black text-white px-6 py-4 text-center border-t border-gray-800 text-sm">
             <p>@2025 UDSM INFO</p>
           </footer>
         </div>
->>>>>>> c845e608602010b2fabeffb32eae69a5bc6d6588
       </div>
     </div>
   );
