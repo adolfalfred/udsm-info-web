@@ -10,7 +10,7 @@ interface Props {
 
 const links = [
   {
-    name: "Home",
+    name: "News",
     href: "/news",
     icon: (
       <svg
