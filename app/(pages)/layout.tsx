@@ -35,6 +35,9 @@ const WebLayout: React.FC<Props> = ({ children }) => {
               <Link href="/profile" className="hover:bg-gray-800 px-4 py-2 rounded-full w-fit">
                 PROFILE
               </Link>
+              <Link href="/post" className="hover:bg-gray-800 px-4 py-2 rounded-full w-fit">
+                POST
+              </Link>
               <div className="px-4">
                 {/* <Link href="/post" className='flex items-center justify-center'>
                   <button className="bg-white text-black font-bold py-2 px-6 rounded-full hover:bg-gray-200 text-sm w-full">
