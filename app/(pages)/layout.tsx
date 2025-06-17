@@ -150,6 +150,7 @@ const WebLayout: React.FC<Props> = ({ children }) => {
   const pathname = usePathname();
 
   return (
+<<<<<<< HEAD
     <div className='w-full flex justify-center '>
       
     <div className="flex min-h-screen bg-black text-white w-[80%]">
@@ -160,8 +161,46 @@ const WebLayout: React.FC<Props> = ({ children }) => {
             <svg className="h-8 w-8" fill="white" viewBox="0 0 24 24">
               <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
             </svg>
-          </div>
+=======
+    <div className="w-full flex justify-center">
+      <div className="flex min-h-screen bg-black text-white w-[80%]">
+        {/* Sidebar */}
+        <nav className="flex flex-col justify-between py-4 px-2 border-r border-gray-800 fixed top-0 left-0 h-screen w-60">
+          <div className="space-y-4">
+            <div className="flex items-center justify-start pl-4 mb-4"></div>
 
+            <div className="flex flex-col space-y-2 pl-4">
+              <Link href="/news" className="hover:bg-gray-800 px-4 py-2 rounded-full w-fit">
+                NEWS
+              </Link>
+              <Link href="/events" className="hover:bg-gray-800 px-4 py-2 rounded-full w-fit">
+                EVENTS
+              </Link>
+              <Link href="/feedback" className="hover:bg-gray-800 px-4 py-2 rounded-full w-fit">
+                FEEDBACK
+              </Link>
+              <Link href="/message" className="hover:bg-gray-800 px-4 py-2 rounded-full w-fit">
+                MESSAGE
+              </Link>
+              <Link href="/school" className="hover:bg-gray-800 px-4 py-2 rounded-full w-fit">
+                SCHOOL
+              </Link>
+              <Link href="/profile" className="hover:bg-gray-800 px-4 py-2 rounded-full w-fit">
+                PROFILE
+              </Link>
+              <div className="px-4">
+                {/* <Link href="/post" className='flex items-center justify-center'>
+                  <button className="bg-white text-black font-bold py-2 px-6 rounded-full hover:bg-gray-200 text-sm w-full">
+                    POST
+                  </button>
+                </Link> */}
+              </div>
+            </div>
+>>>>>>> c845e608602010b2fabeffb32eae69a5bc6d6588
+          </div>
+        </nav>
+
+<<<<<<< HEAD
           <div className="flex flex-col space-y-2 pl-4 mt-20">
             {links.map((link, index) => {
               const isActive =
@@ -203,8 +242,26 @@ const WebLayout: React.FC<Props> = ({ children }) => {
         <footer className="bg-black text-white px-6 py-4 text-center border-t border-gray-800 text-sm">
           <p>@2025 UDSM INFO</p>
         </footer>
+=======
+        {/* Main Content Area */}
+        <div className="flex flex-col flex-1 ml-[240px]">
+          {/*Header*/}
+          <header className="bg-black text-white px-6 py-4 sticky top-0 z-10 border-b border-gray-800">
+            <h1 className="text-xl font-bold">UDSM INFO</h1>
+          </header>
+
+          {/* Page Content */}
+          <main className="flex-1 px-6 py-4 overflow-auto w-[60%]">
+            {children}
+          </main>
+
+          {/* Footer */}
+          <footer className="bg-black text-white px-6 py-4 text-center border-t border-gray-800 text-sm text-gray-400">
+            <p>@2025 UDSM INFO</p>
+          </footer>
+        </div>
+>>>>>>> c845e608602010b2fabeffb32eae69a5bc6d6588
       </div>
-    </div>
     </div>
   );
 };

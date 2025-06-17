@@ -38,8 +38,8 @@ const NewsPage: React.FC = () => {
         <div key={item.id} className="bg-[#1f1f1f] p-4 rounded-lg shadow space-y-2">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-600">
-                <img src="https://img.freepik.com/free-photo/black-boy-posing_23-2148171598.jpg?ga=GA1.1.764277988.1748239767&semt=ais_hybrid&w=740" className='w-full h-full object-cover' alt="" />
-            </div>
+                <img src="https://img.freepik.com/free-photo/black-boy-posing_23-2148171598.jpg?ga=GA1.1.764277988.17482" className='w-full h-full object-cover' alt="" />
+            </div>39767&semt=ais_hybrid&w=740
             <div className="flex-1">
               <div className="flex justify-between items-start">
                 <div>
