@@ -1,8 +1,9 @@
 'use client';
 
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from "next/navigation";
+import PostPage from './post/page';
 
 interface Props {
   children: ReactNode;
@@ -156,6 +157,7 @@ const links = [
         />
       </svg>
     ),
+    
     activeIcon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -175,60 +177,70 @@ const links = [
 
 const WebLayout: React.FC<Props> = ({ children }) => {
   const pathname = usePathname();
+  const [isPostModalOpen, setIsPostModalOpen] = useState(false);
+
+  const closePostModal = () => {
+    setIsPostModalOpen(false);
+  };
 
   return (
-    <div className='w-full flex justify-center'>
-      <div className="flex min-h-screen bg-black text-white w-[80%]">
-        {/* Sidebar */}
-        <nav className="w-[240px] flex flex-col justify-between py-4 px-2 border-r border-gray-800">
-          <div className="space-y-4">
-            <div className="flex items-center justify-start pl-4 mb-8">
-              {/* <svg className="h-8 w-8" fill="white" viewBox="0 0 24 24">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg> */}
-            </div>
-            
-            <div className="flex flex-col space-y-2 pl-4 mt-20">
-              {links.map((link, index) => {
-                const isActive =
-                  pathname === link.href ||
-                  (pathname.startsWith(link.href) && link.href !== "/");
-
-                return (
-                  <Link
-                    key={index}
-                    href={link.href}
-                    className={`flex flex-row justify-start text-white items-center gap-2 hover:bg-gray-800 px-4 py-2 rounded-full w-fit text-xl ${
-                      isActive ? "font-bold" : "font-normal"
-                    }`}
-                  >
-                    {isActive ? link.activeIcon : link.icon}
-                    {link.name}
-                  </Link>
-                );
-              })}
-            </div>
+    <div className="min-h-screen bg-gradient-to-br from-[#181c20] via-[#23272b] to-[#101214] flex justify-center w-full">
+      {/* Sidebar */}
+      <aside className="hidden md:flex flex-col justify-between py-8 px-4 border-r border-[#23272b] h-screen w-[300px] bg-[#181c20] shadow-lg sticky top-0 left-0 z-30">
+        <div>
+          <div className="flex items-center gap-3 mb-10 pl-2">
+            <img src="https://opras.udsm.ac.tz/assets/img/logo_ud.png" alt="Logo" className="w-12 h-12 rounded-full border-2 border-[#1da1f2] shadow" />
+            <span className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-[#1da1f2] to-[#657786] bg-clip-text text-transparent">UDSM INFO</span>
           </div>
-        </nav>
-
-        {/* Main Content Area */}
-        <div className="flex flex-col flex-1">
-          {/* Header */}
-          <header className="bg-black text-white px-6 py-4 sticky top-0 z-10 border-b border-gray-800">
-            <h1 className="text-xl font-bold">UDSM INFO</h1>
-          </header>
-
-          {/* Page Content */}
-          <main className="flex-1 px-6 py-4 overflow-auto w-[60%]">
-            {children}
-          </main>
-
-          {/* Footer */}
-          <footer className="bg-black text-white px-6 py-4 text-center border-t border-gray-800 text-sm">
-            <p>@2025 UDSM INFO</p>
-          </footer>
+          <nav className="flex flex-col gap-2 mt-10">
+            {links.map((link, index) => {
+              const isActive =
+                pathname === link.href ||
+                (pathname.startsWith(link.href) && link.href !== "/");
+              return (
+                <Link
+                  key={index}
+                  href={link.href}
+                  className={`flex items-center gap-3 px-5 py-3 rounded-full text-lg font-semibold transition-all duration-150 hover:bg-[#23272b] hover:text-[#1da1f2] ${
+                    isActive
+                      ? "bg-[#23272b] text-[#1da1f2] shadow"
+                      : "text-[#e1e8ed]"
+                  }`}
+                >
+                  {isActive ? link.activeIcon : link.icon}
+                  {link.name}
+                </Link>
+              );
+            })}
+            {/* Post Button after Profile */}
+            <button
+              className="mt-4 w-full bg-[#1da1f2] text-white font-bold py-3 rounded-full shadow hover:bg-[#1a8cd8] transition"
+              onClick={() => setIsPostModalOpen(true)}
+            >
+              Post
+            </button>
+          </nav>
         </div>
-      </div>
+      </aside>
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col items-center w-full h-screen overflow-y-auto bg-transparent">
+        {/* Header */}
+        <header className="w-full max-w-2xl bg-[#23272b]/80 backdrop-blur border-b border-[#23272b] px-8 py-6 sticky top-0 z-20 flex items-center justify-between shadow-sm">
+          <h1 className="text-2xl font-bold tracking-tight text-[#e1e8ed]">UDSM INFO</h1>
+        </header>
+        {/* Page Content */}
+        <section className="flex-1 w-full max-w-2xl px-4 py-8">
+          {children}
+        </section>
+        {/* Footer */}
+        <footer className="w-full max-w-2xl bg-[#23272b]/80 border-t border-[#23272b] px-8 py-4 text-center text-[#657786] text-sm shadow-sm">
+          <p>@2025 UDSM INFO</p>
+        </footer>
+      </main>
+      {/* Post Modal */}
+      {isPostModalOpen && (
+        <PostPage onClose={closePostModal} />
+      )}
     </div>
   );
 };

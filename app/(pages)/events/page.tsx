@@ -70,79 +70,95 @@ const EventsPage: React.FC = () => {
   const categories = Array.from(new Set(events.map((event) => event.category)));
 
   return (
-    <div className="min-h-screen bg-black text-white px-8 py-10">
-      <div className="max-w-6xl mx-auto">
-        <h1 className="text-4xl font-bold mb-8 text-center">Campus Events</h1>
-
-        {/* Search Bar */}
-        <div className="mb-10">
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search Events"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-gray-800 text-white placeholder-gray-400 text-lg rounded-full py-4 pl-14 pr-6 border border-gray-600 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
-            />
-            <svg
-              className="absolute left-5 top-1/2 transform -translate-y-1/2 h-6 w-6 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              strokeWidth="1.5"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1116.65 16.65z"
-              />
-            </svg>
-          </div>
+    <div className="min-h-screen bg-gradient-to-br from-[#181c20] via-[#23272b] to-[#101214] text-[#e1e8ed] flex flex-col items-center p-8">
+      {/* Header */}
+      <header className="flex justify-between items-center mb-10 w-full max-w-4xl">
+        <div className="flex items-center space-x-4">
+          <img
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCgIu2DQmClKMmSWPrwtrvcb3IO4yVqIeWJQ&s"
+            alt="Avatar"
+            className="w-10 h-10 rounded-full border-2 border-[#1da1f2] shadow-lg object-cover"
+          />
+          <h1 className="text-2xl font-extrabold tracking-wide bg-gradient-to-r from-[#1da1f2] to-[#657786] bg-clip-text text-transparent drop-shadow-lg">CAMPUS EVENTS</h1>
         </div>
+        <svg className="h-8 w-8 text-[#1da1f2] drop-shadow-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6 6h12M6 12h12M6 18h12" />
+        </svg>
+      </header>
 
-        {/* Categories */}
-        <div className="flex space-x-6 overflow-x-auto mb-10 px-2">
+      {/* Search Bar */}
+      <div className="mb-10 w-full max-w-4xl">
+        <div className="relative">
+          <input
+            type="text"
+            placeholder="Search Events"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full bg-[#23272b] text-[#e1e8ed] placeholder-[#657786] text-lg rounded-full py-4 pl-14 pr-6 border border-[#23272b] focus:outline-none focus:border-[#1da1f2] focus:ring-2 focus:ring-[#1da1f2]"
+          />
+          <svg
+            className="absolute left-5 top-1/2 transform -translate-y-1/2 h-6 w-6 text-[#657786]"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            strokeWidth="1.5"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1116.65 16.65z"
+            />
+          </svg>
+        </div>
+      </div>
+
+      {/* Categories */}
+      <div className="flex space-x-6 overflow-x-auto mb-10 px-2 w-full max-w-4xl">
+        <div
+          onClick={() => setActiveCategory(null)}
+          className={`cursor-pointer bg-[#23272b] text-[#e1e8ed] px-6 py-3 rounded-full text-lg font-medium whitespace-nowrap ${
+            activeCategory === null ? "bg-[#1da1f2] text-white" : ""
+          }`}
+        >
+          All
+        </div>
+        {categories.map((category) => (
           <div
-            onClick={() => setActiveCategory(null)}
-            className={`cursor-pointer bg-[#2a2a2a] text-white px-6 py-3 rounded-full text-lg font-medium whitespace-nowrap ${
-              activeCategory === null ? "bg-blue-500" : ""
+            key={category}
+            onClick={() => setActiveCategory(category)}
+            className={`cursor-pointer bg-[#23272b] text-[#e1e8ed] px-6 py-3 rounded-full text-lg font-medium whitespace-nowrap ${
+              activeCategory === category ? "bg-[#1da1f2] text-white" : ""
             }`}
           >
-            All
+            {category}
           </div>
-          {categories.map((category) => (
-            <div
-              key={category}
-              onClick={() => setActiveCategory(category)}
-              className={`cursor-pointer bg-[#2a2a2a] text-white px-6 py-3 rounded-full text-lg font-medium whitespace-nowrap ${
-                activeCategory === category ? "bg-blue-500" : ""
-              }`}
-            >
-              {category}
-            </div>
-          ))}
-        </div>
-
-        {/* Events */}
-        <div className="grid grid-cols-2 gap-8">
-          {filteredEvents.map((event) => (
-            <div
-              key={event.id}
-              className="bg-[#1f1f1f] rounded-lg px-6 py-5 shadow-md hover:shadow-lg transition-shadow"
-            >
-              <div className="mb-2 text-xl font-bold">{event.title}</div>
-              <div className="text-sm text-gray-400">Location: UDSM Campus</div>
-              <div className="text-sm text-gray-400">Date: {event.date}</div>
-              <div className="text-sm text-gray-400">Time: 08:00 - 16:00 Hours</div>
-              <div className="text-sm text-gray-300 mt-3">{event.description}</div>
-            </div>
-          ))}
-        </div>
-
-        {filteredEvents.length === 0 && (
-          <div className="text-center text-gray-400 mt-10">No events found.</div>
-        )}
+        ))}
       </div>
+
+      {/* Events */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl">
+        {filteredEvents.map((event) => (
+          <div
+            key={event.id}
+            className="bg-[#23272b] rounded-2xl px-8 py-6 shadow-lg border border-[#23272b] hover:border-[#1da1f2] transition-all flex flex-col justify-between"
+          >
+            <div>
+              <div className="mb-2 text-2xl font-bold text-[#e1e8ed] flex items-center gap-2">
+                <span>{event.title}</span>
+                <span className="text-xs bg-[#1da1f2] text-white px-2 py-1 rounded-full font-semibold ml-2">{event.category}</span>
+              </div>
+              <div className="text-sm text-[#657786] mb-1">Location: UDSM Campus</div>
+              <div className="text-sm text-[#657786] mb-1">Date: {event.date}</div>
+              <div className="text-sm text-[#657786] mb-1">Time: 08:00 - 16:00 Hours</div>
+              <div className="text-base text-[#b0b8bf] mt-3">{event.description}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {filteredEvents.length === 0 && (
+        <div className="text-center text-[#657786] mt-10">No events found.</div>
+      )}
     </div>
   );
 };

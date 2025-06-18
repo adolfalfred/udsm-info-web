@@ -10,21 +10,21 @@ const SchoolPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white p-4 relative">
+    <div className="min-h-screen bg-gradient-to-br from-[#181c20] via-[#23272b] to-[#101214] text-[#e1e8ed] flex flex-col items-center p-8">
       {/* Header */}
-      <header className="flex justify-between items-center mb-6">
-        <div className="flex items-center space-x-2">
+      <header className="flex justify-between items-center mb-10 w-full max-w-4xl">
+        <div className="flex items-center space-x-4">
           <img
-            src="https://via.placeholder.com/30"
+            src="https://www.greatschools.org/gk/wp-content/uploads/2014/03/The-school-visit-what-to-look-for-what-to-ask-1-750x325.jpg"
             alt="Avatar"
-            className="w-8 h-8 rounded-full"
+            className="w-10 h-10 rounded-full border-2 border-[#1da1f2] shadow-lg"
           />
-          <h1 className="text-xl font-bold">SCHOOL DASHBOARD</h1>
+          <h1 className="text-2xl font-extrabold tracking-wide bg-gradient-to-r from-[#1da1f2] to-[#657786] bg-clip-text text-transparent drop-shadow-lg">SCHOOL DASHBOARD</h1>
         </div>
         <svg
-          className="h-6 w-6"
+          className="h-8 w-8 text-[#1da1f2] drop-shadow-lg"
           fill="none"
-          stroke="white"
+          stroke="currentColor"
           viewBox="0 0 24 24"
           strokeWidth="1.5"
         >
@@ -37,18 +37,18 @@ const SchoolPage: React.FC = () => {
       </header>
 
       {/* Categories Section */}
-      <div className="mb-6">
-        <h2 className="text-lg font-semibold mb-4">CATEGORIES</h2>
-        <div className="flex space-x-4 overflow-x-auto">
+      <div className="mb-10 w-full max-w-4xl">
+        <h2 className="text-lg font-semibold mb-4 text-[#1da1f2] tracking-wide">CATEGORIES</h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {['Timetable', 'Books', 'Exams', 'Docs'].map((item) => (
             <div
               key={item}
-              className="bg-gray-800 p-4 rounded-lg flex flex-col items-center justify-center w-20 h-20"
+              className="bg-[#23272b] p-6 rounded-2xl flex flex-col items-center justify-center shadow-lg hover:scale-105 transition-transform cursor-pointer border border-[#23272b] hover:border-[#1da1f2]"
             >
               <svg
-                className="h-10 w-10 mb-2"
+                className="h-12 w-12 mb-2 text-[#1da1f2]"
                 fill="none"
-                stroke="white"
+                stroke="currentColor"
                 viewBox="0 0 24 24"
                 strokeWidth="1.5"
               >
@@ -81,36 +81,36 @@ const SchoolPage: React.FC = () => {
                   />
                 )}
               </svg>
-              <span className="text-sm text-center">{item}</span>
+              <span className="text-base text-center font-medium text-[#14171a]">{item}</span>
             </div>
           ))}
         </div>
       </div>
 
       {/* Class Announcements Section */}
-      <div>
-        <h2 className="text-lg font-semibold mb-4">CLASS ANNOUNCEMENTS</h2>
-        <div className="space-y-4">
+      <div className="w-full max-w-4xl">
+        <h2 className="text-lg font-semibold mb-4 text-[#1da1f2] tracking-wide">CLASS ANNOUNCEMENTS</h2>
+        <div className="space-y-6">
           {[
             { name: 'PhD Ally Bitebo', handle: '@STAFF', text: 'Group Assignments', time: '00:00 hours' },
             { name: 'PhD Ally Bitebo', handle: '@STAFF', text: 'Group Assignments', time: '00:00 hours' },
             { name: 'PhD Ally Bitebo', handle: '@STAFF', text: 'Group Assignments', time: '00:00 hours' },
           ].map((announcement, index) => (
-            <div key={index} className="flex items-start space-x-3">
+            <div key={index} className="flex items-start space-x-4 bg-[#23272b] p-5 rounded-2xl shadow-lg border border-[#23272b] hover:border-[#1da1f2] transition-all">
               <img
-                src="https://via.placeholder.com/40"
+                src="https://static.vecteezy.com/system/resources/thumbnails/011/684/830/small_2x/e-learning-online-education-and-workshop-icon-elements-knowledge-for-success-business-training-and-better-ideas-bookstore-remote-training-classes-service-and-academic-graduation-free-png.png"
                 alt={`${announcement.name} avatar`}
-                className="w-10 h-10 rounded-full"
+                className="w-12 h-12 rounded-full border-2 border-[#1da1f2] shadow"
               />
               <div className="flex-1">
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center mb-1">
                   <div>
-                    <p className="text-sm font-semibold">{announcement.name}</p>
-                    <p className="text-xs text-gray-400">{announcement.handle}</p>
+                    <p className="text-base font-semibold text-[#14171a]">{announcement.name}</p>
+                    <p className="text-xs text-[#1da1f2]">{announcement.handle}</p>
                   </div>
-                  <p className="text-xs text-gray-500">{announcement.time}</p>
+                  <p className="text-xs text-[#657786] font-mono">{announcement.time}</p>
                 </div>
-                <p className="text-sm text-gray-300 mt-1">
+                <p className="text-sm text-[#657786] mt-1">
                   It is a long established fact that a reader will be distracted by the readable content of a page when
                   looking at its layout, readable content of a page when looking at its layout.
                 </p>
@@ -123,48 +123,50 @@ const SchoolPage: React.FC = () => {
       {/* Floating Button */}
       <button
         onClick={toggleModal}
-        className="fixed bottom-6 right-6 bg-green-500 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg hover:bg-green-600 z-50"
+        className="fixed bottom-10 right-10 bg-gradient-to-br from-[#1da1f2] to-[#657786] text-white w-16 h-16 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 hover:from-[#1da1f2] hover:to-[#1a8cd8] transition-all text-3xl border-4 border-[#23272b] z-50"
+        aria-label="Add Announcement"
       >
         +
       </button>
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-start pt-20">
-          <div className="bg-[#1f1f1f] w-[90%] max-w-md rounded-lg p-4">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold text-white">School Announcement</h2>
+        <div className="fixed inset-0 bg-black bg-opacity-60 z-50 flex justify-center items-start pt-24">
+          <div className="bg-[#181c20] w-[90%] max-w-lg rounded-2xl p-8 shadow-2xl border border-[#1da1f2]">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-bold text-[#1da1f2]">School Announcement</h2>
               <button
                 onClick={toggleModal}
-                className="text-white text-xl font-bold"
+                className="text-[#14171a] text-2xl font-bold hover:text-red-400 transition-colors"
+                aria-label="Close Modal"
               >
                 ×
               </button>
             </div>
-            <div className="space-y-4">
+            <div className="space-y-6">
               {/* Title Field */}
               <div>
-                <label className="block text-sm text-gray-300 mb-1">Title</label>
+                <label className="block text-sm text-[#1da1f2] mb-1">Title</label>
                 <input
                   type="text"
-                  className="w-full bg-gray-800 text-white text-sm rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full bg-[#23272b] text-[#e1e8ed] text-base rounded-lg py-3 px-4 focus:outline-none focus:ring-2 focus:ring-[#1da1f2] border border-[#23272b]"
                   placeholder="Enter announcement title"
                 />
               </div>
               {/* Time to Delete Field */}
               <div>
-                <label className="block text-sm text-gray-300 mb-1">Time to delete the post</label>
+                <label className="block text-sm text-[#1da1f2] mb-1">Time to delete the post</label>
                 <input
                   type="text"
-                  className="w-full bg-gray-800 text-white text-sm rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full bg-[#23272b] text-[#e1e8ed] text-base rounded-lg py-3 px-4 focus:outline-none focus:ring-2 focus:ring-[#1da1f2] border border-[#23272b]"
                   defaultValue="00:00 hours"
                 />
               </div>
               {/* Announcement Text Area */}
               <div>
-                <label className="block text-sm text-gray-300 mb-1">Announcement</label>
+                <label className="block text-sm text-[#1da1f2] mb-1">Announcement</label>
                 <textarea
-                  className="w-full bg-gray-800 text-white text-sm rounded-lg py-2 px-3 resize-none focus:outline-none focus:ring-1 focus:ring-blue-500 h-32"
+                  className="w-full bg-[#23272b] text-[#e1e8ed] text-base rounded-lg py-3 px-4 resize-none focus:outline-none focus:ring-2 focus:ring-[#1da1f2] border border-[#23272b] h-32"
                   placeholder="Type your announcement..."
                 />
               </div>

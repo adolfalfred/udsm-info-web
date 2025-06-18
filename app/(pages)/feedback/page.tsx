@@ -65,33 +65,36 @@ const FeedbackPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-[#181c20] via-[#23272b] to-[#101214] text-[#e1e8ed] flex flex-col items-center p-8">
       {/* Header */}
-      <header className="bg-black text-white px-4 py-3 sticky top-0 z-10 flex justify-between items-center">
-        <h1 className="text-xl font-bold">FEEDBACKS</h1>
-        <svg className="h-6 w-6" fill="none" stroke="white" viewBox="0 0 24 24" strokeWidth="1.5">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"
+      <header className="flex justify-between items-center mb-10 w-full max-w-3xl">
+        <div className="flex items-center space-x-4">
+          <img
+            src="https://lh3.googleusercontent.com/proxy/5RZUMA0E9SRt-3Wjbo30feTtugLY2BLh6h0Gkdj74WBKPlyxFsbDWHZ7LhsRGWmsppSmnRmTjyyVduOVff5AYi-jExbcNmbLC47rVsV6QSNw9hDOPDVQ7A"
+            alt="Avatar"
+            className="w-10 h-10 rounded-full border-2 border-[#1da1f2] shadow-lg"
           />
+          <h1 className="text-2xl font-extrabold tracking-wide bg-gradient-to-r from-[#1da1f2] to-[#657786] bg-clip-text text-transparent drop-shadow-lg">FEEDBACKS</h1>
+        </div>
+        <svg className="h-8 w-8 text-[#1da1f2] drop-shadow-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6 6h12M6 12h12M6 18h12" />
         </svg>
       </header>
 
       {/* Feedback List */}
-      <div className="flex-1 px-4 py-2 overflow-auto">
+      <div className="flex-1 w-full max-w-3xl px-2 py-2 overflow-auto">
         {feedbacks.map((feedback) => (
-          <div key={feedback.id} className="mb-4">
-            <div className="flex justify-between items-center mb-1">
-              <p className="text-sm text-gray-400">FEEDBACK ID: {feedback.id}</p>
+          <div key={feedback.id} className="mb-6 bg-[#23272b] p-6 rounded-2xl shadow-lg border border-[#23272b] hover:border-[#1da1f2] transition-all">
+            <div className="flex justify-between items-center mb-2">
+              <p className="text-xs text-[#657786] font-mono">FEEDBACK ID: {feedback.id}</p>
               <div className="flex items-center">
                 <p
                   className={`text-xs font-semibold ${
                     feedback.status === "SUBMITTED"
-                      ? "text-blue-500"
+                      ? "text-[#1da1f2]"
                       : feedback.status === "REVIEWED"
-                      ? "text-green-500"
-                      : "text-yellow-500"
+                      ? "text-[#17bf63]"
+                      : "text-[#ffad1f]"
                   }`}
                 >
                   {feedback.status}
@@ -99,27 +102,27 @@ const FeedbackPage: React.FC = () => {
                 <div
                   className={`h-3 w-3 rounded-full ml-1.5 ${
                     feedback.status === "SUBMITTED"
-                      ? "bg-blue-500"
+                      ? "bg-[#1da1f2]"
                       : feedback.status === "REVIEWED"
-                      ? "bg-green-500"
-                      : "bg-yellow-500"
+                      ? "bg-[#17bf63]"
+                      : "bg-[#ffad1f]"
                   }`}
                 />
               </div>
             </div>
-            <p className="text-sm text-gray-300">{feedback.description}</p>
+            <p className="text-base text-[#e1e8ed] mb-2">{feedback.description}</p>
             {feedback.imageUrl && (
               <img src={feedback.imageUrl} alt="Feedback image" className="w-full h-auto rounded-lg mt-2" />
             )}
-            <p className="text-xs text-gray-500 mt-1">{feedback.date}</p>
+            <p className="text-xs text-[#657786] mt-1">{feedback.date}</p>
           </div>
         ))}
       </div>
 
       {/* Floating Action Button */}
-      <button onClick={toggleModal} className="fixed bottom-20 right-4">
-        <div className="bg-green-500 h-14 w-14 rounded-full flex items-center justify-center shadow-lg">
-          <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+      <button onClick={toggleModal} className="fixed bottom-10 right-10 z-50">
+        <div className="bg-gradient-to-br from-[#1da1f2] to-[#657786] h-16 w-16 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 hover:from-[#1da1f2] hover:to-[#1a8cd8] transition-all border-4 border-[#23272b]">
+          <svg className="h-7 w-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
         </div>
@@ -127,24 +130,25 @@ const FeedbackPage: React.FC = () => {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-start pt-20">
-          <div className="bg-[#1f1f1f] w-[90%] max-w-md rounded-lg p-4">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold text-white">Submit Feedback</h2>
+        <div className="fixed inset-0 bg-black bg-opacity-60 z-50 flex justify-center items-start pt-24">
+          <div className="bg-[#181c20] w-[90%] max-w-lg rounded-2xl p-8 shadow-2xl border border-[#1da1f2]">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-bold text-[#1da1f2]">Submit Feedback</h2>
               <button
                 onClick={toggleModal}
-                className="text-white text-xl font-bold"
+                className="text-[#e1e8ed] text-2xl font-bold hover:text-red-400 transition-colors"
+                aria-label="Close Modal"
               >
                 ×
               </button>
             </div>
             <form onSubmit={handleSubmit}>
-              <div className="space-y-4">
+              <div className="space-y-6">
                 <div>
-                  <label className="text-sm text-gray-300 block mb-1">FEEDBACK TYPE:</label>
+                  <label className="text-sm text-[#1da1f2] mb-1 block">FEEDBACK TYPE:</label>
                   <div className="relative">
                     <select
-                      className="w-full bg-gray-800 text-white text-sm rounded-lg py-2 px-3 appearance-none focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full bg-[#23272b] text-[#e1e8ed] text-base rounded-lg py-3 px-4 appearance-none focus:outline-none focus:ring-2 focus:ring-[#1da1f2] border border-[#23272b]"
                       defaultValue="Suggestion"
                     >
                       <option>Suggestion</option>
@@ -152,7 +156,7 @@ const FeedbackPage: React.FC = () => {
                       <option>Request</option>
                     </select>
                     <svg
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-500"
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-[#657786]"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -163,10 +167,10 @@ const FeedbackPage: React.FC = () => {
                   </div>
                 </div>
                 <div>
-                  <label className="text-sm text-gray-300 block mb-1">ADDRESS TO:</label>
+                  <label className="text-sm text-[#1da1f2] mb-1 block">ADDRESS TO:</label>
                   <div className="relative">
                     <select
-                      className="w-full bg-gray-800 text-white text-sm rounded-lg py-2 px-3 appearance-none focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full bg-[#23272b] text-[#e1e8ed] text-base rounded-lg py-3 px-4 appearance-none focus:outline-none focus:ring-2 focus:ring-[#1da1f2] border border-[#23272b]"
                       defaultValue="Department of Examinations"
                     >
                       <option>Department of Examinations</option>
@@ -174,7 +178,7 @@ const FeedbackPage: React.FC = () => {
                       <option>Administration</option>
                     </select>
                     <svg
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-500"
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-[#657786]"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -185,15 +189,15 @@ const FeedbackPage: React.FC = () => {
                   </div>
                 </div>
                 <div>
-                  <label className="text-sm text-gray-300 block mb-1">MESSAGE:</label>
+                  <label className="text-sm text-[#1da1f2] mb-1 block">MESSAGE:</label>
                   <textarea
-                    className="w-full bg-gray-800 text-white text-sm rounded-lg py-2 px-3 h-24 resize-none focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full bg-[#23272b] text-[#e1e8ed] text-base rounded-lg py-3 px-4 h-32 resize-none focus:outline-none focus:ring-2 focus:ring-[#1da1f2] border border-[#23272b]"
                     placeholder="Type your message here."
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full bg-green-500 text-white font-bold py-3 rounded-lg hover:bg-green-600"
+                  className="w-full bg-gradient-to-r from-[#1da1f2] to-[#657786] text-white font-bold py-3 rounded-lg hover:from-[#1da1f2] hover:to-[#1a8cd8] transition-all"
                 >
                   POST
                 </button>
