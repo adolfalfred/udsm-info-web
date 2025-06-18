@@ -88,27 +88,27 @@ const EventsPage: React.FC = () => {
 
       {/* Search Bar */}
       <div className="mb-10 w-full max-w-4xl">
-        <div className="relative">
+        <div className="relative flex items-center">
           <input
             type="text"
             placeholder="Search Events"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-[#23272b] text-[#e1e8ed] placeholder-[#657786] text-lg rounded-full py-4 pl-14 pr-6 border border-[#23272b] focus:outline-none focus:border-[#1da1f2] focus:ring-2 focus:ring-[#1da1f2]"
+            className="w-full bg-[#23272b] text-[#e1e8ed] placeholder-[#657786] text-lg rounded-full py-4 pl-14 pr-16 border border-[#23272b] focus:outline-none focus:border-[#1da1f2] focus:ring-2 focus:ring-[#1da1f2] shadow-lg transition"
           />
-          <svg
-            className="absolute left-5 top-1/2 transform -translate-y-1/2 h-6 w-6 text-[#657786]"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            strokeWidth="1.5"
+          <span className="absolute left-5 top-1/2 transform -translate-y-1/2">
+            <svg className="h-6 w-6 text-[#1da1f2]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1116.65 16.65z" />
+            </svg>
+          </span>
+          <button
+            type="button"
+            className="absolute right-3 top-1/2 transform -translate-y-1/2 bg-[#1da1f2] hover:bg-[#1a8cd8] text-white rounded-full px-4 py-2 font-semibold shadow transition"
+            onClick={() => {}}
+            tabIndex={-1}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1116.65 16.65z"
-            />
-          </svg>
+            Search
+          </button>
         </div>
       </div>
 
