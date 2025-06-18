@@ -2,11 +2,13 @@
 import React, { useEffect, useState } from 'react';
 import NewsCard from '@/app/components/NewsCard';
 import { IPosts, Post } from '@/app/(pages)/types';
+import { useRouter } from "next/navigation";
 
 const NewsPage: React.FC = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -32,7 +34,13 @@ const NewsPage: React.FC = () => {
       {posts.length === 0 ? (
         <div className="text-center text-gray-400">No news found.</div>
       ) : (
-        posts.map((post) => <NewsCard key={post.id} post={post} />)
+        posts.map((post) => (
+          <NewsCard
+            key={post.id}
+            post={post}
+            onClick={() => router.push(`/news/${post.id}`)}
+          />
+        ))
       )}
     </div>
   );
