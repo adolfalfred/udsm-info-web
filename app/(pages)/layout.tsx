@@ -227,6 +227,7 @@ const WebLayout: React.FC<Props> = ({ children }) => {
             {links.map((link, index) => {
               const isActive =
                 pathname === link.href ||
+                (link.href === "/news" && (pathname === "/" || pathname === "/news")) ||
                 (pathname.startsWith(link.href) && link.href !== "/");
 
               return (
