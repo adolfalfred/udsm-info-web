@@ -189,7 +189,7 @@ const WebLayout: React.FC<Props> = ({ children }) => {
       <aside className="hidden md:flex flex-col justify-between py-8 px-4 border-r border-[#23272b] h-screen w-[300px] bg-[#181c20] shadow-lg sticky top-0 left-0 z-30">
         <div>
           <div className="flex items-center gap-3 mb-10 pl-2">
-            <img src="https://opras.udsm.ac.tz/assets/img/logo_ud.png" alt="Logo" className="w-12 h-12 rounded-full border-2 border-[#1da1f2] shadow" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/University_of_Dar_es_Salaam.png" alt="Logo" className="w-12 h-12 rounded-full border-2 border-[#1da1f2] shadow" />
             <span className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-[#1da1f2] to-[#657786] bg-clip-text text-transparent">UDSM INFO</span>
           </div>
           <nav className="flex flex-col gap-2 mt-10">
