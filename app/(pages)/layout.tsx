@@ -225,15 +225,15 @@ const WebLayout: React.FC<Props> = ({ children }) => {
       {/* Main Content */}
       <main className="flex-1 flex flex-col items-center w-full h-screen overflow-y-auto bg-transparent">
         {/* Header */}
-        <header className="w-full max-w-2xl bg-[#23272b]/80 backdrop-blur border-b border-[#23272b] px-8 py-6 sticky top-0 z-20 flex items-center justify-between shadow-sm">
+        <header className="w-full max-w-4xl bg-[#23272b]/80 backdrop-blur border-b border-[#23272b] px-8 py-6 sticky top-0 z-20 flex items-center justify-between shadow-sm">
           <h1 className="text-2xl font-bold tracking-tight text-[#e1e8ed]">UDSM INFO</h1>
         </header>
         {/* Page Content */}
-        <section className="flex-1 w-full max-w-2xl px-4 py-8">
+        <section className="flex-1 w-full max-w-4xl px-4 py-8">
           {children}
         </section>
         {/* Footer */}
-        <footer className="w-full max-w-2xl bg-[#23272b]/80 border-t border-[#23272b] px-8 py-4 text-center text-[#657786] text-sm shadow-sm">
+        <footer className="w-full max-w-4xl bg-[#23272b]/80 border-t border-[#23272b] px-8 py-4 text-center text-[#657786] text-sm shadow-sm">
           <p>@2025 UDSM INFO</p>
         </footer>
       </main>
