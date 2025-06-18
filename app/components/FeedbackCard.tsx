@@ -39,4 +39,4 @@ const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
   );
 };
 
-export default FeedbackCard; 
+export default FeedbackCard;

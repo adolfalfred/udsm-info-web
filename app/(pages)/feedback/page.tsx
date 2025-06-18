@@ -1,52 +1,48 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState } from 'react';
+import FeedbackCard from '@/app/components/FeedbackCard';
+import { feedback } from '@/app/(pages)/types';
 
-interface Feedback {
-  id: string;
-  description: string;
-  date: string;
-  status: "SUBMITTED" | "REVIEWED" | "PENDING";
-  imageUrl?: string;
-}
-
-const feedbacks: Feedback[] = [
+const sampleFeedbacks: feedback[] = [
   {
-    id: "3329PSLEBDASSEVD",
-    description:
-      "Lorem ipsum dolor sit amet consectetur. Ag arcu eiusmod. monis on oc ultrices voluptatem eu ac ultricesLoiem ipsum dolor tuf ciner consectetur ...",
-    date: "18 Nov 2024, 20:00",
-    status: "SUBMITTED",
+    id: '1',
+    title: 'Great Service',
+    description: 'I really enjoyed the quick response from the support team.',
+    userId: 'u1',
+    typeId: 'suggestion',
+    status: 'submitted',
+    reviewDate: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    type: { name: 'Suggestion' },
+    user: { id: 'u1', name: 'Alice', email: 'alice@example.com', phone: '123456789', image: '', regNo: 'UDSM123' },
   },
   {
-    id: "SS2E9S125DASSEVD",
-    description:
-      "Lorem ipsum dolor sit amet consectetur. Ag arcu ov eiusmod monis on oc ultrices voluptatem eu ac ultricesLorem ipsum dole tuf ciner consectetur ...",
-    date: "18 Nov 2024, 20:00",
-    status: "REVIEWED",
-    // imageUrl: 'https://via.placeholder.com/300x200',
+    id: '2',
+    title: 'App Bug',
+    description: 'There is a bug in the login form that needs fixing.',
+    userId: 'u2',
+    typeId: 'complaint',
+    status: 'reviewed',
+    reviewDate: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    type: { name: 'Complaint', },
+    user: { id: 'u2', name: 'Bob', email: 'bob@example.com', phone: '987654321', image: '', regNo: 'UDSM456' },
   },
   {
-    id: "SS2E9S126DASSEVD", // Changed ID to ensure uniqueness
-    description:
-      "Lorem ipsum dolor sit amet consectetur. Ag arcu ov eiusmod monis on oc ultrices voluptatem eu ac ultricesLorem ipsum dole tuf ciner consectetur ...",
-    date: "18 Nov 2024, 20:00",
-    status: "PENDING",
-  },
-  {
-    id: "SS2E9S1250ASSEVD",
-    description:
-      "Lorem ipsum dolor sit amet consectetur. Ag arcu ov eiusmod monis on oc ultrices voluptatem eu ac ultricesLorem ipsum dole tuf ciner consectetur ...",
-    date: "18 Nov 2024, 20:00",
-    status: "REVIEWED",
-  },
-  {
-    id: "SS2E9SL25DASSEVD",
-    description:
-      "Lorem ipsum dolor sit amet consectetur. Ag arcu ov eiusmod monis on oc ultrices voluptatem eu ac ultricesLorem ipsum dole tuf ciner consectetur ...",
-    date: "18 Nov 2024, 20:00",
-    status: "SUBMITTED",
-    // imageUrl: 'https://via.placeholder.com/300x200',
+    id: '3',
+    title: 'Feature Request',
+    description: 'Please add dark mode to the app.',
+    userId: 'u3',
+    typeId: 'request',
+    status: 'pending',
+    reviewDate: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    type: { name: 'Request' },
+    user: { id: 'u3', name: 'Charlie', email: 'charlie@example.com', phone: '555555555', image: '', regNo: 'UDSM789' },
   },
 ];
 
@@ -80,39 +76,8 @@ const FeedbackPage: React.FC = () => {
 
       {/* Feedback List */}
       <div className="flex-1 px-4 py-2 overflow-auto">
-        {feedbacks.map((feedback) => (
-          <div key={feedback.id} className="mb-4">
-            <div className="flex justify-between items-center mb-1">
-              <p className="text-sm text-gray-400">FEEDBACK ID: {feedback.id}</p>
-              <div className="flex items-center">
-                <p
-                  className={`text-xs font-semibold ${
-                    feedback.status === "SUBMITTED"
-                      ? "text-blue-500"
-                      : feedback.status === "REVIEWED"
-                      ? "text-green-500"
-                      : "text-yellow-500"
-                  }`}
-                >
-                  {feedback.status}
-                </p>
-                <div
-                  className={`h-3 w-3 rounded-full ml-1.5 ${
-                    feedback.status === "SUBMITTED"
-                      ? "bg-blue-500"
-                      : feedback.status === "REVIEWED"
-                      ? "bg-green-500"
-                      : "bg-yellow-500"
-                  }`}
-                />
-              </div>
-            </div>
-            <p className="text-sm text-gray-300">{feedback.description}</p>
-            {feedback.imageUrl && (
-              <img src={feedback.imageUrl} alt="Feedback image" className="w-full h-auto rounded-lg mt-2" />
-            )}
-            <p className="text-xs text-gray-500 mt-1">{feedback.date}</p>
-          </div>
+        {sampleFeedbacks.map((fb) => (
+          <FeedbackCard key={fb.id} feedback={fb} />
         ))}
       </div>
 
