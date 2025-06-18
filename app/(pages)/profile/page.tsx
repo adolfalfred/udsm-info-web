@@ -53,7 +53,7 @@ const ProfilePage = () => {
 
       {/* Tabs */}
       <div className="flex space-x-4 border-b border-gray-700 px-4 mt-6">
-        {['Posts', 'Replies', 'Highlights', 'Articles', 'Media', 'Likes'].map(tab => (
+        {['Posts', 'Replies', 'Highlights', 'Media', 'Likes'].map(tab => (
           <button key={tab} className="text-white text-sm py-2 border-b-2 border-blue-500">
             {tab}
           </button>

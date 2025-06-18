@@ -1,4 +1,4 @@
-import { asc, desc, ilike, and, eq, inArray } from "drizzle-orm";
+import { asc, desc, ilike, and, eq, inArray, or } from "drizzle-orm";
 import { departments, programmes } from "@/drizzle/schema";
 import { NeonDbError } from "@neondatabase/serverless";
 import { NextRequest } from "next/server";
@@ -43,8 +43,7 @@ export default async function getRequest(request: NextRequest) {
     if (department) departmentIds.push(department);
 
     const where = and(
-      ilike(programmes.name, `%${s}%`),
-      ilike(programmes.code, `%${s}%`),
+      or(ilike(programmes.name, `%${s}%`), ilike(programmes.code, `%${s}%`)),
       departmentIds.length > 0
         ? inArray(programmes.departmentId, departmentIds)
         : undefined
