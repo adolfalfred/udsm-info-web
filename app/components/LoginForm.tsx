@@ -6,6 +6,7 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { signIn } from "next-auth/react";
 
 type LoginFormData = {
   regNo: string;
@@ -18,19 +19,18 @@ const LoginForm = () => {
 
   const onSubmit = async (data: LoginFormData) => {
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+      const result = await signIn("credentials", {
+        regNo: data.regNo,
+        password: data.password,
+        redirect: false,
       });
-      if (response.ok) {
+      if (result?.error) {
+        toast.error(result.error || "Login failed");
+      } else {
         toast.success("Login successful!");
         setTimeout(() => {
           router.push("/");
-        }, 1000);
-      } else {
-        const errorData = await response.json();
-        toast.error(errorData.error || "Login failed");
+        }, 500);
       }
     } catch (error) {
       toast.error("An unexpected error occurred during login.");

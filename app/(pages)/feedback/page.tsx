@@ -15,7 +15,7 @@ const sampleFeedbacks: feedback[] = [
     reviewDate: null,
     createdAt: new Date(),
     updatedAt: new Date(),
-    type: { name: 'Suggestion', description: null },
+    type: { name: 'Suggestion' },
     user: { id: 'u1', name: 'Alice', email: 'alice@example.com', phone: '123456789', image: '', regNo: 'UDSM123' },
   },
   {
@@ -28,7 +28,7 @@ const sampleFeedbacks: feedback[] = [
     reviewDate: null,
     createdAt: new Date(),
     updatedAt: new Date(),
-    type: { name: 'Complaint', description: null },
+    type: { name: 'Complaint', },
     user: { id: 'u2', name: 'Bob', email: 'bob@example.com', phone: '987654321', image: '', regNo: 'UDSM456' },
   },
   {
@@ -41,7 +41,7 @@ const sampleFeedbacks: feedback[] = [
     reviewDate: null,
     createdAt: new Date(),
     updatedAt: new Date(),
-    type: { name: 'Request', description: null },
+    type: { name: 'Request' },
     user: { id: 'u3', name: 'Charlie', email: 'charlie@example.com', phone: '555555555', image: '', regNo: 'UDSM789' },
   },
 ];
