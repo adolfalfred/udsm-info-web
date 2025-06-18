@@ -4,6 +4,8 @@ import FormField from "@/app/components/FormField";
 import Link from "next/link";
 import React from "react";
 import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 type LoginFormData = {
   regNo: string;
@@ -12,12 +14,27 @@ type LoginFormData = {
 
 const LoginForm = () => {
   const { register, handleSubmit, formState: { errors } } = useForm<LoginFormData>();
+  const router = useRouter();
 
   const onSubmit = async (data: LoginFormData) => {
     try {
-      console.log('Form submitted:', data);
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (response.ok) {
+        toast.success("Login successful!");
+        setTimeout(() => {
+          router.push("/");
+        }, 1000);
+      } else {
+        const errorData = await response.json();
+        toast.error(errorData.error || "Login failed");
+      }
     } catch (error) {
-      console.error('Login error:', error);
+      toast.error("An unexpected error occurred during login.");
+      console.error("Login error:", error);
     }
   };
 

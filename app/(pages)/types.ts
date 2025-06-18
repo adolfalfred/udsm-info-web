@@ -67,3 +67,38 @@ export interface User {
     image: string;
     regNo: string;
 }
+export interface Ifeedbacks {
+    total:    number;
+    pages:    number;
+    page:     number;
+    nextPage: boolean;
+    prevPage: boolean;
+    data:     feedback[];
+}
+
+export interface feedback {
+    id:          string;
+    title:       string;
+    description: string;
+    userId:      string;
+    typeId:      string;
+    status:      string;
+    reviewDate:  null;
+    createdAt:   Date;
+    updatedAt:   Date;
+    type:        Type;
+    user:        User;
+}
+
+export interface Type {
+    name: string;
+}
+
+export interface User {
+    id:    string;
+    name:  string;
+    regNo: string;
+    email: string;
+    phone: string;
+    image: string;
+}

@@ -1,8 +1,9 @@
 'use client';
 
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 
 interface Props {
   children: ReactNode;
@@ -148,20 +149,53 @@ const links = [
 
 const WebLayout: React.FC<Props> = ({ children }) => {
   const pathname = usePathname();
+  const { data: session } = useSession();
+  const router = useRouter();
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Use session user if logged in, otherwise fallback
+  const currentUser = session?.user || { name: "Guest", image: "/udsm-logo.png" };
+  const hideUserInfo = pathname.startsWith("/profile") || pathname.startsWith("/messaging");
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    if (dropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    } else {
+      document.removeEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [dropdownOpen]);
+
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      router.push("/login");
+    } catch (error) {
+      // Optionally show a toast error
+      console.error("Logout error:", error);
+    }
+  };
 
   return (
-    <div className='w-full flex justify-center '>
-      
-    <div className="flex min-h-screen bg-black text-white w-[80%]">
-      {/* Sidebar */}
-      <nav className="w-[240px] flex flex-col justify-between py-4 px-2 border-r border-gray-800">
-        <div className="space-y-4">
+    <div className='w-full flex justify-center'>
+      <div className="flex min-h-screen bg-black text-white w-[80%]">
+        {/* Sidebar */}
+        <nav className="w-60 min-h-screen bg-black border-r border-gray-800 flex flex-col py-4 px-2">
+          {/* Logo */}
           <div className="flex items-center justify-start pl-4 mb-8">
-            <svg className="h-8 w-8" fill="white" viewBox="0 0 24 24">
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-            </svg>
+            <img src="/udsm-logo.png" alt="Logo" className="h-10 w-10 mr-2 rounded-full" />
+            <span className="text-2xl font-bold text-white tracking-wide">UDSM INFO</span>
           </div>
-
+          {/* Navigation */}
           <div className="flex flex-col space-y-2 pl-4 mt-20">
             {links.map((link, index) => {
               const isActive =
@@ -182,29 +216,52 @@ const WebLayout: React.FC<Props> = ({ children }) => {
               );
             })}
           </div>
+          {/* User Info (hidden on /profile and /messaging) */}
+          {!hideUserInfo && (
+            <div className="relative" ref={dropdownRef}>
+              <div
+                className="flex items-center gap-3 mt-16 pl-4 cursor-pointer hover:bg-gray-800 rounded-lg p-2"
+                onClick={() => setDropdownOpen((open) => !open)}
+              >
+                <img
+                  src={currentUser.image || "/udsm-logo.png"}
+                  alt="User avatar"
+                  className="h-10 w-10 rounded-full object-cover border border-gray-700"
+                />
+                <span className="text-lg font-semibold text-white">{currentUser.name}</span>
+              </div>
+              {dropdownOpen && (
+                <div className="absolute left-4 bottom-[-60px] bg-gray-900 border border-gray-700 rounded-lg shadow-lg py-2 px-4 z-50 min-w-[120px]">
+                  <button
+                    onClick={handleLogout}
+                    className="w-full text-left text-red-400 hover:text-red-600 font-semibold py-1 px-2 rounded hover:bg-gray-800 transition"
+                  >
+                    Log out
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </nav>
+
+        {/* Main Content Area */}
+        <div className="flex flex-col flex-1">
+          {/* Header */}
+          <header className="bg-black text-white px-6 py-4 sticky top-0 z-10 border-b border-gray-800">
+            <h1 className="text-xl font-bold">UDSM INFO</h1>
+          </header>
+
+          {/* Page Content */}
+          <main className="flex-1 px-6 py-4 overflow-auto w-[60%]">
+            {children}
+          </main>
+
+          {/* Footer */}
+          <footer className="bg-black text-white px-6 py-4 text-center border-t border-gray-800 text-sm">
+            <p>@2025 UDSM INFO</p>
+          </footer>
         </div>
-
-        
-      </nav>
-
-      {/* Main Content Area */}
-      <div className="flex flex-col flex-1">
-        {/* Header */}
-        <header className="bg-black text-white px-6 py-4 sticky top-0 z-10 border-b border-gray-800">
-          <h1 className="text-xl font-bold">UDSM INFO</h1>
-        </header>
-
-        {/* Page Content */}
-        <main className="flex-1 px-6 py-4 overflow-auto w-[60%]">
-          {children}
-        </main>
-
-        {/* Footer */}
-        <footer className="bg-black text-white px-6 py-4 text-center border-t border-gray-800 text-sm">
-          <p>@2025 UDSM INFO</p>
-        </footer>
       </div>
-    </div>
     </div>
   );
 };
