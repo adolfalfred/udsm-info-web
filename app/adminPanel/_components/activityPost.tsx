@@ -1,19 +1,21 @@
 import React from "react";
+import { format, compareAsc } from "date-fns"
+import { The1 } from "../types";
 
-const ActivityPost = ({ images }: { images?: boolean }) => {
+const ActivityPost = ({ media,author, date, content, title, authorImage }: { media: {[key: string]: The1}, author:string, date: string, content:string, title:string, authorImage:string }) => {
   return (
     <div className="flex flex-col gap-4 border-l-1 border-white/20 pl-6 relative pb-7">
       <div className="w-[30px] h-[30px] rounded-full overflow-hidden absolute -left-4">
         <img
-          src="https://img.freepik.com/free-photo/man-holding-notebook-standing-outside_23-2147657168.jpg?ga=GA1.1.2112773774.1747647797&semt=ais_hybrid&w=740"
+          src={authorImage || ""}
           alt=""
           className="w-full h-full object-cover"
         />
       </div>
       <div className="flex justify-between items-center">
         <span>
-          <span className="font-bold">Mshana, Moody A</span> posted at{" "}
-          <span className="font-bold">13:00</span>
+          <span className="font-bold">{author}</span> posted at{" "}
+          <span className="font-bold">{format(date, 'dd MMM yyyy')}</span> on <span className="font-bold">{format(date, 'hh:mm a')}</span>
         </span>
         <div className="hover:bg-red-500/30 p-2 rounded-full cursor-pointer">
           <svg
@@ -33,38 +35,28 @@ const ActivityPost = ({ images }: { images?: boolean }) => {
         </div>
       </div>
       <div className="flex w-full">
-        <p className="bg-[#404040] p-3 rounded-xl text-white/60 w-[70%]">
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Vero
-          molestias aperiam quis voluptates expedita minima obcaecati
-          repellendus, ut animi cum? Voluptatem officia autem est delectus enim
-          quia, explicabo officiis exercitationem quae quidem ips distinctio
-          impedit suscipit illo atque aliquam ipsum.
-        </p>
-        {images && (
-          <div className="w-[30%] flex gap-3 px-3">
-            <div className="bg-red-900 w-[33%] rounded-xl overflow-hidden">
-              <img
-                src="https://img.freepik.com/free-photo/man-holding-notebook-standing-outside_23-2147657168.jpg?ga=GA1.1.2112773774.1747647797&semt=ais_hybrid&w=740"
-                alt=""
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <div className="bg-red-900 w-[33%] rounded-xl overflow-hidden">
-              <img
-                src="https://img.freepik.com/free-photo/man-holding-notebook-standing-outside_23-2147657168.jpg?ga=GA1.1.2112773774.1747647797&semt=ais_hybrid&w=740"
-                alt=""
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <div className="bg-red-900 w-[33%] rounded-xl overflow-hidden">
-              <img
-                src="https://img.freepik.com/free-photo/man-holding-notebook-standing-outside_23-2147657168.jpg?ga=GA1.1.2112773774.1747647797&semt=ais_hybrid&w=740"
-                alt=""
-                className="h-full w-full object-cover"
-              />
-            </div>
+        <div className="bg-[#404040] p-3 flex flex-col gap-2 rounded-xl text-white/60 w-[70%]">
+        <span className="text-white font-bold text-xl">{title}</span>
+        <p>{content}</p>
+        </div>
+        {media &&
+            <div className="w-[30%] flex gap-3 px-3">
+          {
+            Object.keys(media).map((key) => {
+              const item = media[key];
+              return (
+                <div className="bg-red-900 w-[33%] rounded-xl overflow-hidden" key={key}>
+                  <img
+                    src={item.url || ""} // Assuming `item` contains the media URL
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              );
+            })
+          }
           </div>
-        )}
+        }
       </div>
     </div>
   );
