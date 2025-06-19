@@ -1,0 +1,68 @@
+'use client'
+import Button from "@/app/components/Button";
+import FormField from "@/app/components/FormField";
+import Link from "next/link";
+import React from "react";
+import { useForm } from "react-hook-form";
+
+type LoginFormData = {
+  regNo: string;
+  password: string;
+};
+
+const LoginForm = () => {
+  const { register, handleSubmit, formState: { errors } } = useForm<LoginFormData>();
+
+  const onSubmit = async (data: LoginFormData) => {
+    try {
+      console.log('Form submitted:', data);
+    } catch (error) {
+      console.error('Login error:', error);
+    }
+  };
+
+  return (
+    <div className="bg-black p-10 text-white flex flex-col min-w-[550px] shadow-2xl shadow-white/60 rounded-xl">
+      <div className="flex flex-col">
+        <img src="udsm-logo.png" alt="" className="size-32 mx-auto" />
+        <h3 className="text-center mt-4 text-2xl font-bold capitalize text-[#0864AF]">
+          Welcome back
+        </h3>
+      </div>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="">
+          <FormField
+            label="Registration Number"
+            placeholder="Enter your registration no"
+            {...register("regNo", { required: "Registration number is required" })}
+            error={errors.regNo?.message}
+          />
+          <FormField 
+            label="Password" 
+            placeholder="Enter your password" 
+            type="password"
+            {...register("password", { required: "Password is required" })}
+            error={errors.password?.message}
+          />
+        </div>
+        <div>
+          <Button placeholder="Login" type="submit" />
+        </div>
+      </form>
+      <div className="border border-slate-400 mt-4"></div>
+      <div className="flex flex-row justify-between mt-4 text-slate-400">
+        <p>
+          Don't have an account?{" "}
+          <Link href="/register" className="text-blue-400 hover:underline">
+            Sign up
+          </Link>
+        </p>
+        <Link href="/forgot-password" className="hover:underline">
+          forgot password?{" "}
+        </Link>
+      </div>
+    </div>
+  );
+};
+
+export default LoginForm; 
