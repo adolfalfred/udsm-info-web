@@ -71,7 +71,7 @@ const FeedbackPage: React.FC = () => {
         <header className="flex justify-between items-center mb-10 w-full max-w-3xl">
           <div className="flex items-center space-x-4">
             <img
-              src="https://lh3.googleusercontent.com/proxy/5RZUMA0E9SRt-3Wjbo30feTtugLY2BLh6h0Gkdj74WBKPlyxFsbDWHZ7LhsRGWmsppSmnRmTjyyVduOVff5AYi-jExbcNmbLC47rVsV6QSNw9hDOPDVQ7A"
+              src="https://st.depositphotos.com/1005979/1474/i/450/depositphotos_14741529-stock-photo-feedback-word-blue-thumb-up.jpg"
               alt="Avatar"
               className="w-10 h-10 rounded-full border-2 border-[#1da1f2] shadow-lg"
             />
