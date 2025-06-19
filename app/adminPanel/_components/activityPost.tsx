@@ -2,7 +2,7 @@ import React from "react";
 import { format, compareAsc } from "date-fns"
 import { The1 } from "../types";
 
-const ActivityPost = ({ media,author, date, content, title, authorImage }: { media: {[key: string]: The1}, author:string, date: string, content:string, title:string, authorImage:string }) => {
+const ActivityPost = ({ media,author, date, content, title, authorImage }: { media: {[key: string]: The1|undefined}, author:string, date: string, content:string, title:string, authorImage:string }) => {
   return (
     <div className="flex flex-col gap-4 border-l-1 border-white/20 pl-6 relative pb-7">
       <div className="w-[30px] h-[30px] rounded-full overflow-hidden absolute -left-4">
@@ -47,7 +47,7 @@ const ActivityPost = ({ media,author, date, content, title, authorImage }: { med
               return (
                 <div className="bg-red-900 w-[33%] rounded-xl overflow-hidden" key={key}>
                   <img
-                    src={item.url || ""} // Assuming `item` contains the media URL
+                    src={item?.url || ""} // Assuming `item` contains the media URL
                     alt=""
                     className="h-full w-full object-cover"
                   />
