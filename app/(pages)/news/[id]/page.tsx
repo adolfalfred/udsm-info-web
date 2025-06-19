@@ -3,32 +3,27 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Post } from "@/app/(pages)/types";
 import Link from "next/link";
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 const PostDetailPage: React.FC = () => {
   const params = useParams();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
-  const [post, setPost] = useState<Post | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    const fetchPost = async () => {
-      try {
-        const response = await fetch(`/api/post/${id}`);
-        if (!response.ok) throw new Error("Failed to fetch post");
-        const data = await response.json();
-        setPost(data);
-      } catch (err: any) {
-        setError(err.message || "An error occurred");
-      } finally {
-        setLoading(false);
-      }
-    };
-    if (id) fetchPost();
-  }, [id]);
+  const { data: post, isLoading, error } = useQuery({
+    queryKey: ['post', id],
+    queryFn: async () => {
+      const response = await fetch(`/api/post/${id}`);
+      if (!response.ok) throw new Error('Failed to fetch post');
+      return response.json();
+    },
+    enabled: !!id,
+    initialData: () => queryClient.getQueryData(['post', id]),
+    staleTime: 1000 * 60 * 5,
+  });
 
-  if (loading) return <div className="text-center text-gray-400">Loading post...</div>;
-  if (error) return <div className="text-center text-red-500">{error}</div>;
+  if (isLoading) return <div className="text-center text-gray-400">Loading post...</div>;
+  if (error) return <div className="text-center text-red-500">{(error as Error).message}</div>;
   if (!post) return <div className="text-center text-gray-400">Post not found.</div>;
 
   const date = new Date(post.createdAt);

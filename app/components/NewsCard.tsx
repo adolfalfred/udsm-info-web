@@ -4,9 +4,10 @@ import { Post } from '@/app/(pages)/types';
 interface NewsCardProps {
   post: Post;
   onClick?: () => void;
+  onHover?: () => void;
 }
 
-const NewsCard: React.FC<NewsCardProps> = ({ post, onClick }) => {
+const NewsCard: React.FC<NewsCardProps> = ({ post, onClick, onHover }) => {
   // Format date as relative time or readable string
   const date = new Date(post.createdAt);
   const formattedTime = date.toLocaleString();
@@ -20,6 +21,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ post, onClick }) => {
     <div
       className="bg-gray-800 rounded-2xl shadow-lg p-6 flex flex-col gap-2 hover:shadow-2xl transition cursor-pointer"
       onClick={onClick}
+      onMouseEnter={onHover}
     >
       <div className="flex items-center gap-3 mb-2">
         <img

@@ -3,51 +3,28 @@
 import React, { useState } from 'react';
 import FeedbackCard from '@/app/components/FeedbackCard';
 import { feedback } from '@/app/(pages)/types';
-
-const sampleFeedbacks: feedback[] = [
-  {
-    id: '1',
-    title: 'Great Service',
-    description: 'I really enjoyed the quick response from the support team.',
-    userId: 'u1',
-    typeId: 'suggestion',
-    status: 'submitted',
-    reviewDate: null,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    type: { name: 'Suggestion' },
-    user: { id: 'u1', name: 'Alice', email: 'alice@example.com', phone: '123456789', image: '', regNo: 'UDSM123' },
-  },
-  {
-    id: '2',
-    title: 'App Bug',
-    description: 'There is a bug in the login form that needs fixing.',
-    userId: 'u2',
-    typeId: 'complaint',
-    status: 'reviewed',
-    reviewDate: null,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    type: { name: 'Complaint', },
-    user: { id: 'u2', name: 'Bob', email: 'bob@example.com', phone: '987654321', image: '', regNo: 'UDSM456' },
-  },
-  {
-    id: '3',
-    title: 'Feature Request',
-    description: 'Please add dark mode to the app.',
-    userId: 'u3',
-    typeId: 'request',
-    status: 'pending',
-    reviewDate: null,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    type: { name: 'Request' },
-    user: { id: 'u3', name: 'Charlie', email: 'charlie@example.com', phone: '555555555', image: '', regNo: 'UDSM789' },
-  },
-];
+import { useQuery } from '@tanstack/react-query';
+import { useSession } from 'next-auth/react';
 
 const FeedbackPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { data: session } = useSession();
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['feedbacks'],
+    queryFn: async () => {
+      const response = await fetch('/api/feedback');
+      if (!response.ok) throw new Error('Failed to fetch feedbacks');
+      return response.json();
+    },
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+  });
+
+  const allFeedbacks = data?.data || [];
+  const userId = session?.user?.id;
+  const feedbacks = userId ? allFeedbacks.filter((fb: feedback) => fb.userId === userId) : [];
 
   const toggleModal = () => {
     setIsModalOpen(!isModalOpen);
@@ -76,9 +53,17 @@ const FeedbackPage: React.FC = () => {
 
       {/* Feedback List */}
       <div className="flex-1 px-4 py-2 overflow-auto">
-        {sampleFeedbacks.map((fb) => (
-          <FeedbackCard key={fb.id} feedback={fb} />
-        ))}
+        {isLoading ? (
+          <div className="text-center text-gray-400">Loading feedbacks...</div>
+        ) : error ? (
+          <div className="text-center text-red-500">{(error as Error).message}</div>
+        ) : feedbacks.length === 0 ? (
+          <div className="text-center text-gray-400">You have not submitted feedback yet.</div>
+        ) : (
+          feedbacks.map((fb: feedback) => (
+            <FeedbackCard key={fb.id} feedback={fb} />
+          ))
+        )}
       </div>
 
       {/* Floating Action Button */}

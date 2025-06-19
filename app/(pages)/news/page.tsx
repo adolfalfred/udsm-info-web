@@ -1,33 +1,50 @@
 'use client'
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import NewsCard from '@/app/components/NewsCard';
 import { IPosts, Post } from '@/app/(pages)/types';
 import { useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+
+const fetchPosts = async (): Promise<IPosts> => {
+  const response = await fetch('/api/post');
+  if (!response.ok) throw new Error('Failed to fetch posts');
+  return response.json();
+};
 
 const NewsPage: React.FC = () => {
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['posts'],
+    queryFn: fetchPosts,
+    staleTime: 1000 * 60 * 5, // 5 minutes
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    onSuccess: (data) => {
+      // Cache each post by its ID for instant detail view
+      data.data.forEach((post) => {
+        queryClient.setQueryData(['post', post.id], post);
+      });
+    },
+  });
 
-  useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const response = await fetch('/api/post');
-        if (!response.ok) throw new Error('Failed to fetch posts');
-        const data: IPosts = await response.json();
-        setPosts(data.data);
-      } catch (err: any) {
-        setError(err.message || 'An error occurred');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchPosts();
-  }, []);
+  if (isLoading) return <div className="text-center text-gray-400">Loading news...</div>;
+  if (error) return <div className="text-center text-red-500">{(error as Error).message}</div>;
 
-  if (loading) return <div className="text-center text-gray-400">Loading news...</div>;
-  if (error) return <div className="text-center text-red-500">{error}</div>;
+  const posts = data?.data || [];
+
+  // Prefetch post detail on hover
+  const handlePrefetch = (id: string) => {
+    queryClient.prefetchQuery({
+      queryKey: ['post', id],
+      queryFn: async () => {
+        const response = await fetch(`/api/post/${id}`);
+        if (!response.ok) throw new Error('Failed to fetch post');
+        return response.json();
+      },
+      staleTime: 1000 * 60 * 5,
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -39,6 +56,7 @@ const NewsPage: React.FC = () => {
             key={post.id}
             post={post}
             onClick={() => router.push(`/news/${post.id}`)}
+            onHover={() => handlePrefetch(post.id)}
           />
         ))
       )}
