@@ -102,3 +102,24 @@ export interface User {
     phone: string;
     image: string;
 }
+
+export interface IEvents {
+    total:    number;
+    pages:    number;
+    page:     number;
+    nextPage: boolean;
+    prevPage: boolean;
+    data:     Event[];
+}
+
+export interface Event {
+    id: string;
+    title: string;
+    content: string;
+    location: string;
+    date: string;
+    startTime?: string;
+    endTime?: string;
+    categories?: { category: { name: string } }[];
+    media?: { [key: string]: Media };
+}

@@ -174,12 +174,36 @@ const links = [
   },
 ];
 
+// Tooltip component for sidebar
+const SidebarTooltip: React.FC<{ text: string }> = ({ text }) => (
+  <span className="absolute left-full top-1/2 -translate-y-1/2 ml-2 px-3 py-1 bg-gray-900 text-white text-xs rounded shadow-lg z-50 whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+    {text}
+  </span>
+);
+
+// Animated Hamburger/Arrow Icon for Sidebar Toggle
+const SidebarToggleIcon: React.FC<{ open: boolean }> = ({ open }) => (
+  <span className="relative flex items-center justify-center w-6 h-6">
+    {/* Hamburger when open is false (sidebar closed), X when open is true (sidebar open) */}
+    <span
+      className={`absolute h-0.5 w-6 bg-white rounded transition-all duration-300 ${open ? 'top-1' : 'rotate-45 top-3'}`}
+    />
+    <span
+      className={`absolute h-0.5 w-6 bg-white rounded transition-all duration-300 ${open ? 'top-3' : 'opacity-0'}`}
+    />
+    <span
+      className={`absolute h-0.5 w-6 bg-white rounded transition-all duration-300 ${open ? 'top-5' : '-rotate-45 top-3'}`}
+    />
+  </span>
+);
+
 const WebLayout: React.FC<Props> = ({ children }) => {
   const pathname = usePathname();
   const { data: session } = useSession();
   const router = useRouter();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   // Use session user if logged in, otherwise fallback
   const currentUser = session?.user || { name: "Guest", image: "/udsm-logo.png" };
@@ -213,82 +237,90 @@ const WebLayout: React.FC<Props> = ({ children }) => {
   };
 
   return (
-    <div className='w-full flex justify-center'>
-      <div className="flex min-h-screen bg-black text-white w-[80%]">
-        {/* Sidebar */}
-        <nav className="w-60 min-h-screen bg-black border-r border-gray-800 flex flex-col py-4 px-2">
-          {/* Logo */}
-          <div className="flex items-center justify-start pl-4 mb-8">
-            <img src="/udsm-logo.png" alt="Logo" className="h-10 w-10 mr-2 rounded-full" />
-            <span className="text-2xl font-bold text-white tracking-wide">UDSM INFO</span>
-          </div>
-          {/* Navigation */}
-          <div className="flex flex-col space-y-2 pl-4 mt-20">
-            {links.map((link, index) => {
-              const isActive =
-                pathname === link.href ||
-                (link.href === "/news" && (pathname === "/" || pathname === "/news")) ||
-                (pathname.startsWith(link.href) && link.href !== "/");
-
-              return (
-                <Link
-                  key={index}
-                  href={link.href}
-                  className={`flex flex-row justify-start text-white items-center gap-2 hover:bg-gray-800 px-4 py-2 rounded-full w-fit text-xl ${
-                    isActive ? "font-bold" : "font-normal"
-                  }`}
-                >
-                  {isActive ? link.activeIcon : link.icon}
-                  {link.name}
-                </Link>
-              );
-            })}
-          </div>
-          {/* User Info (hidden on /profile and /messaging) */}
-          {!hideUserInfo && (
-            <div className="relative" ref={dropdownRef}>
-              <div
-                className="flex items-center gap-3 mt-16 pl-4 cursor-pointer hover:bg-gray-800 rounded-lg p-2"
-                onClick={() => setDropdownOpen((open) => !open)}
-              >
-                <img
-                  src={currentUser.image || "/udsm-logo.png"}
-                  alt="User avatar"
-                  className="h-10 w-10 rounded-full object-cover border border-gray-700"
-                />
-                <span className="text-lg font-semibold text-white">{currentUser.name}</span>
-              </div>
-              {dropdownOpen && (
-                <div className="absolute left-4 bottom-[-60px] bg-gray-900 border border-gray-700 rounded-lg shadow-lg py-2 px-4 z-50 min-w-[120px]">
-                  <button
-                    onClick={handleLogout}
-                    className="w-full text-left text-red-400 hover:text-red-600 font-semibold py-1 px-2 rounded hover:bg-gray-800 transition"
-                  >
-                    Log out
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </nav>
-
-        {/* Main Content Area */}
-        <div className="flex flex-col flex-1">
-          {/* Header */}
-          <header className="bg-black text-white px-6 py-4 sticky top-0 z-10 border-b border-gray-800">
-            <h1 className="text-xl font-bold">UDSM INFO</h1>
-          </header>
-
-          {/* Page Content */}
-          <main className="flex-1 px-6 py-4 overflow-auto w-[60%]">
-            {children}
-          </main>
-
-          {/* Footer */}
-          <footer className="bg-black text-white px-6 py-4 text-center border-t border-gray-800 text-sm">
-            <p>@2025 UDSM INFO</p>
-          </footer>
+    <div className="w-full flex min-h-screen bg-black text-white">
+      {/* Sidebar */}
+      <nav className={`min-h-screen bg-black border-r border-white/10 flex flex-col py-4 transition-all duration-300 ${sidebarOpen ? 'w-60' : 'w-16'} px-2`}>
+        {/* Sidebar Toggle Button */}
+        <button
+          className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-800 text-white hover:bg-gray-700 transition mb-6 ml-auto shadow-lg"
+          onClick={() => setSidebarOpen((open) => !open)}
+          aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+        >
+          <SidebarToggleIcon open={!sidebarOpen} />
+        </button>
+        {/* Logo */}
+        <div className={`flex items-center ${sidebarOpen ? 'justify-start pl-4' : 'justify-center'} mb-8`}>
+          <img src="/udsm-logo.png" alt="Logo" className="h-10 w-10 rounded-full" />
+          {sidebarOpen && <span className="text-2xl font-bold text-white tracking-wide ml-2">UDSM TAARIFA</span>}
         </div>
+        {/* Navigation */}
+        <div className={`flex flex-col space-y-2 ${sidebarOpen ? 'pl-4' : 'pl-0'} mt-20`}>
+          {links.map((link, index) => {
+            const isActive =
+              pathname === link.href ||
+              (link.href === "/news" && (pathname === "/" || pathname === "/news")) ||
+              (pathname.startsWith(link.href) && link.href !== "/");
+
+            const iconElement = isActive ? link.activeIcon : link.icon;
+            return (
+              <div key={index} className="relative group">
+                <Link
+                  href={link.href}
+                  className={`flex flex-row items-center gap-2 hover:bg-gray-800 px-4 py-2 rounded-full ${sidebarOpen ? 'w-fit text-xl' : 'justify-center w-12 h-12 text-lg'} text-white ${isActive ? "font-bold" : "font-normal"}`}
+                >
+                  <span className={sidebarOpen ? '' : 'w-8 h-8 flex items-center justify-center'}>
+                    {React.cloneElement(iconElement, {
+                      className: sidebarOpen
+                        ? iconElement.props.className
+                        : 'w-8 h-8 text-white',
+                    })}
+                  </span>
+                  {sidebarOpen && link.name}
+                </Link>
+                {!sidebarOpen && <SidebarTooltip text={link.name} />}
+              </div>
+            );
+          })}
+        </div>
+        {/* User Info (hidden on /profile and /messaging) */}
+        {!hideUserInfo && (
+          <div className="relative" ref={dropdownRef}>
+            <div
+              className={`flex items-center ${sidebarOpen ? 'gap-3 pl-4' : 'justify-center'} cursor-pointer hover:bg-gray-800 rounded-lg p-2 mt-10`}
+              onClick={() => setDropdownOpen((open) => !open)}
+            >
+              <img
+                src={currentUser.image || "/udsm-logo.png"}
+                alt="User avatar"
+                className="h-10 w-10 rounded-full object-cover border border-gray-700"
+              />
+              {sidebarOpen && <span className="text-lg font-semibold text-white">{currentUser.name}</span>}
+            </div>
+            {dropdownOpen && (
+              <div className="absolute left-4 bottom-[-60px] bg-gray-900 border border-gray-700 rounded-lg shadow-lg py-2 px-4 z-50 min-w-[120px]">
+                <button
+                  onClick={handleLogout}
+                  className="w-full text-left text-red-400 hover:text-red-600 font-semibold py-1 px-2 rounded hover:bg-gray-800 transition"
+                >
+                  Log out
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </nav>
+
+      {/* Main Content Area */}
+      <div className="flex flex-col flex-1">
+        {/* Header (removed duplicate title) */}
+        <header className="bg-black text-white py-4 sticky top-0 z-10 border-b border-white/10 w-full">
+          <div className="px-6"></div>
+        </header>
+
+        {/* Page Content */}
+        <main className="flex-1 px-6 py-4 overflow-auto">
+          {children}
+        </main>
       </div>
     </div>
   );

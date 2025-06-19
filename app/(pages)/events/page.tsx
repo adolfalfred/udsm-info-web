@@ -1,148 +1,126 @@
-"use client";
-
+'use client';
 import React, { useState } from 'react';
+import EventCard from '@/app/components/EventCard';
+import { IEvents, Event } from '@/app/(pages)/types';
+import { useQuery } from '@tanstack/react-query';
 
-interface Event {
-  id: number;
-  title: string;
-  description: string;
-  date: string;
-  category: 'Sports' | 'Charity' | 'Hackathon' | 'Music' | 'Workshops';
-}
-
-const events: Event[] = [
-  {
-    id: 1,
-    title: "Inter-College Football Final",
-    description: "Come support your team in the grand finale!",
-    date: "2025-06-10",
-    category: "Sports",
-  },
-  {
-    id: 2,
-    title: "Blood Donation Drive",
-    description: "Save lives by donating blood at the UDSM clinic.",
-    date: "2025-06-12",
-    category: "Charity",
-  },
-  {
-    id: 3,
-    title: "UDSM Hackathon 2025",
-    description: "48-hour coding challenge focused on solving campus issues.",
-    date: "2025-07-01",
-    category: "Hackathon",
-  },
-  {
-    id: 4,
-    title: "Basketball Tournament",
-    description: "Register now to compete in our annual basketball event.",
-    date: "2025-06-18",
-    category: "Sports",
-  },
-  {
-    id: 5,
-    title: "Live Music Night",
-    description: "Enjoy live performances by local bands.",
-    date: "2025-06-20",
-    category: "Music",
-  },
-  {
-    id: 6,
-    title: "Web Development Workshop",
-    description: "Learn the basics of web development in this hands-on workshop.",
-    date: "2025-06-25",
-    category: "Workshops",
-  },
-];
+const fetchEvents = async (): Promise<IEvents> => {
+  const response = await fetch('/api/event');
+  if (!response.ok) throw new Error('Failed to fetch events');
+  return response.json();
+};
 
 const EventsPage: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
-
-  const filteredEvents = events.filter((event) => {
-    const matchesSearch =
-      event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      event.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = activeCategory ? event.category === activeCategory : true;
-    return matchesSearch && matchesCategory;
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['events'],
+    queryFn: fetchEvents,
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 
-  const categories = Array.from(new Set(events.map((event) => event.category)));
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleViewDetails = (event: Event) => {
+    setSelectedEvent(event);
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setSelectedEvent(null);
+  };
+
+  // Close modal when clicking outside the modal content
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+    if (e.target === e.currentTarget) {
+      closeModal();
+    }
+  };
+
+  // Helper to format date
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  };
+
+  if (isLoading) return <div className="w-full flex justify-center items-center h-96 text-gray-400 text-lg">Loading events...</div>;
+  if (error) return <div className="w-full flex justify-center items-center h-96 text-red-500 text-lg">{(error as Error).message}</div>;
+
+  const events = data?.data || [];
 
   return (
-    <div className="min-h-screen bg-black text-white px-8 py-10">
-      <div className="max-w-6xl mx-auto">
-        <h1 className="text-4xl font-bold mb-8 text-center">Campus Events</h1>
+    <div className="px-8 py-8 w-full" style={{ minHeight: '80vh' }}>
+      <h1 className="text-3xl font-bold mb-8 text-white text-center">Upcoming Events</h1>
+      {events.length === 0 ? (
+        <div className="text-center text-gray-400">No events found.</div>
+      ) : (
+        <div
+          className="grid gap-8 justify-center"
+          style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}
+        >
+          {events.map((event: Event) => (
+            <EventCard key={event.id} event={event} onViewDetails={handleViewDetails} />
+          ))}
+        </div>
+      )}
 
-        {/* Search Bar */}
-        <div className="mb-10">
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search Events"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-gray-800 text-white placeholder-gray-400 text-lg rounded-full py-4 pl-14 pr-6 border border-gray-600 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
-            />
-            <svg
-              className="absolute left-5 top-1/2 transform -translate-y-1/2 h-6 w-6 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              strokeWidth="1.5"
+      {/* Modal for event details */}
+      {isModalOpen && selectedEvent && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+          onClick={handleBackdropClick}
+        >
+          <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-3xl shadow-2xl max-w-lg w-full p-0 relative text-white border border-gray-700 overflow-hidden animate-fadeIn">
+            <button
+              className="absolute top-4 right-4 text-gray-400 hover:text-white text-3xl font-bold focus:outline-none z-10"
+              onClick={closeModal}
+              aria-label="Close"
+              tabIndex={0}
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1116.65 16.65z"
+              &times;
+            </button>
+            {selectedEvent.media && Object.values(selectedEvent.media).length > 0 && (
+              <img
+                src={Object.values(selectedEvent.media)[0].url}
+                alt={selectedEvent.title}
+                className="w-full h-56 object-cover object-center rounded-t-3xl"
               />
-            </svg>
+            )}
+            <div className="p-6">
+              <h2 className="text-2xl font-bold mb-2">{selectedEvent.title}</h2>
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="text-xs bg-blue-700 text-white px-2 py-1 rounded-full font-semibold uppercase tracking-wide">
+                  Posted on {formatDate(selectedEvent.date)}
+                </span>
+                {selectedEvent.startTime && (
+                  <span className="text-xs bg-gray-700 text-white px-2 py-1 rounded-full font-semibold">
+                    {selectedEvent.startTime}
+                    {selectedEvent.endTime ? ` - ${selectedEvent.endTime}` : ''}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 mb-3">
+                <svg className="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                <span className="text-xs text-blue-200 font-semibold">{selectedEvent.location}</span>
+              </div>
+              <div className="flex flex-wrap gap-1 mb-3">
+                {selectedEvent.categories?.map((c, idx) => (
+                  <span
+                    key={idx}
+                    className="px-2 py-0.5 bg-blue-900/60 text-white font-bold rounded-full text-[10px] mr-1 mb-1 inline-block"
+                  >
+                    {c.category.name}
+                  </span>
+                ))}
+              </div>
+              <p className="text-gray-200 text-sm whitespace-pre-line mb-2">{selectedEvent.content}</p>
+            </div>
           </div>
         </div>
-
-        {/* Categories */}
-        <div className="flex space-x-6 overflow-x-auto mb-10 px-2">
-          <div
-            onClick={() => setActiveCategory(null)}
-            className={`cursor-pointer bg-[#2a2a2a] text-white px-6 py-3 rounded-full text-lg font-medium whitespace-nowrap ${
-              activeCategory === null ? "bg-blue-500" : ""
-            }`}
-          >
-            All
-          </div>
-          {categories.map((category) => (
-            <div
-              key={category}
-              onClick={() => setActiveCategory(category)}
-              className={`cursor-pointer bg-[#2a2a2a] text-white px-6 py-3 rounded-full text-lg font-medium whitespace-nowrap ${
-                activeCategory === category ? "bg-blue-500" : ""
-              }`}
-            >
-              {category}
-            </div>
-          ))}
-        </div>
-
-        {/* Events */}
-        <div className="grid grid-cols-2 gap-8">
-          {filteredEvents.map((event) => (
-            <div
-              key={event.id}
-              className="bg-[#1f1f1f] rounded-lg px-6 py-5 shadow-md hover:shadow-lg transition-shadow"
-            >
-              <div className="mb-2 text-xl font-bold">{event.title}</div>
-              <div className="text-sm text-gray-400">Location: UDSM Campus</div>
-              <div className="text-sm text-gray-400">Date: {event.date}</div>
-              <div className="text-sm text-gray-400">Time: 08:00 - 16:00 Hours</div>
-              <div className="text-sm text-gray-300 mt-3">{event.description}</div>
-            </div>
-          ))}
-        </div>
-
-        {filteredEvents.length === 0 && (
-          <div className="text-center text-gray-400 mt-10">No events found.</div>
-        )}
-      </div>
+      )}
     </div>
   );
 };
