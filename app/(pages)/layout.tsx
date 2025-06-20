@@ -237,91 +237,91 @@ const WebLayout: React.FC<Props> = ({ children }) => {
   };
 
   return (
-    <div className="w-full flex min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-gradient-to-br from-[#181c20] via-[#23272b] to-[#101214] flex justify-center w-full">
       {/* Sidebar */}
-      <nav className={`min-h-screen bg-black border-r border-white/10 flex flex-col py-4 transition-all duration-300 ${sidebarOpen ? 'w-60' : 'w-16'} px-2`}>
-        {/* Sidebar Toggle Button */}
-        <button
-          className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-800 text-white hover:bg-gray-700 transition mb-6 ml-auto shadow-lg"
-          onClick={() => setSidebarOpen((open) => !open)}
-          aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-        >
-          <SidebarToggleIcon open={!sidebarOpen} />
-        </button>
-        {/* Logo */}
-        <div className={`flex items-center ${sidebarOpen ? 'justify-start pl-4' : 'justify-center'} mb-8`}>
-          <img src="/udsm-logo.png" alt="Logo" className="h-10 w-10 rounded-full" />
-          {sidebarOpen && <span className="text-2xl font-bold text-white tracking-wide ml-2">UDSM TAARIFA</span>}
-        </div>
-        {/* Navigation */}
-        <div className={`flex flex-col space-y-2 ${sidebarOpen ? 'pl-4' : 'pl-0'} mt-20`}>
-          {links.map((link, index) => {
-            const isActive =
-              pathname === link.href ||
-              (link.href === "/news" && (pathname === "/" || pathname === "/news")) ||
-              (pathname.startsWith(link.href) && link.href !== "/");
-
-            const iconElement = isActive ? link.activeIcon : link.icon;
-            return (
-              <div key={index} className="relative group">
+      <aside className={`hidden md:flex flex-col justify-between py-8 px-4 border-r border-[#23272b] h-screen bg-[#181c20] shadow-lg sticky top-0 left-0 z-30 transition-all duration-300 ${sidebarOpen ? 'w-[300px]' : 'w-20'}`}>
+        <div className="flex flex-col h-full">
+          {/* Sidebar Toggle Button */}
+          <button
+            className="flex items-center justify-center w-10 h-10 rounded-full bg-[#23272b] text-white hover:bg-[#1a1d20] transition mb-6 ml-auto shadow-lg"
+            onClick={() => setSidebarOpen((open) => !open)}
+            aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+          >
+            <SidebarToggleIcon open={!sidebarOpen} />
+          </button>
+          <div className={`flex items-center gap-3 mb-10 pl-2 transition-all duration-300 ${sidebarOpen ? '' : 'justify-center'}`}>
+            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/University_of_Dar_es_Salaam.png" alt="Logo" className="w-9 h-9 rounded-full object-cover" />
+            {sidebarOpen && (
+              <span className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-[#1da1f2] to-[#657786] bg-clip-text text-transparent">UDSM TAARIFA</span>
+            )}
+          </div>
+          <nav className="flex flex-col gap-2 flex-1">
+            {links.map((link, index) => {
+              const isActive =
+                pathname === link.href ||
+                (pathname.startsWith(link.href) && link.href !== "/");
+              return (
                 <Link
+                  key={index}
                   href={link.href}
-                  className={`flex flex-row items-center gap-2 hover:bg-gray-800 px-4 py-2 rounded-full ${sidebarOpen ? 'w-fit text-xl' : 'justify-center w-12 h-12 text-lg'} text-white ${isActive ? "font-bold" : "font-normal"}`}
+                  className={`flex items-center ${sidebarOpen ? 'gap-3 px-5' : 'justify-center px-0'} py-2 rounded-full text-lg font-semibold transition-all duration-150 hover:bg-[#23272b] hover:text-[#1da1f2] ${
+                    isActive
+                      ? "bg-[#23272b] text-[#1da1f2] shadow"
+                      : "text-[#e1e8ed]"
+                  }`}
+                  title={link.name}
                 >
-                  <span className={sidebarOpen ? '' : 'w-8 h-8 flex items-center justify-center'}>
-                    {React.cloneElement(iconElement, {
-                      className: sidebarOpen
-                        ? iconElement.props.className
-                        : 'w-8 h-8 text-white',
-                    })}
+                  <span className={`w-12 h-12 flex items-center justify-center rounded-full transition
+                    ${isActive ? 'bg-[#23272b]' : 'bg-white/10'}
+                  `}>
+                    {isActive ? React.cloneElement(link.activeIcon, { className: 'w-7 h-7 text-inherit' }) : React.cloneElement(link.icon, { className: 'w-7 h-7 text-inherit' })}
                   </span>
                   {sidebarOpen && link.name}
                 </Link>
-                {!sidebarOpen && <SidebarTooltip text={link.name} />}
+              );
+            })}
+          </nav>
+          {/* User Info (hidden on /profile and /messaging) */}
+          {!hideUserInfo && (
+            <div className="relative mt-8">
+              <div
+                className={`flex items-center cursor-pointer hover:bg-[#23272b] rounded-lg p-2 transition-all duration-300 ${sidebarOpen ? 'gap-3' : 'justify-center'}`}
+                onClick={() => setDropdownOpen((open) => !open)}
+              >
+                <span className="flex items-center justify-center w-9 h-9">
+                  <img
+                    src={currentUser.image || "/udsm-logo.png"}
+                    alt="User avatar"
+                    className="w-9 h-9 rounded-full object-cover"
+                  />
+                </span>
+                {sidebarOpen && <span className="text-lg font-semibold text-[#e1e8ed]">{currentUser.name}</span>}
               </div>
-            );
-          })}
-        </div>
-        {/* User Info (hidden on /profile and /messaging) */}
-        {!hideUserInfo && (
-          <div className="relative" ref={dropdownRef}>
-            <div
-              className={`flex items-center ${sidebarOpen ? 'gap-3 pl-4' : 'justify-center'} cursor-pointer hover:bg-gray-800 rounded-lg p-2 mt-10`}
-              onClick={() => setDropdownOpen((open) => !open)}
-            >
-              <img
-                src={currentUser.image || "/udsm-logo.png"}
-                alt="User avatar"
-                className="h-10 w-10 rounded-full object-cover border border-gray-700"
-              />
-              {sidebarOpen && <span className="text-lg font-semibold text-white">{currentUser.name}</span>}
+              {dropdownOpen && (
+                <div className="absolute left-0 top-14 bg-[#23272b] border border-[#1da1f2] rounded-lg shadow-lg py-2 px-4 z-50 min-w-[120px]">
+                  <button
+                    onClick={handleLogout}
+                    className="w-full text-left text-red-400 hover:text-red-600 font-semibold py-1 px-2 rounded hover:bg-[#181c20] transition"
+                  >
+                    Log out
+                  </button>
+                </div>
+              )}
             </div>
-            {dropdownOpen && (
-              <div className="absolute left-4 bottom-[-60px] bg-gray-900 border border-gray-700 rounded-lg shadow-lg py-2 px-4 z-50 min-w-[120px]">
-                <button
-                  onClick={handleLogout}
-                  className="w-full text-left text-red-400 hover:text-red-600 font-semibold py-1 px-2 rounded hover:bg-gray-800 transition"
-                >
-                  Log out
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-      </nav>
-
-      {/* Main Content Area */}
-      <div className="flex flex-col flex-1">
-        {/* Header (removed duplicate title) */}
-        <header className="bg-black text-white py-4 sticky top-0 z-10 border-b border-white/10 w-full">
-          <div className="px-6"></div>
+          )}
+        </div>
+      </aside>
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col items-center w-full h-screen overflow-y-auto bg-transparent">
+        {/* Header */}
+        <header className="w-full max-w-4xl bg-[#23272b]/80 backdrop-blur border-b border-[#23272b] px-8 py-6 sticky top-0 z-20 flex items-center justify-between shadow-sm">
+          <h1 className="text-2xl font-bold tracking-tight text-[#e1e8ed]">UDSM TAARIFA</h1>
         </header>
-
         {/* Page Content */}
-        <main className="flex-1 px-6 py-4 overflow-auto">
+        <section className="flex-1 w-full max-w-4xl px-4 py-8">
           {children}
-        </main>
-      </div>
+        </section>
+      </main>
     </div>
   );
 };
