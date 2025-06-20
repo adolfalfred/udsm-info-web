@@ -1,11 +1,38 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 
 const ProfilePage = () => {
   const router = useRouter();
-  const [isEditModalOpen, setIsEditModalOpen] = React.useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Initial profile data with bio
+  const [profileData, setProfileData] = useState({
+    name: "Mehrab",
+    email: "MehrabbOzorgi.business@gmail.com",
+    bio: "Tech enthusiast | Aspiring developer | Lover of coffee",
+    address: "33062 Zboncak Isle",
+    contactNumber: "58077.79",
+    password: "sbfdbnd65sfdb s",
+  });
+
+  // Handle input changes
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setProfileData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  // Handle save (for now, just closes modal; can be extended for API calls)
+  const handleSave = () => {
+    setIsModalOpen(false);
+    // Add API call or state update logic here if needed
+  };
+
+  // Handle cancel
+  const handleCancel = () => {
+    setIsModalOpen(false);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#181c20] via-[#23272b] to-[#101214] text-[#e1e8ed] flex flex-col items-center p-8 w-full">
@@ -19,7 +46,6 @@ const ProfilePage = () => {
           </button>
           <div>
             <h2 className="text-xl font-bold">Profile</h2>
-            <p className="text-sm text-[#1da1f2]">Profile Settings</p>
           </div>
         </div>
 
@@ -31,7 +57,7 @@ const ProfilePage = () => {
           {/* Profile picture */}
           <div className="absolute -top-12 left-8 w-24 h-24 bg-[#23272b] rounded-full border-4 border-[#181c20] shadow-lg overflow-hidden">
             <img
-              src="https://via.placeholder.com/96" // Replace with actual profile image URL from the picture if available
+              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXrYTNy1FaaFHrtjzm2S7NwP8gsGlxTle5EEgKsXlirUPIoyVBgcyDF_9mhfK8zcA1D7k&usqp=CAU"
               alt="Profile"
               className="w-full h-full object-cover"
             />
@@ -40,7 +66,7 @@ const ProfilePage = () => {
           {/* Edit Profile */}
           <div className="flex justify-end pt-4">
             <button
-              onClick={() => setIsEditModalOpen(true)}
+              onClick={() => setIsModalOpen(true)}
               className="border border-[#1da1f2] text-sm px-4 py-1 rounded-full hover:bg-[#1da1f2]/10 transition font-semibold text-[#1da1f2]"
             >
               Edit profile
@@ -54,109 +80,109 @@ const ProfilePage = () => {
                 <label className="block text-sm text-[#657786]">Name</label>
                 <input
                   type="text"
-                  defaultValue="Mehrab"
+                  value={profileData.name}
+                  readOnly
                   className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed]"
                 />
               </div>
-            
             </div>
             <div className="mt-4">
               <label className="block text-sm text-[#657786]">Email</label>
               <div className="flex items-center">
                 <input
                   type="email"
-                  defaultValue="MehrabbOzorgi.business@gmail.com"
+                  value={profileData.email}
+                  readOnly
                   className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed]"
                 />
                 <span className="ml-2 text-green-500">✓</span>
               </div>
             </div>
             <div className="mt-4">
-              <label className="block text-sm text-[#657786]">Address</label>
-              <input
-                type="text"
-                defaultValue="33062 Zboncak Isle"
-                className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed]"
+              <label className="block text-sm text-[#657786]">Bio</label>
+              <textarea
+                name="bio"
+                value={profileData.bio}
+                readOnly
+                className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed] resize-none h-16"
               />
             </div>
             <div className="mt-4">
               <label className="block text-sm text-[#657786]">Contact Number</label>
               <input
                 type="text"
-                defaultValue="58077.79"
+                value={profileData.contactNumber}
+                readOnly
                 className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed]"
               />
             </div>
-            <div className="mt-4">
-              <label className="block text-sm text-[#657786]">Password</label>
-              <div className="flex items-center">
-                <input
-                  type="password"
-                  defaultValue="sbfdbnd65sfdb s"
-                  className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed]"
-                />
-                <span className="ml-2 text-green-500">✓</span>
-              </div>
-            </div>
-          
           </div>
         </div>
+      </div>
 
-        {/* Edit Profile Modal */}
-        {isEditModalOpen && (
-          <div className="fixed inset-0 bg-black bg-opacity-60 z-50 flex justify-center items-center">
-            <div className="bg-black w-full max-w-md rounded-2xl p-8 shadow-2xl border border-gray-300 relative">
+      {/* Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-[#23272b] p-6 rounded-2xl shadow-lg w-full max-w-md">
+            <h2 className="text-xl font-bold text-[#e1e8ed] mb-4">Edit Profile</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm text-[#657786]">Name</label>
+                <input
+                  type="text"
+                  name="name"
+                  value={profileData.name}
+                  onChange={handleChange}
+                  className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed]"
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-[#657786]">Email</label>
+                <input
+                  type="email"
+                  name="email"
+                  value={profileData.email}
+                  onChange={handleChange}
+                  className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed]"
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-[#657786]">Bio</label>
+                <textarea
+                  name="bio"
+                  value={profileData.bio}
+                  onChange={handleChange}
+                  className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed] resize-none h-16"
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-[#657786]">Contact Number</label>
+                <input
+                  type="text"
+                  name="contactNumber"
+                  value={profileData.contactNumber}
+                  onChange={handleChange}
+                  className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed]"
+                />
+              </div>
+            </div>
+            <div className="mt-6 flex justify-end space-x-4">
               <button
-                onClick={() => setIsEditModalOpen(false)}
-                className="absolute top-4 right-4 text-2xl font-bold"
-                aria-label="Close Modal"
+                onClick={handleCancel}
+                className="bg-[#ff4500] text-white px-4 py-2 rounded-lg hover:bg-[#e03a00] transition"
               >
-                ×
+                Cancel
               </button>
-              <h2 className="text-xl font-bold mb-6">Edit Profile</h2>
-              <form className="space-y-6">
-                <div>
-                  <label className="block mb-1">Name</label>
-                  <input
-                    type="text"
-                    defaultValue="Mehrab"
-                    className="w-full rounded-lg py-3 px-4 border"
-                  />
-                </div>
-                <div>
-                  <label className="block mb-1">Email</label>
-                  <input
-                    type="email"
-                    defaultValue="MehrabbOzorgi.business@gmail.com"
-                    className="w-full rounded-lg py-3 px-4 border"
-                  />
-                </div>
-                <div>
-                  <label className="block mb-1">Phone</label>
-                  <input
-                    type="tel"
-                    defaultValue="58077.79"
-                    className="w-full rounded-lg py-3 px-4 border"
-                  />
-                </div>
-                <div className="flex justify-end gap-2 mt-6">
-                  <button
-                    type="button"
-                    onClick={() => setIsEditModalOpen(false)}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                  >
-                    Save
-                  </button>
-                </div>
-              </form>
+              <button
+                onClick={handleSave}
+                className="bg-[#ff4500] text-white px-4 py-2 rounded-lg hover:bg-[#e03a00] transition"
+              >
+                Save
+              </button>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };
