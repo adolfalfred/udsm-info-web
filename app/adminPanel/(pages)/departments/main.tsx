@@ -2,6 +2,8 @@
 import React, { useState } from "react";
 import useDepartmentQuery from "./query";
 import Table from "../../_components/table";
+import TableSkeleton from "../../_components/tableSkeleton";
+import QueryError from "../../_components/queryError";
 
 const Main = () => {
   const [search, setSearch] = useState("");
@@ -19,6 +21,8 @@ const Main = () => {
     }));
     return <Table data={departments} title="Departments" />;
   }
+  if(isLoading) return <TableSkeleton/>
+  if(isError) return <QueryError/>
 };
 
 export default Main;

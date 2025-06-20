@@ -2,6 +2,8 @@
 import React, { useEffect, useState } from "react";
 import useUserQuery from "./query";
 import Table from "../../_components/table";
+import TableSkeleton from "../../_components/tableSkeleton";
+import QueryError from "../../_components/queryError";
 
 interface tableUser {
     id: string;
@@ -42,8 +44,8 @@ const Main = () => {
   }, [users]);
   return (
     <>
-      {isLoading && <div>Loading ....</div>}
-      {isError && <div>Error Occured</div>}
+      {isLoading && <TableSkeleton/>}
+      {isError && <QueryError/>}
       {users && modifiedUsers.length  > 0 && <Table title="Users" data={modifiedUsers} />}
     </>
   );

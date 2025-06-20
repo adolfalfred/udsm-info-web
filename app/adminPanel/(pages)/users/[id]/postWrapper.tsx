@@ -1,5 +1,6 @@
 "use client";
 import ActivityPost from "@/app/adminPanel/_components/activityPost";
+import QueryError from "@/app/adminPanel/_components/queryError";
 import { UserPosts } from "@/app/adminPanel/_components/userPost";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
@@ -18,7 +19,7 @@ const PostWrapper = () => {
   return (
     <div className="px-5">
       {isLoading && <div>Loading....</div>}
-      {isError && <div>Error Occured</div>}
+      {isError && <QueryError/>}
       {posts &&
         posts.data.length > 0 &&
         posts.data.map((post) => <ActivityPost author={post.user.name} content={post.content} date={post.createdAt} title={post.title} authorImage={post.user.image} media={post.media}/>)}

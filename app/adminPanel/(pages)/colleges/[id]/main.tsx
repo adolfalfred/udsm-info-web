@@ -1,5 +1,7 @@
 'use client'
+import QueryError from '@/app/adminPanel/_components/queryError'
 import Table from '@/app/adminPanel/_components/table'
+import TableSkeleton from '@/app/adminPanel/_components/tableSkeleton'
 import { IColleges } from '@/app/adminPanel/types'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from 'next/navigation'
@@ -29,6 +31,8 @@ const Main = () => {
   if(departments !== undefined)return (
     <Table data={departments} title='Departments'/>
   )
+  if(isLoading) return <TableSkeleton/>
+  if(isError)return <QueryError/>
 }
 
 export default Main
