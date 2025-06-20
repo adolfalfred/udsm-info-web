@@ -1,10 +1,11 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { useRouter } from 'next/navigation';
+import React from "react";
+import { useRouter } from "next/navigation";
 
 const ProfilePage = () => {
   const router = useRouter();
+  const [isEditModalOpen, setIsEditModalOpen] = React.useState(false);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#181c20] via-[#23272b] to-[#101214] text-[#e1e8ed] flex flex-col items-center p-8 w-full">
@@ -17,8 +18,8 @@ const ProfilePage = () => {
             </svg>
           </button>
           <div>
-            <h2 className="text-xl font-bold">GHOST</h2>
-            <p className="text-sm text-[#1da1f2]">200 posts</p>
+            <h2 className="text-xl font-bold">Profile</h2>
+            <p className="text-sm text-[#1da1f2]">Profile Settings</p>
           </div>
         </div>
 
@@ -29,50 +30,132 @@ const ProfilePage = () => {
         <div className="relative px-4 w-full max-w-3xl">
           {/* Profile picture */}
           <div className="absolute -top-12 left-8 w-24 h-24 bg-[#23272b] rounded-full border-4 border-[#181c20] shadow-lg overflow-hidden">
-            <img src='https://www.fcbarcelona.com/photo-resources/2024/10/13/c73a4770-0bf1-452f-9ebd-b0f8c33412a0/19-Lamine-M.jpg?width=1200&height=750' alt='Profile' className='w-full h-full object-cover' />
+            <img
+              src="https://via.placeholder.com/96" // Replace with actual profile image URL from the picture if available
+              alt="Profile"
+              className="w-full h-full object-cover"
+            />
           </div>
 
           {/* Edit Profile */}
           <div className="flex justify-end pt-4">
-            <button className="border border-[#1da1f2] text-sm px-4 py-1 rounded-full hover:bg-[#1da1f2]/10 transition font-semibold text-[#1da1f2]">
+            <button
+              onClick={() => setIsEditModalOpen(true)}
+              className="border border-[#1da1f2] text-sm px-4 py-1 rounded-full hover:bg-[#1da1f2]/10 transition font-semibold text-[#1da1f2]"
+            >
               Edit profile
             </button>
           </div>
 
           {/* Name and info */}
           <div className="mt-8 pl-32">
-            <h1 className="text-2xl font-extrabold">GHOST</h1>
-            <p className="text-[#1da1f2] font-mono">@jameskileo12</p>
-            <p className="mt-1 text-[#b0b8bf]">Agent47</p>
-            <div className="text-[#657786] text-sm mt-1">
-              <p>📅 Joined June 2022</p>
+            <div className="flex space-x-4">
+              <div>
+                <label className="block text-sm text-[#657786]">Name</label>
+                <input
+                  type="text"
+                  defaultValue="Mehrab"
+                  className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed]"
+                />
+              </div>
+            
             </div>
-            <div className="flex space-x-4 mt-2 text-sm text-[#1da1f2]">
-              <span><strong>318</strong> Following</span>
-              <span><strong>24</strong> Followers</span>
+            <div className="mt-4">
+              <label className="block text-sm text-[#657786]">Email</label>
+              <div className="flex items-center">
+                <input
+                  type="email"
+                  defaultValue="MehrabbOzorgi.business@gmail.com"
+                  className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed]"
+                />
+                <span className="ml-2 text-green-500">✓</span>
+              </div>
             </div>
+            <div className="mt-4">
+              <label className="block text-sm text-[#657786]">Address</label>
+              <input
+                type="text"
+                defaultValue="33062 Zboncak Isle"
+                className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed]"
+              />
+            </div>
+            <div className="mt-4">
+              <label className="block text-sm text-[#657786]">Contact Number</label>
+              <input
+                type="text"
+                defaultValue="58077.79"
+                className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed]"
+              />
+            </div>
+            <div className="mt-4">
+              <label className="block text-sm text-[#657786]">Password</label>
+              <div className="flex items-center">
+                <input
+                  type="password"
+                  defaultValue="sbfdbnd65sfdb s"
+                  className="w-full p-2 mt-1 bg-[#181c20] border border-[#23272b] rounded-lg text-[#e1e8ed]"
+                />
+                <span className="ml-2 text-green-500">✓</span>
+              </div>
+            </div>
+          
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex space-x-4 border-b border-[#23272b] px-4 mt-10 w-full max-w-3xl">
-          {['Posts', 'Replies', 'Highlights', 'Media', 'Likes'].map(tab => (
-            <button key={tab} className="text-[#e1e8ed] text-sm py-2 border-b-2 border-transparent hover:border-[#1da1f2] hover:text-[#1da1f2] transition-all font-semibold">
-              {tab}
-            </button>
-          ))}
-        </div>
-
-        {/* Post Feed */}
-        <div className="p-4 w-full max-w-3xl">
-          <div className="border border-[#23272b] rounded-2xl p-6 bg-[#23272b] shadow-lg">
-            <p className="text-[#1da1f2] text-xs font-mono">You reposted</p>
-            <div className="mt-2">
-              <p className="font-bold text-[#e1e8ed]">@iamdamiano22 <span className="text-[#657786] font-normal">· Mar 5</span></p>
-              <p className="mt-1 text-[#b0b8bf]">Odds 64+ On BETWINNER</p>
+        {/* Edit Profile Modal */}
+        {isEditModalOpen && (
+          <div className="fixed inset-0 bg-black bg-opacity-60 z-50 flex justify-center items-center">
+            <div className="bg-black w-full max-w-md rounded-2xl p-8 shadow-2xl border border-gray-300 relative">
+              <button
+                onClick={() => setIsEditModalOpen(false)}
+                className="absolute top-4 right-4 text-2xl font-bold"
+                aria-label="Close Modal"
+              >
+                ×
+              </button>
+              <h2 className="text-xl font-bold mb-6">Edit Profile</h2>
+              <form className="space-y-6">
+                <div>
+                  <label className="block mb-1">Name</label>
+                  <input
+                    type="text"
+                    defaultValue="Mehrab"
+                    className="w-full rounded-lg py-3 px-4 border"
+                  />
+                </div>
+                <div>
+                  <label className="block mb-1">Email</label>
+                  <input
+                    type="email"
+                    defaultValue="MehrabbOzorgi.business@gmail.com"
+                    className="w-full rounded-lg py-3 px-4 border"
+                  />
+                </div>
+                <div>
+                  <label className="block mb-1">Phone</label>
+                  <input
+                    type="tel"
+                    defaultValue="58077.79"
+                    className="w-full rounded-lg py-3 px-4 border"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 mt-6">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditModalOpen(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                  >
+                    Save
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
