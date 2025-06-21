@@ -14,7 +14,7 @@ const ActivityPost = ({ media,author, date, content, title, authorImage }: { med
       </div>
       <div className="flex justify-between items-center">
         <span>
-          <span className="font-bold">{author}</span> posted at{" "}
+          <span className="font-bold capitalize">{author}</span> posted at{" "}
           <span className="font-bold">{format(date, 'dd MMM yyyy')}</span> on <span className="font-bold">{format(date, 'hh:mm a')}</span>
         </span>
         <div className="hover:bg-red-500/30 p-2 rounded-full cursor-pointer">

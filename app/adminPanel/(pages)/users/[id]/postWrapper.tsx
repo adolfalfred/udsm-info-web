@@ -14,15 +14,32 @@ const PostWrapper = () => {
     isError,
   } = useQuery({
     queryKey: ["posts", params.id],
-    queryFn: () => UserPosts,
+    queryFn: async () => {
+      const response = await fetch(`/api/post?user=${params.id}`, {
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error("Failed to fetch posts");
+      }
+      return response.json();
+    },
   });
   return (
     <div className="px-5">
       {isLoading && <div>Loading....</div>}
-      {isError && <QueryError/>}
+      {isError && <QueryError />}
       {posts &&
         posts.data.length > 0 &&
-        posts.data.map((post) => <ActivityPost author={post.user.name} content={post.content} date={post.createdAt} title={post.title} authorImage={post.user.image} media={post.media}/>)}
+        posts.data.map((post) => (
+          <ActivityPost
+            author={post.user.name}
+            content={post.content}
+            date={post.createdAt}
+            title={post.title}
+            authorImage={post.user.image}
+            media={post.media}
+          />
+        ))}
     </div>
   );
 };

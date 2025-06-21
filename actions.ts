@@ -11,6 +11,7 @@ export async function SubmitData(
       headers: {
         contentType: "application/json",
       },
+      credentials: "include",
       body: JSON.stringify(values),
     });
 

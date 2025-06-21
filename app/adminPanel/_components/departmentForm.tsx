@@ -4,7 +4,8 @@ import { FetchData, SubmitData } from "@/actions";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
-import { College} from "../types";
+import { College } from "../types";
+import { useSubmit } from "@/app/hooks/useSubmit";
 
 type DepartmentFormData = {
   name: string;
@@ -25,11 +26,14 @@ type simulatedData = {
 
 export default function DepartmentForm({
   defaultValues,
+  method,
+  id,
 }: {
   defaultValues?: simulatedData;
+  method: string;
+  id?: string;
 }) {
-  const params = useParams();
-
+  const { submit, loading } = useSubmit();
   const {
     register,
     handleSubmit,
@@ -39,11 +43,10 @@ export default function DepartmentForm({
     defaultValues:
       defaultValues === undefined
         ? { name: "", code: "", collegeId: "" }
-        : { ...defaultValues, collegeId: defaultValues.collegeId.toString(), },
+        : { ...defaultValues, collegeId: defaultValues.collegeId },
   });
 
   const [colleges, setColleges] = useState<College[]>([]);
-  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     const fetchColleges = async () => {
@@ -56,30 +59,20 @@ export default function DepartmentForm({
   }, []);
 
   const onSubmit: SubmitHandler<DepartmentFormData> = async (values) => {
-    console.log(values)
-    setSubmitting(true);
-    toast.promise(
-      SubmitData(values, `${process.env.NEXT_PUBLIC_API_PATH}/department`, "POST"),
-      {
-        loading: "Submitting College ...",
-        success: () => {
-          
-          setSubmitting(false);
-          return "Submitted College Successful";
-        },
-        error: (error) => {
-          reset()
-          setSubmitting(false);
-          return error.message || "Error Occured";
-        },
-      }
+    console.log(values);
+    const { success } = await submit(
+      !id
+        ? `${process.env.NEXT_PUBLIC_API_PATH}/department`
+        : `${process.env.NEXT_PUBLIC_API_PATH}/department/${id}`,
+      method,
+      values
     );
+    if (success) {
+      reset();
+    }
   };
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="space-y-4 max-w-md py-5"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-md py-5">
       <div className="flex flex-col gap-2">
         <label className="block text-md font-bold text-gray-300">
           Department Name
@@ -116,24 +109,26 @@ export default function DepartmentForm({
           <select
             {...register("collegeId", { required: "Select College" })}
             className="w-full px-3 py-2.5 bg-[#262626] outline-0 focus:ring-0 border border-gray-600 rounded-xl text-white"
-            value={params.id || defaultValues?.collegeId || ""}
+            
           >
             {defaultValues?.collegeId ? (
               <option value={defaultValues.collegeId}>
-                {colleges.find((college) => college.id === defaultValues.collegeId)?.code || "Unknown College"}
+                {colleges.find(
+                  (college) => college.id === defaultValues.collegeId
+                )?.code || "Unknown College"}
               </option>
-            ) :
-            <>
-            <option value="" disabled>
-              -- Select College --
-            </option>
-            {colleges.map((college: any) => (
-              <option key={college.id} value={college.id}>
-                {college.code}
-              </option>
-            ))}
-            </>
-            }
+            ) : (
+              <>
+                <option value="" disabled>
+                  -- Select College --
+                </option>
+                {colleges.map((college: any) => (
+                  <option key={college.id} value={college.id}>
+                    {college.code}
+                  </option>
+                ))}
+              </>
+            )}
           </select>
           {errors.code && (
             <p className="text-red-500 text-sm">{errors.collegeId?.message}</p>
@@ -145,7 +140,7 @@ export default function DepartmentForm({
         type="submit"
         className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-xl w-full font-bold uppercase mt-2"
       >
-        Save Department
+        {loading ? "Submitting" : "Submit Department"}
       </button>
     </form>
   );

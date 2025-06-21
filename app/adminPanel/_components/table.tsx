@@ -148,8 +148,9 @@ const Table: React.FC<props> = ({ data, title }) => {
           buttonText={`${title}`}
           buttonClassName="font-bold bg-[#0D6DB9] py-3 px-4 rounded-xl flex justify-center items-center gap-1 cursor-pointer"
         >
-          {title === "College" && <CollegeForm method="POST"/>}
-          {title === "Departments" && <DepartmentForm />}
+          {title === "Colleges" && <CollegeForm method="POST"/>}
+          {title === "Departments" && <DepartmentForm method="POST"/>}
+          {title === "Programmes" && <ProgrammeForm method="POST"/>}
         </WebModal>
       </div>
       <table className="table-auto w-full text-sm">
@@ -231,9 +232,8 @@ const Table: React.FC<props> = ({ data, title }) => {
                       buttonClassName="p-2 rounded-lg hover:bg-[#404040] cursor-pointer flex items-center"
                     >
                      {pathname.includes("colleges") && <CollegeForm defaultValues={{name: data.name, code: data.code}} id={data.id}  method="PATCH"/>}
-                     {pathname.includes("departments") && <DepartmentForm defaultValues={{name: data.name, code: data.code, collegeId: data.collegeId}}/>}
-                     {pathname.includes("programmes") && <ProgrammeForm defaultValues={{name: data.name, code: data.code, departmentId: data.id, years: data.years}}/>}
-
+                     {pathname.includes("departments") && <DepartmentForm defaultValues={{name: data.name, code: data.code, collegeId: data.collegeId}} id={data.id} method="PATCH"/>}
+                     {pathname.includes("programmes") && <ProgrammeForm defaultValues={{name: data.name, code: data.code, departmentId: data.id, years: data.years}} id={data.id} method="PATCH"/>}
                     </WebModal>
                     <Link
                       href={`/adminPanel/${title.toLowerCase()}/${data.id}`}
