@@ -1,7 +1,6 @@
 import { SubmitHandler, useForm } from "react-hook-form";
-import { departments } from "./departments";
-import { SubmitData } from "@/actions";
-import { toast } from "sonner";
+import { useSubmit } from "@/app/hooks/useSubmit";
+import ProgrammeMain from "./programmeMain";
 
 type DepartmentFormData = {
   name: string;
@@ -24,9 +23,15 @@ type simulatedData = {
 
 export default function ProgrammeForm({
   defaultValues,
+  method,
+  id,
 }: {
   defaultValues?: simulatedData;
+  method: string;
+  id?: string;
 }) {
+  const { submit, loading } = useSubmit();
+  
   const {
     register,
     handleSubmit,
@@ -43,23 +48,21 @@ export default function ProgrammeForm({
           }
         : { ...defaultValues },
   });
-  const Udsmdepartments = departments
   const onSubmit: SubmitHandler<DepartmentFormData> = async (values) => {
-    toast.promise(SubmitData(values, `${process.env.NEXT_PUBLIC_API_PATH}/programme`,"POST"),{
-      loading: "Submitting Data ...",
-      success: "Successfull Submitted",
-      error: (error) => {
-        console.log(error)
-        return `${error?.message || "Error!"}`
-      }
-    })
-    console.log(values)
-  }
+    console.log(values);
+    const { success } = await submit(
+      !id
+        ? `${process.env.NEXT_PUBLIC_API_PATH}/programme`
+        : `${process.env.NEXT_PUBLIC_API_PATH}/programme/${id}`,
+      method,
+      values
+    );
+    if (success) {
+      reset();
+    }
+  };
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="space-y-4 max-w-md py-5"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-md py-5">
       <div className="flex flex-col gap-2">
         <label className="block text-md font-bold text-gray-300">
           Programme Name
@@ -112,17 +115,8 @@ export default function ProgrammeForm({
           {...register("departmentId", { required: "Select College" })}
           className="w-full px-3 py-2.5 bg-[#262626] outline-0 focus:ring-0 border border-gray-600 rounded-xl text-white"
         >
-          {Udsmdepartments.map((department) => (
-            <option key={department.id} value={department.id}>
-              {department.code}
-            </option>
-          ))}
+          <ProgrammeMain/>
         </select>
-        {/* <input
-          type="text"
-          placeholder="CoICT"
-          {...register("code", { required: "Code is required" })}
-        /> */}
         {errors.code && (
           <p className="text-red-500 text-sm">{errors.departmentId?.message}</p>
         )}
@@ -132,7 +126,7 @@ export default function ProgrammeForm({
         type="submit"
         className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-xl w-full font-bold uppercase mt-2 focus:ring-0 outline-0"
       >
-        Save Programme
+        {!loading ? "Submit Programme" : "Submitting..."}
       </button>
     </form>
   );

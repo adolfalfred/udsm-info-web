@@ -1,7 +1,6 @@
-import { SubmitData } from "@/actions";
-import { useState } from "react";
+import { useSubmit } from "@/app/hooks/useSubmit";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { toast } from "sonner";
+
 
 type CollegeFormData = {
   name: string;
@@ -12,10 +11,12 @@ type CollegeFormProps = {
   defaultValues?: CollegeFormData;
   id?: string;
   method: string;
-  //   onSubmit: (data: CollegeFormData) => void;
 };
 
 export default function CollegeForm({ defaultValues, method, id }: CollegeFormProps) {
+
+  const {submit, loading} = useSubmit()
+
   const {
     register,
     handleSubmit,
@@ -29,26 +30,12 @@ export default function CollegeForm({ defaultValues, method, id }: CollegeFormPr
   });
   const onSubmit: SubmitHandler<CollegeFormData> = async (values) => {
     console.log(values)
-    setSubmitting(true);
-    toast.promise(
-      SubmitData(values, `${process.env.NEXT_PUBLIC_API_PATH}/college${id && "/"+id}`, method),
-      {
-        loading: "Submitting College ...",
-        success: () => {
-          
-          setSubmitting(false);
-          return "Submitted College Successful";
-        },
-        error: (error) => {
-          reset()
-          setSubmitting(false);
-          return error.message || "Error Occured";
-        },
-      }
-    );
+    const {success} = await submit(!id ?`${process.env.NEXT_PUBLIC_API_PATH}/college`: `${process.env.NEXT_PUBLIC_API_PATH}/college/${id}`, method, values)
+    if (success) {
+      reset();
+    }
   };
 
-  const [Submitting, setSubmitting] = useState(false);
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-md py-5">
       <div className="flex flex-col gap-2">
@@ -84,9 +71,9 @@ export default function CollegeForm({ defaultValues, method, id }: CollegeFormPr
       <button
         type="submit"
         className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl w-full font-bold uppercase mt-2"
-        disabled={Submitting}
+        disabled={loading}
       >
-        {Submitting ? "Submitting..." : "Submit College"}
+        {loading ? "Submitting..." : "Submit College"}
       </button>
     </form>
   );
