@@ -2,7 +2,8 @@ import React from 'react';
 import { feedback } from '@/app/(pages)/types';
 
 interface FeedbackCardProps {
-  feedback: feedback;
+  feedback?: feedback;
+  isLoading?: boolean;
 }
 
 const statusColors: Record<string, string> = {
@@ -11,7 +12,30 @@ const statusColors: Record<string, string> = {
   pending: 'text-yellow-500 bg-yellow-500',
 };
 
-const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback }) => {
+const FeedbackCard: React.FC<FeedbackCardProps> = ({ feedback, isLoading }) => {
+  if (isLoading) {
+    return (
+      <div className="bg-black/60 border-2 border-gray-700/60 rounded-2xl shadow-lg p-6 flex flex-col gap-2 mb-6 animate-pulse">
+        <div className="flex justify-between items-center mb-1">
+          <div className="h-4 bg-gray-700 rounded w-1/4"></div>
+          <div className="h-4 bg-gray-700 rounded w-1/4"></div>
+        </div>
+        <div className="h-4 bg-gray-700 rounded w-1/3 mb-1"></div>
+        <div className="h-6 bg-gray-700 rounded w-3/4 mb-1"></div>
+        <div className="space-y-2">
+          <div className="h-4 bg-gray-700 rounded"></div>
+          <div className="h-4 bg-gray-700 rounded w-5/6"></div>
+        </div>
+        <div className="flex justify-between items-center mt-2">
+          <div className="h-4 bg-gray-700 rounded w-1/2"></div>
+          <div className="h-4 bg-gray-700 rounded w-1/4"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!feedback) return null;
+
   const date = new Date(feedback.createdAt);
   const formattedDate = date.toLocaleString();
   const status = feedback.status?.toLowerCase() || 'pending';

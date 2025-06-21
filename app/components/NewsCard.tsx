@@ -1,21 +1,52 @@
 import React from 'react';
 import { Post } from '@/app/(pages)/types';
+import ActionsBar from './ActionsBar';
 
 interface NewsCardProps {
-  post: Post;
+  post?: Post;
+  isLoading?: boolean;
   onClick?: () => void;
   onHover?: () => void;
 }
 
-const NewsCard: React.FC<NewsCardProps> = ({ post, onClick, onHover }) => {
-  // Format date as relative time or readable string
-  const date = new Date(post.createdAt);
-  const formattedTime = date.toLocaleString();
+const NewsCard: React.FC<NewsCardProps> = ({ post, isLoading, onClick, onHover }) => {
+  const date = post ? new Date(post.createdAt) : null;
+  const formattedTime = date ? date.toLocaleString() : '';
 
-  // Get first image from media if available
-  const imageUrl = post.media && Object.values(post.media).length > 0
+  const imageUrl = post?.media && Object.values(post.media).length > 0
     ? Object.values(post.media)[0].url
     : null;
+
+  if (isLoading) {
+    return (
+      <div className="bg-[#23272b] p-6 rounded-2xl shadow-lg border border-[#23272b] animate-pulse">
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-full bg-gray-700"></div>
+          <div className="flex-1 space-y-4">
+            <div className="h-4 bg-gray-700 rounded w-3/4"></div>
+            <div className="h-4 bg-gray-700 rounded w-1/4"></div>
+            <div className="space-y-2 pt-2">
+              <div className="h-4 bg-gray-700 rounded"></div>
+              <div className="h-4 bg-gray-700 rounded w-5/6"></div>
+            </div>
+            <div className="h-48 bg-gray-700 rounded-xl mt-4"></div>
+            <div className="flex items-center space-x-6 mt-4 pt-4 border-t border-gray-800">
+              <div className="flex items-center space-x-2">
+                <div className="h-5 w-5 bg-gray-700 rounded-full"></div>
+                <div className="h-4 w-8 bg-gray-700 rounded"></div>
+              </div>
+              <div className="flex items-center space-x-2">
+                <div className="h-5 w-5 bg-gray-700 rounded-full"></div>
+                <div className="h-4 w-8 bg-gray-700 rounded"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!post) return null;
 
   return (
     <div
@@ -48,6 +79,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ post, onClick, onHover }) => {
               />
             </div>
           )}
+          <ActionsBar />
         </div>
       </div>
     </div>

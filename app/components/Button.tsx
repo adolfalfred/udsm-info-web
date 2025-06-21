@@ -1,16 +1,16 @@
 import React from 'react'
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  placeholder: string;
+  children: React.ReactNode;
 }
 
-const Button: React.FC<ButtonProps> = ({ placeholder, className = '', ...props }) => {
+const Button: React.FC<ButtonProps> = ({ children, className = '', ...props }) => {
   return (
     <button 
-      className={`w-full bg-[#0864AF] px-6 py-2 text-center text-slate-white rounded-xl mt-4 font-black hover:bg-[#0864AF]/80 hover:text-slate-400 ${className}`}
+      className={`bg-blue-600 text-white font-bold py-2 px-4 rounded-full shadow-lg hover:bg-blue-700 transition disabled:bg-gray-500 disabled:cursor-not-allowed ${className}`}
       {...props}
     >
-      {placeholder}
+      {children}
     </button>
   )
 }

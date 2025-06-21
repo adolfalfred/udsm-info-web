@@ -41,21 +41,6 @@ const EventsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#181c20] via-[#23272b] to-[#101214] text-[#e1e8ed] flex flex-col items-center p-8 w-full">
       <div className="w-full max-w-4xl mx-auto">
-        {/* Header */}
-        <header className="flex justify-between items-center mb-10 w-full max-w-4xl">
-          <div className="flex items-center space-x-4">
-            <img
-              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCgIu2DQmClKMmSWPrwtrvcb3IO4yVqIeWJQ&s"
-              alt="Avatar"
-              className="w-10 h-10 rounded-full border-2 border-[#1da1f2] shadow-lg object-cover"
-            />
-            <h1 className="text-2xl font-extrabold tracking-wide bg-gradient-to-r from-[#1da1f2] to-[#657786] bg-clip-text text-transparent drop-shadow-lg">CAMPUS EVENTS</h1>
-          </div>
-          <svg className="h-8 w-8 text-[#1da1f2] drop-shadow-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 6h12M6 12h12M6 18h12" />
-          </svg>
-        </header>
-
         {/* Search Bar */}
         <div className="mb-10 w-full max-w-4xl">
           <div className="relative flex items-center">
@@ -79,35 +64,50 @@ const EventsPage: React.FC = () => {
 
         {/* Categories */}
         <div className="flex space-x-3 overflow-x-auto mb-10 px-2 w-full max-w-4xl">
-          <div
-            onClick={() => setActiveCategory(null)}
-            className={`cursor-pointer px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap border transition-all duration-150 ${
-              activeCategory === null
-                ? 'bg-[#1da1f2] text-white border-[#1da1f2] shadow-md'
-                : 'bg-[#23272b] text-[#e1e8ed] border-[#23272b] hover:bg-[#23272b]/80 hover:text-white'
-            }`}
-          >
-            All
-          </div>
-          {categories.map((category) => (
-            <div
-              key={category}
-              onClick={() => setActiveCategory(category)}
-              className={`cursor-pointer px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap border transition-all duration-150 ${
-                activeCategory === category
-                  ? 'bg-[#1da1f2] text-white border-[#1da1f2] shadow-md'
-                  : 'bg-[#23272b] text-[#e1e8ed] border-[#23272b] hover:bg-[#23272b]/80 hover:text-white'
-              }`}
-            >
-              {category}
-            </div>
-          ))}
+          {isLoading ? (
+            <>
+              <div className="h-8 bg-gray-700 rounded-full w-20 animate-pulse"></div>
+              <div className="h-8 bg-gray-700 rounded-full w-28 animate-pulse"></div>
+              <div className="h-8 bg-gray-700 rounded-full w-24 animate-pulse"></div>
+              <div className="h-8 bg-gray-700 rounded-full w-32 animate-pulse"></div>
+            </>
+          ) : (
+            <>
+              <div
+                onClick={() => setActiveCategory(null)}
+                className={`cursor-pointer px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap border transition-all duration-150 ${
+                  activeCategory === null
+                    ? 'bg-[#1da1f2] text-white border-[#1da1f2] shadow-md'
+                    : 'bg-[#23272b] text-[#e1e8ed] border-[#23272b] hover:bg-[#23272b]/80 hover:text-white'
+                }`}
+              >
+                All
+              </div>
+              {categories.map((category) => (
+                <div
+                  key={category}
+                  onClick={() => setActiveCategory(category)}
+                  className={`cursor-pointer px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap border transition-all duration-150 ${
+                    activeCategory === category
+                      ? 'bg-[#1da1f2] text-white border-[#1da1f2] shadow-md'
+                      : 'bg-[#23272b] text-[#e1e8ed] border-[#23272b] hover:bg-[#23272b]/80 hover:text-white'
+                  }`}
+                >
+                  {category}
+                </div>
+              ))}
+            </>
+          )}
         </div>
 
         {/* Events */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-4xl">
           {isLoading ? (
-            <div className="text-center text-gray-400 col-span-full">Loading events...</div>
+            <>
+              <EventCard isLoading={true} />
+              <EventCard isLoading={true} />
+              <EventCard isLoading={true} />
+            </>
           ) : error ? (
             <div className="text-center text-red-500 col-span-full">{(error as Error).message}</div>
           ) : filteredEvents.length === 0 ? (

@@ -2,7 +2,8 @@ import React from 'react';
 import { Event } from '@/app/(pages)/types';
 
 interface EventCardProps {
-  event: Event;
+  event?: Event;
+  isLoading?: boolean;
   onViewDetails?: (event: Event) => void;
 }
 
@@ -18,7 +19,33 @@ const formatTime = (time?: string) => {
   return time;
 };
 
-const EventCard: React.FC<EventCardProps> = ({ event, onViewDetails }) => {
+const EventCard: React.FC<EventCardProps> = ({ event, isLoading, onViewDetails }) => {
+  if (isLoading) {
+    return (
+      <div className="bg-[#23272b] rounded-2xl shadow-lg border border-[#23272b] animate-pulse overflow-hidden">
+        <div className="h-32 bg-gray-700"></div>
+        <div className="p-6 space-y-4">
+          <div className="flex gap-2">
+            <div className="h-4 bg-gray-700 rounded w-1/4"></div>
+            <div className="h-4 bg-gray-700 rounded w-1/4"></div>
+          </div>
+          <div className="h-6 bg-gray-700 rounded w-3/4"></div>
+          <div className="h-4 bg-gray-700 rounded w-1/2"></div>
+          <div className="flex gap-2">
+            <div className="h-4 bg-gray-700 rounded w-1/6"></div>
+            <div className="h-4 bg-gray-700 rounded w-1/6"></div>
+          </div>
+          <div className="h-4 bg-gray-700 rounded w-full"></div>
+          <div className="flex justify-end pt-2">
+            <div className="h-6 bg-gray-700 rounded-full w-1/4"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!event) return null;
+
   const imageUrl = event.media && Object.values(event.media).length > 0
     ? Object.values(event.media)[0].url
     : null;

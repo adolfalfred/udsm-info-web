@@ -40,64 +40,20 @@ const FeedbackPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#181c20] via-[#23272b] to-[#101214] text-[#e1e8ed] flex flex-col items-center p-8 w-full">
       <div className="w-full max-w-3xl mx-auto">
-        {/* Header */}
-        <header className="flex justify-between items-center mb-10 w-full max-w-3xl">
-          <div className="flex items-center space-x-4">
-            <img
-              src="https://st.depositphotos.com/1005979/1474/i/450/depositphotos_14741529-stock-photo-feedback-word-blue-thumb-up.jpg"
-              alt="Avatar"
-              className="w-10 h-10 rounded-full border-2 border-[#1da1f2] shadow-lg"
-            />
-            <h1 className="text-2xl font-extrabold tracking-wide bg-gradient-to-r from-[#1da1f2] to-[#657786] bg-clip-text text-transparent drop-shadow-lg">FEEDBACKS</h1>
-          </div>
-          <svg className="h-8 w-8 text-[#1da1f2] drop-shadow-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 6h12M6 12h12M6 18h12" />
-          </svg>
-        </header>
-
         {/* Feedback List */}
         <div className="flex-1 w-full max-w-3xl px-2 py-2 overflow-auto">
           {isLoading ? (
-            <div className="text-center text-gray-400">Loading feedbacks...</div>
+            <>
+              <FeedbackCard isLoading={true} />
+              <FeedbackCard isLoading={true} />
+              <FeedbackCard isLoading={true} />
+            </>
           ) : error ? (
             <div className="text-center text-red-500">{(error as Error).message}</div>
           ) : feedbacks.length === 0 ? (
             <div className="text-center text-gray-400">No feedbacks found.</div>
           ) : (
-            feedbacks.map((fb: feedback) => (
-              <div key={fb.id} className="mb-6 bg-[#23272b] p-6 rounded-2xl shadow-lg border border-[#23272b] hover:border-[#1da1f2] transition-all">
-                <div className="flex justify-between items-center mb-2">
-                  <p className="text-xs text-[#657786] font-mono">FEEDBACK ID: {fb.id}</p>
-                  <div className="flex items-center">
-                    <p
-                      className={`text-xs font-semibold ${
-                        fb.status === "SUBMITTED"
-                          ? "text-[#1da1f2]"
-                          : fb.status === "REVIEWED"
-                          ? "text-[#17bf63]"
-                          : "text-[#ffad1f]"
-                      }`}
-                    >
-                      {fb.status}
-                    </p>
-                    <div
-                      className={`h-3 w-3 rounded-full ml-1.5 ${
-                        fb.status === "SUBMITTED"
-                          ? "bg-[#1da1f2]"
-                          : fb.status === "REVIEWED"
-                          ? "bg-[#17bf63]"
-                          : "bg-[#ffad1f]"
-                      }`}
-                    />
-                  </div>
-                </div>
-                <p className="text-base text-[#e1e8ed] mb-2">{fb.description}</p>
-                {fb.imageUrl && (
-                  <img src={fb.imageUrl} alt="Feedback image" className="w-full h-auto rounded-lg mt-2" />
-                )}
-                <p className="text-xs text-[#657786] mt-1">{new Date(fb.createdAt).toLocaleString()}</p>
-              </div>
-            ))
+            feedbacks.map((fb: feedback) => <FeedbackCard key={fb.id} feedback={fb} />)
           )}
         </div>
 
