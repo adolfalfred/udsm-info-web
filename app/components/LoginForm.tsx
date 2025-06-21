@@ -62,8 +62,10 @@ const LoginForm = () => {
             error={errors.password?.message}
           />
         </div>
-        <div>
-          <Button placeholder="Login" type="submit" />
+        <div className="flex mt-6">
+          <Button type="submit" className="flex-1">
+            Login
+          </Button>
         </div>
       </form>
       <div className="border border-slate-400 mt-4"></div>

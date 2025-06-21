@@ -274,32 +274,35 @@ const SignUpForm = () => {
         <div className="flex gap-4 mt-6">
           {currentStep > 0 && (
             <Button
-              placeholder="Previous"
               type="button"
               onClick={prevStep}
               className="flex-1 bg-slate-700 hover:bg-slate-600"
-            />
+            >
+              Previous
+            </Button>
           )}
           {currentStep < formSteps.length - 1 ? (
             <Button
-              placeholder={currentStep === 0 ? "Verify" : "Next"}
               type="button"
               onClick={nextStep}
               className={`flex-1 ${currentStep === 0 ? '' : ''}`}
-            />
+            >
+              {currentStep === 0 ? "Verify" : "Next"}
+            </Button>
           ) : (
             <Button
-              placeholder="Create"
               type="submit"
               className="flex-1"
               onClick={() => setShowErrors(true)}
-            />
+            >
+              Create
+            </Button>
           )}
         </div>
       </form>
 
       <div className="border border-slate-400 mt-4"></div>
-      <div className="flex flex-row justify-center mt-4 text-slate-400">
+      <div className="flex flex-row justify-between mt-4 text-slate-400">
         <p>
           Already have an account?{" "}
           <Link href="/login" className="text-blue-400 hover:underline">
