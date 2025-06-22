@@ -10,13 +10,13 @@ export default async function deleteRequest(id: string) {
       where: (table, { eq }) => eq(table.id, id),
     });
     if (res) {
-      await db.transaction(async (db) => {
-        await db
-          .update(posts)
-          .set({ comments: sql`${posts.comments} - 1` })
-          .where(eq(posts.id, res.postId));
-        await db.delete(comments).where(eq(comments.id, id));
-      });
+      // await db.transaction(async (db) => {
+      await db
+        .update(posts)
+        .set({ comments: sql`${posts.comments} - 1` })
+        .where(eq(posts.id, res.postId));
+      await db.delete(comments).where(eq(comments.id, id));
+      // });
       revalidatePath(`/`, "layout");
     }
     return new Response(`${id}`);

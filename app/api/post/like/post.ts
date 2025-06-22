@@ -27,20 +27,20 @@ export default async function postRequest(request: Request) {
       );
     }
 
-    const res = await db.transaction(async (db) => {
-      const res = await db
-        .update(posts)
-        .set({ likes: sql`${posts.likes} + 1` })
-        .where(eq(posts.id, e.postId))
-        .returning({ id: posts.id });
+    // const res = await db.transaction(async (db) => {
+    const res = await db
+      .update(posts)
+      .set({ likes: sql`${posts.likes} + 1` })
+      .where(eq(posts.id, e.postId))
+      .returning({ id: posts.id });
 
-      await db.insert(postLikes).values({
-        postId: e.postId,
-        userId: e.userId,
-      });
-
-      return res;
+    await db.insert(postLikes).values({
+      postId: e.postId,
+      userId: e.userId,
     });
+
+    //   return res;
+    // });
 
     revalidatePath("/", "layout");
     return new Response(`${res[0].id}`, { status: 201 });

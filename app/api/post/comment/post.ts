@@ -28,23 +28,23 @@ export default async function postRequest(request: Request) {
       );
     }
 
-    const res = await db.transaction(async (db) => {
-      await db
-        .update(posts)
-        .set({ comments: sql`${posts.comments} + 1` })
-        .where(eq(posts.id, e.postId));
+    // const res = await db.transaction(async (db) => {
+    await db
+      .update(posts)
+      .set({ comments: sql`${posts.comments} + 1` })
+      .where(eq(posts.id, e.postId));
 
-      const res = await db
-        .insert(comments)
-        .values({
-          postId: e.postId,
-          userId: e.userId,
-          content: e.content,
-        })
-        .returning({ id: comments.id });
+    const res = await db
+      .insert(comments)
+      .values({
+        postId: e.postId,
+        userId: e.userId,
+        content: e.content,
+      })
+      .returning({ id: comments.id });
 
-      return res;
-    });
+    //   return res;
+    // });
 
     revalidatePath("/", "layout");
     return new Response(`${res[0].id}`, { status: 201 });

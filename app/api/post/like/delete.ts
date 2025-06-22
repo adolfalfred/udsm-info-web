@@ -14,18 +14,18 @@ export default async function deleteRequest(request: NextRequest) {
     if (!userId || !postId)
       return new Response("User Id and Post Id are required!", { status: 400 });
 
-    const res = await db.transaction(async (db) => {
-      const res = await db
-        .update(posts)
-        .set({ likes: sql`${posts.likes} - 1` })
-        .where(eq(posts.id, postId))
-        .returning({ id: posts.id });
+    // const res = await db.transaction(async (db) => {
+    const res = await db
+      .update(posts)
+      .set({ likes: sql`${posts.likes} - 1` })
+      .where(eq(posts.id, postId))
+      .returning({ id: posts.id });
 
-      await db
-        .delete(postLikes)
-        .where(and(eq(postLikes.userId, userId), eq(postLikes.postId, postId)));
-      return res;
-    });
+    await db
+      .delete(postLikes)
+      .where(and(eq(postLikes.userId, userId), eq(postLikes.postId, postId)));
+    //   return res;
+    // });
 
     revalidatePath(`/`, "layout");
     return new Response(`${res[0].id}`);
