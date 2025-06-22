@@ -7,28 +7,8 @@ export default async function getRequest(id: string) {
       where: (table, { eq }) => eq(table.id, id),
       columns: {
         userId: false,
-        commentId: false,
       },
       with: {
-        comments: {
-          limit: 20,
-          columns: {
-            userId: false,
-            commentId: false,
-          },
-          with: {
-            user: {
-              columns: {
-                id: true,
-                name: true,
-                email: true,
-                phone: true,
-                image: true,
-                regNo: true,
-              },
-            },
-          },
-        },
         user: {
           columns: {
             id: true,

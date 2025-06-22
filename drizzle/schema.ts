@@ -11,7 +11,6 @@ import {
   serial,
   json,
   jsonb,
-  AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
 
@@ -294,10 +293,6 @@ export const comments = pgTable("comment", {
       onDelete: "cascade",
       onUpdate: "cascade",
     }),
-  commentId: text("commentId").references((): AnyPgColumn => comments.id, {
-    onDelete: "cascade",
-    onUpdate: "cascade",
-  }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt")
     .defaultNow()
@@ -747,12 +742,6 @@ export const commentsRelations = relations(comments, ({ one, many }) => ({
     fields: [comments.userId],
     references: [users.id],
   }),
-  comment: one(comments, {
-    fields: [comments.commentId],
-    references: [comments.id],
-    relationName: "parent",
-  }),
-  comments: many(comments, { relationName: "children" }),
 }));
 
 export const postLikesRelations = relations(postLikes, ({ one }) => ({
