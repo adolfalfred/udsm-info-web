@@ -1,6 +1,6 @@
-import { NeonDbError } from "@neondatabase/serverless";
+import { comments, postLikes, posts } from "@/drizzle/schema";
 import { asc, desc, ilike, and, or, eq } from "drizzle-orm";
-import { posts } from "@/drizzle/schema";
+import { NeonDbError } from "@neondatabase/serverless";
 import { NextRequest } from "next/server";
 import { db } from "@/drizzle/db";
 
@@ -19,6 +19,7 @@ export default async function getRequest(request: NextRequest) {
       available === "false" ? false : available === "all" ? undefined : true;
     const type = searchParams.get("type");
     const user = searchParams.get("user");
+    const userId = searchParams.get("userId");
 
     let orderBy;
     if (order === "asc") {
@@ -52,6 +53,54 @@ export default async function getRequest(request: NextRequest) {
       orderBy,
       where,
       with: {
+        postComments: userId
+          ? {
+              where: eq(comments.userId, userId),
+              orderBy: [desc(comments.updatedAt)],
+              with: {
+                user: {
+                  columns: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    phone: true,
+                    image: true,
+                    regNo: true,
+                  },
+                },
+              },
+            }
+          : undefined,
+        postLikes: userId
+          ? {
+              where: eq(postLikes.userId, userId),
+              with: {
+                user: {
+                  columns: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    phone: true,
+                    image: true,
+                    regNo: true,
+                  },
+                },
+              },
+            }
+          : {
+              with: {
+                user: {
+                  columns: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    phone: true,
+                    image: true,
+                    regNo: true,
+                  },
+                },
+              },
+            },
         postCategories: {
           columns: {
             postId: false,
