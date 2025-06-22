@@ -267,12 +267,66 @@ export const posts = pgTable("post", {
       onDelete: "restrict",
       onUpdate: "cascade",
     }),
+  likes: integer("likes").notNull().default(0),
+  comments: integer("comments").notNull().default(0),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt")
     .defaultNow()
     .notNull()
     .$onUpdateFn(() => new Date()),
 });
+
+export const comments = pgTable("comment", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  content: text("content").notNull(),
+  postId: text("postId")
+    .notNull()
+    .references(() => posts.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+  userId: text("userId")
+    .notNull()
+    .references(() => users.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt")
+    .defaultNow()
+    .notNull()
+    .$onUpdateFn(() => new Date()),
+});
+
+export const postLikes = pgTable(
+  "post_likes",
+  {
+    postId: text("postId")
+      .notNull()
+      .references(() => posts.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt")
+      .defaultNow()
+      .notNull()
+      .$onUpdateFn(() => new Date()),
+  },
+  ({ postId, userId }) => ({
+    compositePK: primaryKey({
+      columns: [postId, userId],
+    }),
+  })
+);
 
 export const postCategories = pgTable(
   "post_category",
@@ -675,6 +729,30 @@ export const postRelations = relations(posts, ({ one, many }) => ({
   postColleges: many(postColleges),
   postDepartments: many(postDepartments),
   postProgrammes: many(postProgrammes),
+  postComments: many(comments),
+  postLikes: many(postLikes),
+}));
+
+export const commentsRelations = relations(comments, ({ one, many }) => ({
+  post: one(posts, {
+    fields: [comments.postId],
+    references: [posts.id],
+  }),
+  user: one(users, {
+    fields: [comments.userId],
+    references: [users.id],
+  }),
+}));
+
+export const postLikesRelations = relations(postLikes, ({ one }) => ({
+  post: one(posts, {
+    fields: [postLikes.postId],
+    references: [posts.id],
+  }),
+  user: one(users, {
+    fields: [postLikes.userId],
+    references: [users.id],
+  }),
 }));
 
 export const unitTypeRelations = relations(unitTypes, ({ many }) => ({

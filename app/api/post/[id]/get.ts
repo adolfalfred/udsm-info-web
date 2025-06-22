@@ -1,11 +1,64 @@
+import { comments, postLikes } from "@/drizzle/schema";
 import { NeonDbError } from "@neondatabase/serverless";
+import type { NextRequest } from "next/server";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/drizzle/db";
 
-export default async function getRequest(id: string) {
+export default async function getRequest(request: NextRequest, id: string) {
   try {
+    const searchParams = request.nextUrl.searchParams;
+    const userId = searchParams.get("userId");
     const data = await db.query.posts.findFirst({
       where: (table, { eq }) => eq(table.id, id),
       with: {
+        postComments: userId
+          ? {
+              where: eq(comments.userId, userId),
+              orderBy: [desc(comments.updatedAt)],
+              with: {
+                user: {
+                  columns: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    phone: true,
+                    image: true,
+                    regNo: true,
+                  },
+                },
+              },
+            }
+          : undefined,
+        postLikes: userId
+          ? {
+              where: eq(postLikes.userId, userId),
+              with: {
+                user: {
+                  columns: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    phone: true,
+                    image: true,
+                    regNo: true,
+                  },
+                },
+              },
+            }
+          : {
+              with: {
+                user: {
+                  columns: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    phone: true,
+                    image: true,
+                    regNo: true,
+                  },
+                },
+              },
+            },
         postCategories: {
           columns: {
             postId: false,
