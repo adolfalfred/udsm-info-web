@@ -10,7 +10,6 @@ export default async function postRequest(request: Request) {
     const missingFields = [];
     if (!e.postId) missingFields.push("Post Id");
     if (!e.userId) missingFields.push("User Id");
-    if (!e.content) missingFields.push("Content");
     if (missingFields.length > 0) {
       const formattedFields =
         missingFields.length > 1
