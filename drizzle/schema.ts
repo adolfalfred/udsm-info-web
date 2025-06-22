@@ -750,8 +750,9 @@ export const commentsRelations = relations(comments, ({ one, many }) => ({
   comment: one(comments, {
     fields: [comments.commentId],
     references: [comments.id],
+    relationName: "parent",
   }),
-  comments: many(comments),
+  comments: many(comments, { relationName: "children" }),
 }));
 
 export const postLikesRelations = relations(postLikes, ({ one }) => ({
