@@ -1,0 +1,12 @@
+import React from 'react'
+import Main from './main'
+
+const Departments = () => {
+  return (
+    <div className="bg-[#262626] rounded-xl my-4 w-[97%] p-5">
+    <Main/>
+  </div>
+  )
+}
+
+export default Departments
