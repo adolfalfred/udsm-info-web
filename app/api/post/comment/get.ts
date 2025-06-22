@@ -15,6 +15,7 @@ export default async function getRequest(request: NextRequest) {
     const sort = searchParams.get("sort");
     const order = searchParams.get("order");
     const comment = searchParams.get("comment");
+    const post = searchParams.get("post");
 
     let orderBy;
     if (order === "asc") {
@@ -31,6 +32,7 @@ export default async function getRequest(request: NextRequest) {
 
     const where = and(
       ilike(comments.content, `%${s}%`),
+      post ? eq(comments.postId, post) : undefined,
       comment ? eq(comments.commentId, comment) : undefined
     );
 
