@@ -3,20 +3,25 @@ import { toast } from "sonner";
 
 export function useSubmit() {
   const [loading, setLoading] = useState(false);
+
   const submit = async (
     url: string,
     method: string,
-    values: Record<string, unknown>
+    values: Record<string, unknown> | FormData
   ) => {
     setLoading(true);
 
+    const isFormData = values instanceof FormData;
+
     const submitPromise = fetch(url, {
       method: method,
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: isFormData
+        ? undefined // Don't set headers manually for FormData
+        : {
+            "Content-Type": "application/json",
+          },
       credentials: "include",
-      body: JSON.stringify(values),
+      body: isFormData ? values : JSON.stringify(values),
     }).then(async (response) => {
       const data = await response.text();
 
@@ -26,14 +31,16 @@ export function useSubmit() {
 
       return data;
     });
+
     try {
-      const data = toast.promise(submitPromise, {
+      const data = await toast.promise(submitPromise, {
         loading: "Submitting...",
         success: () => "Submitted Successfully",
         error: (error: any) =>
           error.message || "An error occurred while submitting",
       });
-      return { success: true, data: data };
+
+      return { success: true, data };
     } catch (error) {
       throw new Error((error as Error).message);
     } finally {
