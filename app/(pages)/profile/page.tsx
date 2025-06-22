@@ -156,7 +156,7 @@ const ProfilePage = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm text-[#657786]">Contact Number</label>
+                <label className="block text-sm text-[#657786]">Contact</label>
                 <input
                   type="text"
                   name="contactNumber"
