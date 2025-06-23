@@ -511,10 +511,11 @@ export const postProgrammes = pgTable(
         onDelete: "restrict",
         onUpdate: "cascade",
       }),
+    programmeYear: integer("programmeYear").notNull(),
   },
-  ({ postId, programmeId }) => ({
+  ({ postId, programmeId, programmeYear }) => ({
     compositePK: primaryKey({
-      columns: [postId, programmeId],
+      columns: [postId, programmeId, programmeYear],
     }),
   })
 );
