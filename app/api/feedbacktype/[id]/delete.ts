@@ -1,8 +1,8 @@
-import { db } from "@/drizzle/db";
-import { feedbackTypes } from "@/drizzle/schema";
 import { NeonDbError } from "@neondatabase/serverless";
-import { eq } from "drizzle-orm";
+import { feedbackTypes } from "@/drizzle/schema";
 import { revalidatePath } from "next/cache";
+import { db } from "@/drizzle/db";
+import { eq } from "drizzle-orm";
 
 export default async function deleteRequest(id: string) {
   try {

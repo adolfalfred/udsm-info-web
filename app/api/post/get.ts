@@ -1,6 +1,6 @@
+import { comments, postLikes, postProgrammes, posts } from "@/drizzle/schema";
+import { asc, desc, ilike, and, or, eq, inArray } from "drizzle-orm";
 import { NeonDbError } from "@neondatabase/serverless";
-import { asc, desc, ilike, and, or, eq } from "drizzle-orm";
-import { posts } from "@/drizzle/schema";
 import { NextRequest } from "next/server";
 import { db } from "@/drizzle/db";
 
@@ -19,6 +19,10 @@ export default async function getRequest(request: NextRequest) {
       available === "false" ? false : available === "all" ? undefined : true;
     const type = searchParams.get("type");
     const user = searchParams.get("user");
+    const userId = searchParams.get("userId");
+    const programme = searchParams.get("programme");
+    const year = searchParams.get("year");
+    const programmeYear = !isNaN(Number(year)) ? Number(year) : undefined;
 
     let orderBy;
     if (order === "asc") {
@@ -33,6 +37,19 @@ export default async function getRequest(request: NextRequest) {
       } else orderBy = [desc(posts.updatedAt)];
     }
 
+    let ids: string[] = [];
+    if (programme && programmeYear) {
+      ids = await db.query.postProgrammes
+        .findMany({
+          where: and(
+            eq(postProgrammes.programmeId, programme),
+            eq(postProgrammes.programmeYear, programmeYear)
+          ),
+          columns: { postId: true },
+        })
+        .then((res) => res.map((item) => item.postId));
+    }
+
     const where = and(
       or(ilike(posts.title, `%${s}%`), ilike(posts.content, `%${s}%`)),
       resolvedAvailable
@@ -43,7 +60,8 @@ export default async function getRequest(request: NextRequest) {
       type
         ? eq(posts.type, type as (typeof posts.$inferSelect)["type"])
         : undefined,
-      user ? eq(posts.userId, user) : undefined
+      user ? eq(posts.userId, user) : undefined,
+      ids.length > 0 ? inArray(posts.id, ids) : undefined
     );
 
     const data = await db.query.posts.findMany({
@@ -52,6 +70,54 @@ export default async function getRequest(request: NextRequest) {
       orderBy,
       where,
       with: {
+        postComments: userId
+          ? {
+              where: eq(comments.userId, userId),
+              orderBy: [desc(comments.updatedAt)],
+              with: {
+                user: {
+                  columns: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    phone: true,
+                    image: true,
+                    regNo: true,
+                  },
+                },
+              },
+            }
+          : undefined,
+        postLikes: userId
+          ? {
+              where: eq(postLikes.userId, userId),
+              with: {
+                user: {
+                  columns: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    phone: true,
+                    image: true,
+                    regNo: true,
+                  },
+                },
+              },
+            }
+          : {
+              with: {
+                user: {
+                  columns: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    phone: true,
+                    image: true,
+                    regNo: true,
+                  },
+                },
+              },
+            },
         postCategories: {
           columns: {
             postId: false,

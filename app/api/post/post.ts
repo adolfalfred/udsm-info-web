@@ -115,10 +115,20 @@ export default async function postRequest(request: Request) {
       { length: Number(programmeLength) },
       (_, i) => {
         const programmeId = e?.get(`programmeId-${i + 1}`) as string | null;
-        return { programmeId, postId: res[0].id };
+        const programmeYear = e?.get(`programmeYear-${i + 1}`) as string | null;
+        return {
+          programmeId,
+          postId: res[0].id,
+          programmeYear: isNaN(Number(programmeYear))
+            ? null
+            : Number(programmeYear),
+        };
       }
     ).filter(
-      (dt): dt is { programmeId: string; postId: string } => dt !== null
+      (
+        dt
+      ): dt is { programmeId: string; postId: string; programmeYear: number } =>
+        dt !== null
     );
     if (programmeIds.length > 0)
       await db.insert(postProgrammes).values(programmeIds);
