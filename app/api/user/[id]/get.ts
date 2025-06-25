@@ -1,4 +1,5 @@
 import { NeonDbError } from "@neondatabase/serverless";
+import { NextResponse } from "next/server";
 import { db } from "@/drizzle/db";
 
 export default async function getRequest(id: string) {
@@ -75,8 +76,8 @@ export default async function getRequest(id: string) {
         },
       },
     });
-    if (!data) return new Response(null, { status: 404 });
-    return Response.json(data);
+    if (!data) return new NextResponse(null, { status: 204 });
+    return NextResponse.json(data, { status: 200 });
   } catch (err) {
     console.log(err);
     if (err instanceof NeonDbError)
