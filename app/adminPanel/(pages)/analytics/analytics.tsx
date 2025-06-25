@@ -5,11 +5,14 @@ import CollegeStatCard from "../../_components/collegeStatCard";
 import useDepartmentQuery from "../departments/query";
 import useProgrammeQuery from "../programmes/query";
 import { title } from "process";
+import useUserQuery from "../users/query";
+import CollegeStatCardSkeleton from "../../_components/skeletons/collegeStatCardSkeleton";
 
 const AnalyticsDetails = () => {
   const { data: college, isLoading, isError } = useCollegeQuery("", 10, 1);
   const { data: departments } = useDepartmentQuery("", 10, 1);
   const { data: programmes } = useProgrammeQuery("", 10, 1);
+  const { data: students } = useUserQuery("", 10, 1);
   const analyticsData = [
     {
       ...college,
@@ -30,7 +33,7 @@ const AnalyticsDetails = () => {
         </svg>
       ),
       iconBackground: "bg-[#EAD5FF]",
-      title: "Colleges"
+      title: "Colleges",
     },
     {
       ...departments,
@@ -51,7 +54,7 @@ const AnalyticsDetails = () => {
         </svg>
       ),
       iconBackground: "bg-[#A4F4CF]",
-      title: "Departments"
+      title: "Departments",
     },
     {
       ...programmes,
@@ -72,23 +75,46 @@ const AnalyticsDetails = () => {
         </svg>
       ),
       iconBackground: "bg-[#EAD5FF]",
-      title: "Programmes"
+      title: "Programmes",
+    },
+    {
+      ...students,
+      icon: (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          strokeWidth={1.5}
+          stroke="black"
+          className="size-7"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"
+          />
+        </svg>
+      ),
+      iconBackground: "bg-[#3fB1F7]",
+      title: "Students",
     },
   ];
   return (
     <>
-      {isLoading && <div>Loading...</div>}
+      {isLoading && Array.from({length: 4}).map((_,index)=> <CollegeStatCardSkeleton key={index}/>)}
       {isError && <div>Error loading data</div>}
-      {college && departments && programmes && analyticsData.map((analyticData, index) => (
-        <CollegeStatCard
-          title={analyticData.title}
-          icon={analyticData.icon}
-          iconBackground={analyticData.iconBackground}
-          key={index}
-          value={analyticData.total}
-          percentage={0}
-        />
-      ))}
+      {college &&
+        departments &&
+        programmes &&
+        analyticsData.map((analyticData, index) => (
+          <CollegeStatCard
+            title={analyticData.title}
+            icon={analyticData.icon}
+            iconBackground={analyticData.iconBackground}
+            key={index}
+            value={analyticData.total}
+          />
+        ))}
     </>
   );
 };
