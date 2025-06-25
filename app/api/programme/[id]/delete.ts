@@ -1,12 +1,12 @@
 import { NeonDbError } from "@neondatabase/serverless";
-import { departments } from "@/drizzle/schema";
+import { programmes } from "@/drizzle/schema";
 import { revalidatePath } from "next/cache";
 import { db } from "@/drizzle/db";
 import { eq } from "drizzle-orm";
 
 export default async function deleteRequest(id: string) {
   try {
-    await db.delete(departments).where(eq(departments.id, id));
+    await db.delete(programmes).where(eq(programmes.id, id));
     revalidatePath(`/`, "layout");
     return new Response(`${id}`);
   } catch (err) {
