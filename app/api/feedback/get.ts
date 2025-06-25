@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { asc, desc, eq, ilike, or } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, or } from "drizzle-orm";
 import { NeonDbError } from "@neondatabase/serverless";
 import { feedbacks } from "@/drizzle/schema";
 import { db } from "@/drizzle/db";
@@ -31,9 +31,11 @@ export default async function getRequest(request: NextRequest) {
       } else orderBy = [desc(feedbacks.updatedAt)];
     }
 
-    const where = or(
-      ilike(feedbacks.title, `%${s}%`),
-      ilike(feedbacks.description, `%${s}%`),
+    const where = and(
+      or(
+        ilike(feedbacks.title, `%${s}%`),
+        ilike(feedbacks.description, `%${s}%`)
+      ),
       type ? eq(feedbacks.typeId, type) : undefined,
       user ? eq(feedbacks.userId, user) : undefined,
       status
