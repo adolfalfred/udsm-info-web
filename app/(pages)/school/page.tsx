@@ -1,177 +1,84 @@
-"use client";
+'use client'
+import React from 'react';
+import { Calendar, Book, CheckCircle, FileText } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { Post } from '@/app/(pages)/types';
 
-import React, { useState } from 'react';
+const categories = [
+  { name: 'Timetable', icon: <Calendar className="w-8 h-8 text-blue-400" /> },
+  { name: 'Books', icon: <Book className="w-8 h-8 text-blue-400" /> },
+  { name: 'Exams', icon: <CheckCircle className="w-8 h-8 text-blue-400" /> },
+  { name: 'Docs', icon: <FileText className="w-8 h-8 text-blue-400" /> },
+];
 
-const SchoolPage: React.FC = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+const fetchClassAnnouncements = async (): Promise<Post[]> => {
+  const response = await fetch('/api/post?type=class');
+  if (!response.ok) throw new Error('Failed to fetch class announcements');
+  const data = await response.json();
+  return data.data || [];
+};
 
-  const toggleModal = () => {
-    setIsModalOpen((prev) => !prev);
-  };
+const SchoolPage = () => {
+  const { data: announcements = [], isLoading, error } = useQuery<Post[], Error>({
+    queryKey: ['class-announcements'],
+    queryFn: fetchClassAnnouncements,
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+  });
 
   return (
-    <div className="min-h-screen bg-black text-white p-4 relative">
-      {/* Header */}
-      <header className="flex justify-between items-center mb-6">
-        <div className="flex items-center space-x-2">
-          <img
-            src="https://via.placeholder.com/30"
-            alt="Avatar"
-            className="w-8 h-8 rounded-full"
-          />
-          <h1 className="text-xl font-bold">SCHOOL DASHBOARD</h1>
-        </div>
-        <svg
-          className="h-6 w-6"
-          fill="none"
-          stroke="white"
-          viewBox="0 0 24 24"
-          strokeWidth="1.5"
-        >
-          {/* <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"
-          /> */}
-        </svg>
-      </header>
-
-      {/* Categories Section */}
-      <div className="mb-6">
-        <h2 className="text-lg font-semibold mb-4">CATEGORIES</h2>
-        <div className="flex space-x-4 overflow-x-auto">
-          {['Timetable', 'Books', 'Exams', 'Docs'].map((item) => (
-            <div
-              key={item}
-              className="bg-gray-800 p-4 rounded-lg flex flex-col items-center justify-center w-20 h-20"
-            >
-              <svg
-                className="h-10 w-10 mb-2"
-                fill="none"
-                stroke="white"
-                viewBox="0 0 24 24"
-                strokeWidth="1.5"
+    <div className="min-h-screen bg-gradient-to-br from-[#181c20] via-[#23272b] to-[#101214] text-[#e1e8ed] flex flex-col items-center py-10 px-4">
+      <div className="w-full max-w-4xl bg-[#181c20]/80 rounded-2xl shadow-xl p-8">
+        {/* Categories */}
+        <div className="mb-10">
+          <h2 className="text-lg font-semibold text-blue-400 mb-4">CATEGORIES</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+            {categories.map((cat) => (
+              <div
+                key={cat.name}
+                className="flex flex-col items-center justify-center bg-[#23272b] rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer border border-transparent hover:border-blue-400"
               >
-                {item === 'Timetable' && (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6 6h12M6 12h12M6 18h12"
-                  />
-                )}
-                {item === 'Books' && (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                  />
-                )}
-                {item === 'Exams' && (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                )}
-                {item === 'Docs' && (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l6 6v10a2 2 0 01-2 2z"
-                  />
-                )}
-              </svg>
-              <span className="text-sm text-center">{item}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Class Announcements Section */}
-      <div>
-        <h2 className="text-lg font-semibold mb-4">CLASS ANNOUNCEMENTS</h2>
-        <div className="space-y-4">
-          {[
-            { name: 'PhD Ally Bitebo', handle: '@STAFF', text: 'Group Assignments', time: '00:00 hours' },
-            { name: 'PhD Ally Bitebo', handle: '@STAFF', text: 'Group Assignments', time: '00:00 hours' },
-            { name: 'PhD Ally Bitebo', handle: '@STAFF', text: 'Group Assignments', time: '00:00 hours' },
-          ].map((announcement, index) => (
-            <div key={index} className="flex items-start space-x-3">
-              <img
-                src="https://via.placeholder.com/40"
-                alt={`${announcement.name} avatar`}
-                className="w-10 h-10 rounded-full"
-              />
-              <div className="flex-1">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <p className="text-sm font-semibold">{announcement.name}</p>
-                    <p className="text-xs text-gray-400">{announcement.handle}</p>
-                  </div>
-                  <p className="text-xs text-gray-500">{announcement.time}</p>
-                </div>
-                <p className="text-sm text-gray-300 mt-1">
-                  It is a long established fact that a reader will be distracted by the readable content of a page when
-                  looking at its layout, readable content of a page when looking at its layout.
-                </p>
+                {cat.icon}
+                <span className="mt-3 text-base font-medium text-[#e1e8ed]">{cat.name}</span>
               </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Floating Button */}
-      <button
-        onClick={toggleModal}
-        className="fixed bottom-6 right-6 bg-green-500 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg hover:bg-green-600 z-50"
-      >
-        +
-      </button>
-
-      {/* Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-start pt-20">
-          <div className="bg-[#1f1f1f] w-[90%] max-w-md rounded-lg p-4">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold text-white">School Announcement</h2>
-              <button
-                onClick={toggleModal}
-                className="text-white text-xl font-bold"
-              >
-                ×
-              </button>
-            </div>
-            <div className="space-y-4">
-              {/* Title Field */}
-              <div>
-                <label className="block text-sm text-gray-300 mb-1">Title</label>
-                <input
-                  type="text"
-                  className="w-full bg-gray-800 text-white text-sm rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  placeholder="Enter announcement title"
-                />
-              </div>
-              {/* Time to Delete Field */}
-              <div>
-                <label className="block text-sm text-gray-300 mb-1">Time to delete the post</label>
-                <input
-                  type="text"
-                  className="w-full bg-gray-800 text-white text-sm rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  defaultValue="00:00 hours"
-                />
-              </div>
-              {/* Announcement Text Area */}
-              <div>
-                <label className="block text-sm text-gray-300 mb-1">Announcement</label>
-                <textarea
-                  className="w-full bg-gray-800 text-white text-sm rounded-lg py-2 px-3 resize-none focus:outline-none focus:ring-1 focus:ring-blue-500 h-32"
-                  placeholder="Type your announcement..."
-                />
-              </div>
-            </div>
+            ))}
           </div>
         </div>
-      )}
+
+        {/* Class Announcements */}
+        <div>
+          <h2 className="text-lg font-semibold text-blue-400 mb-4">CLASS ANNOUNCEMENTS</h2>
+          <div className="space-y-5">
+            {isLoading ? (
+              <div className="text-gray-400">Loading...</div>
+            ) : error ? (
+              <div className="text-red-500">{error.message}</div>
+            ) : announcements.length === 0 ? (
+              <div className="text-gray-400">No class announcements found.</div>
+            ) : (
+              announcements.map((a) => (
+                <div
+                  key={a.id}
+                  className="flex items-start gap-4 bg-[#23272b] rounded-xl shadow p-5 hover:shadow-lg border border-transparent hover:border-blue-400 transition-all"
+                >
+                  <img src={a.user?.image || '/udsm-logo.png'} alt="avatar" className="h-12 w-12 rounded-full border border-gray-700 object-cover" />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="font-bold text-lg text-[#e1e8ed]">{a.user?.name || 'Unknown'}</span>
+                      <span className="text-xs text-blue-400 font-semibold bg-blue-900/40 px-2 py-0.5 rounded">@{a.user?.regNo || 'STAFF'}</span>
+                    </div>
+                    <div className="text-gray-300 text-sm mb-2">{a.content}</div>
+                  </div>
+                  <div className="flex flex-col items-end min-w-[70px]">
+                    <span className="text-xs text-gray-400 font-mono">{new Date(a.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} hours</span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

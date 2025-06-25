@@ -8,6 +8,9 @@ export interface IPosts {
 }
 
 export interface Post {
+    likes: any;
+    comments: any;
+    postLikes(postLikes: any): unknown;
     id:              string;
     media:           { [key: string]: Media };
     type:            string;

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Post } from '@/app/(pages)/types';
 import ActionsBar from './ActionsBar';
+import Image from "next/image"
 
 interface NewsCardProps {
   post?: Post;
@@ -9,17 +10,17 @@ interface NewsCardProps {
   onHover?: () => void;
 }
 
-const NewsCard: React.FC<NewsCardProps> = ({ post, isLoading, onClick, onHover }) => {
+const NewsCard = React.forwardRef<HTMLDivElement, NewsCardProps>(({ post, isLoading, onClick, onHover }, ref) => {
   const date = post ? new Date(post.createdAt) : null;
   const formattedTime = date ? date.toLocaleString() : '';
 
-  const imageUrl = post?.media && Object.values(post.media).length > 0
-    ? Object.values(post.media)[0].url
+  const image = post?.media && Object.values(post.media).length > 0
+    ? Object.values(post.media)[0]
     : null;
 
   if (isLoading) {
     return (
-      <div className="bg-[#23272b] p-6 rounded-2xl shadow-lg border border-[#23272b] animate-pulse">
+      <div className="bg-[#23272b] p-6 rounded-2xl shadow-lg border border-[#23272b] animate-pulse" ref={ref}>
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-full bg-gray-700"></div>
           <div className="flex-1 space-y-4">
@@ -50,13 +51,26 @@ const NewsCard: React.FC<NewsCardProps> = ({ post, isLoading, onClick, onHover }
 
   return (
     <div
+      ref={ref}
       className="bg-[#23272b] p-6 rounded-2xl shadow-lg border border-[#23272b] hover:border-[#1da1f2] transition-all flex flex-col gap-4"
-      onClick={onClick}
+      onClick={e => {
+        let el = e.target as HTMLElement | null;
+        while (el) {
+          if (el.tagName === 'BUTTON' || el.getAttribute('role') === 'button') return;
+          el = el.parentElement;
+        }
+        if (onClick) onClick();
+      }}
       onMouseEnter={onHover}
     >
       <div className="flex items-start gap-4">
         <div className="w-12 h-12 rounded-full overflow-hidden bg-[#181c20] border-2 border-[#1da1f2] shadow">
-          <img src={post.user?.image || '/udsm-logo.png'} className="w-full h-full object-cover" alt="avatar" />
+          <Image
+          src={post.user?.image || '/udsm-logo.png'}
+          className="w-full h-full object-cover object-center" alt="avatar"
+          height={500}
+          width={500}
+          />
         </div>
         <div className="flex-1">
           <div className="flex justify-between items-start">
@@ -70,20 +84,28 @@ const NewsCard: React.FC<NewsCardProps> = ({ post, isLoading, onClick, onHover }
             </div>
           </div>
           <p className="mt-2 text-base text-[#b0b8bf]">{post.content}</p>
-          {imageUrl && (
-            <div className="overflow-hidden rounded-xl mt-4">
-              <img
-                src={imageUrl}
-                alt="post media"
-                className="w-full aspect-video object-cover transition-transform duration-300 hover:scale-105"
+          {image && image?.url && (
+            <div className="overflow-hidden rounded-xl mt-4 aspect-video transition-transform"
+            style={image.blur ? { backgroundImage: `url(${image.blur})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}
+            >
+              <Image
+              src={image.url}
+              className="w-full h-full object-cover object-center duration-300 hover:scale-105"
+              alt={`${post.title}`}
+              height={image?.height || 1920}
+              width={image?.width || 720}
+              placeholder={image?.blur ? "blur" : "empty"}
+              blurDataURL={image?.blur ? image.blur : undefined}
               />
             </div>
           )}
-          <ActionsBar />
+          <ActionsBar post={post} />
         </div>
       </div>
     </div>
   );
-};
+});
+
+NewsCard.displayName = 'NewsCard';
 
 export default NewsCard;

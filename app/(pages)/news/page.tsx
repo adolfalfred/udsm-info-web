@@ -1,5 +1,5 @@
 'use client'
-import React, { useRef } from 'react';
+import React, { useRef, useEffect } from 'react';
 import NewsCard from '@/app/components/NewsCard';
 import { IPosts, Post } from '@/app/(pages)/types';
 import { useRouter } from "next/navigation";
@@ -8,7 +8,7 @@ import { usePostContext } from '@/app/context/PostContext';
 import { ArrowUp } from 'lucide-react';
 
 const fetchPosts = async (): Promise<IPosts> => {
-  const response = await fetch('/api/post');
+  const response = await fetch('/api/post?type=news');
   if (!response.ok) throw new Error('Failed to fetch posts');
   return response.json();
 };
@@ -18,22 +18,29 @@ const NewsPage: React.FC = () => {
   const queryClient = useQueryClient();
   const { newPostCount, resetNewPostCount } = usePostContext();
   const pageTopRef = useRef<HTMLDivElement>(null);
+  const newestPostRef = useRef<HTMLDivElement>(null);
+  const [shouldScrollToNewPost, setShouldScrollToNewPost] = React.useState(false);
   
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error } = useQuery<IPosts, Error>({
     queryKey: ['posts'],
     queryFn: fetchPosts,
     staleTime: 1000 * 60 * 5, // 5 minutes
     refetchOnWindowFocus: false,
     refetchOnMount: false,
-    onSuccess: (data) => {
-      // Cache each post by its ID for instant detail view
-      data.data.forEach((post) => {
-        queryClient.setQueryData(['post', post.id], post);
-      });
-    },
   });
 
+  React.useEffect(() => {
+    if (data && data.data) {
+      data.data.forEach((post: Post) => {
+        queryClient.setQueryData(['post', post.id], post);
+      });
+    }
+  }, [data, queryClient]);
+
   const posts = data?.data || [];
+
+  // Sort posts by createdAt descending (newest first)
+  const sortedPosts = [...posts].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   // Prefetch post detail on hover
   const handlePrefetch = (id: string) => {
@@ -48,11 +55,18 @@ const NewsPage: React.FC = () => {
     });
   };
 
-  const handleShowNewPosts = () => {
-    queryClient.invalidateQueries({ queryKey: ['posts'] });
+  const handleShowNewPosts = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['posts'] });
     resetNewPostCount();
-    pageTopRef.current?.scrollIntoView({ behavior: 'smooth' });
+    setShouldScrollToNewPost(true);
   };
+
+  React.useEffect(() => {
+    if (shouldScrollToNewPost && posts.length > 0) {
+      newestPostRef.current?.scrollIntoView({ behavior: 'smooth' });
+      setShouldScrollToNewPost(false);
+    }
+  }, [posts, shouldScrollToNewPost]);
 
   return (
     <div ref={pageTopRef} className="min-h-screen bg-gradient-to-br from-[#181c20] via-[#23272b] to-[#101214] text-[#e1e8ed] flex flex-col items-center p-8 w-full relative">
@@ -79,12 +93,13 @@ const NewsPage: React.FC = () => {
           ) : posts.length === 0 ? (
             <div className="text-center text-gray-400">No news found.</div>
           ) : (
-            posts.map((post: Post) => (
+            (sortedPosts as Post[]).map((post: Post, idx: number) => (
               <NewsCard
                 key={post.id}
                 post={post}
                 onClick={() => router.push(`/news/${post.id}`)}
                 onHover={() => handlePrefetch(post.id)}
+                ref={idx === 0 ? newestPostRef : undefined}
               />
             ))
           )}

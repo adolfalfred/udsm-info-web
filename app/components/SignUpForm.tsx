@@ -105,6 +105,9 @@ const SignUpForm = () => {
       formData.append("programmeId", data.program); // Assuming 'program' maps to 'programmeId'
       formData.append("currentStudyYear", data.yearOfStudy);
       formData.append("startYear", data.startYear);
+      if (verifiedImageSrc) {
+        formData.append("image", verifiedImageSrc);
+      }
 
       const response = await fetch('/api/auth/signup', {
         method: 'POST',
