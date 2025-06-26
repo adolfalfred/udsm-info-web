@@ -12,6 +12,10 @@ import CollegeForm from "./collegeForm";
 import { usePathname } from "next/navigation";
 import DepartmentForm from "./departmentForm";
 import ProgrammeForm from "./programmeForm";
+import EventForm from "./eventForm";
+import { useDelete } from "@/app/hooks/useDelete";
+import DeleteIcon from "./deleteIcon";
+import UnitForm from "./unitForm";
 
 interface props {
   data: Array<Record<string, any>>;
@@ -20,9 +24,15 @@ interface props {
 
 const Table: React.FC<props> = ({ data, title }) => {
   const pathname = usePathname();
+  const {deleteFn} = useDelete()
   const allColumns =
     data.length > 0
-      ? Object.keys(data[0]).filter((column) => column !== "profileImg" && column !== 'departments' && column !== 'programmes')
+      ? Object.keys(data[0]).filter(
+          (column) =>
+            column !== "profileImg" &&
+            column !== "departments" &&
+            column !== "programmes"
+        )
       : [];
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -43,6 +53,9 @@ const Table: React.FC<props> = ({ data, title }) => {
   const pages = Math.ceil(filteredData.length / 10);
   const startIndex = (currentPage - 1) * 10;
   const paginatedData = filteredData.slice(startIndex, startIndex + 10);
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState<string | null>(null);
+
   return (
     <>
       <div className="flex justify-between items-center gap-2 py-3">
@@ -147,10 +160,15 @@ const Table: React.FC<props> = ({ data, title }) => {
           }
           buttonText={`${title}`}
           buttonClassName="font-bold bg-[#0D6DB9] py-3 px-4 rounded-xl flex justify-center items-center gap-1 cursor-pointer"
+          isOpen={addModalOpen}
+          onOpen={() => setAddModalOpen(true)}
+          onClose={() => setAddModalOpen(false)}
         >
-          {title === "Colleges" && <CollegeForm method="POST"/>}
-          {title === "Departments" && <DepartmentForm method="POST"/>}
-          {title === "Programmes" && <ProgrammeForm method="POST"/>}
+          {title === "Colleges" && <CollegeForm method="POST" />}
+          {title === "Departments" && <DepartmentForm method="POST" />}
+          {title === "Programmes" && <ProgrammeForm method="POST" />}
+          {title === "Events" && <EventForm method="POST" />}
+          {title === "Units" && <UnitForm method="POST" />}
         </WebModal>
       </div>
       <table className="table-auto w-full text-sm">
@@ -230,10 +248,57 @@ const Table: React.FC<props> = ({ data, title }) => {
                         </svg>
                       }
                       buttonClassName="p-2 rounded-lg hover:bg-[#404040] cursor-pointer flex items-center"
+                      isOpen={editModalOpen === data.id}
+                      onOpen={() => setEditModalOpen(data.id)}
+                      onClose={() => setEditModalOpen(null)}
                     >
-                     {pathname.includes("colleges") && <CollegeForm defaultValues={{name: data.name, code: data.code}} id={data.id}  method="PATCH"/>}
-                     {pathname.includes("departments") && <DepartmentForm defaultValues={{name: data.name, code: data.code, collegeId: data.collegeId}} id={data.id} method="PATCH"/>}
-                     {pathname.includes("programmes") && <ProgrammeForm defaultValues={{name: data.name, code: data.code, departmentId: data.id, years: data.years}} id={data.id} method="PATCH"/>}
+                      {pathname.includes("colleges") && (
+                        <CollegeForm
+                          defaultValues={{ name: data.name, code: data.code }}
+                          id={data.id}
+                          method="PATCH"
+                        />
+                      )}
+                      {pathname.includes("departments") && (
+                        <DepartmentForm
+                          defaultValues={{
+                            name: data.name,
+                            code: data.code,
+                            collegeId: data.collegeId,
+                          }}
+                          id={data.id}
+                          method="PATCH"
+                        />
+                      )}
+                      {pathname.includes("programmes") && (
+                        <ProgrammeForm
+                          defaultValues={{
+                            name: data.name,
+                            code: data.code,
+                            departmentId: data.id,
+                            years: data.years,
+                          }}
+                          id={data.id}
+                          method="PATCH"
+                        />
+                      )}
+                      {pathname.includes("events") && (
+                        <EventForm
+                          id={data.id}
+                          method="PATCH"
+                        />
+                      )}
+                      {title === "Units" && (
+                        <UnitForm
+                          defaultValues={{
+                            name: data.name,
+                            description: data.description,
+                            unitTypeId: data.unitTypeId || "",
+                          }}
+                          id={data.id}
+                          method="PATCH"
+                        />
+                      )}
                     </WebModal>
                     <Link
                       href={`/adminPanel/${title.toLowerCase()}/${data.id}`}
@@ -262,6 +327,7 @@ const Table: React.FC<props> = ({ data, title }) => {
                         </svg>
                       </div>
                     </Link>
+                    <DeleteIcon url={`${process.env.NEXT_PUBLIC_API_PATH}/event/${data.id}`}/>
                   </div>
                 </td>
               </tr>
