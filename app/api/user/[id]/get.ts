@@ -6,22 +6,10 @@ export default async function getRequest(id: string) {
   try {
     const data = await db.query.users.findFirst({
       where: (table, { eq }) => eq(table.id, id),
+      columns: {
+        password: false,
+      },
       with: {
-        posts: {
-          limit: 10,
-          columns: {
-            userId: false,
-          },
-        },
-        events: {
-          limit: 10,
-          columns: {
-            userId: false,
-          },
-          with: {
-            event: true,
-          },
-        },
         programme: {
           limit: 10,
           columns: {
@@ -40,7 +28,7 @@ export default async function getRequest(id: string) {
           },
         },
         leadingUnits: {
-          limit: 10,
+          limit: 1000,
           columns: {
             userId: false,
           },
@@ -53,7 +41,7 @@ export default async function getRequest(id: string) {
           },
         },
         subscribedUnits: {
-          limit: 10,
+          limit: 1000,
           columns: {
             userId: false,
           },
@@ -66,7 +54,7 @@ export default async function getRequest(id: string) {
           },
         },
         userRoles: {
-          limit: 10,
+          limit: 1000,
           columns: {
             userId: false,
           },

@@ -15,6 +15,7 @@ export default async function getRequest(request: NextRequest) {
     const sort = searchParams.get("sort");
     const order = searchParams.get("order");
     const category = searchParams.get("category");
+    const user = searchParams.get("user");
     const categoryId = isNaN(Number(category)) ? undefined : Number(category);
 
     let orderBy;
@@ -43,7 +44,8 @@ export default async function getRequest(request: NextRequest) {
 
     const where = and(
       or(ilike(events.title, `%${s}%`), ilike(events.content, `%${s}%`)),
-      categoryId ? inArray(events.id, eventIds) : undefined
+      categoryId ? inArray(events.id, eventIds) : undefined,
+      user ? eq(events.userId, user) : undefined
     );
 
     const data = await db.query.events.findMany({
