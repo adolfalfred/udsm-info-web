@@ -15,6 +15,7 @@ export default async function getRequest(request: NextRequest) {
     const sort = searchParams.get("sort");
     const order = searchParams.get("order");
     const post = searchParams.get("post");
+    const user = searchParams.get("user");
 
     let orderBy;
     if (order === "asc") {
@@ -31,7 +32,8 @@ export default async function getRequest(request: NextRequest) {
 
     const where = and(
       ilike(comments.content, `%${s}%`),
-      post ? eq(comments.postId, post) : undefined
+      post ? eq(comments.postId, post) : undefined,
+      user ? eq(comments.userId, user) : undefined
     );
 
     const data = await db.query.comments.findMany({

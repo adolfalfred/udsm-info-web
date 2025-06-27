@@ -15,6 +15,7 @@ export default async function getRequest(request: NextRequest) {
     const sort = searchParams.get("sort");
     const order = searchParams.get("order");
     const post = searchParams.get("post");
+    const user = searchParams.get("user");
 
     let orderBy;
     if (order === "asc") {
@@ -41,6 +42,7 @@ export default async function getRequest(request: NextRequest) {
 
     const where = and(
       post ? eq(postLikes.postId, post) : undefined,
+      user ? eq(postLikes.userId, user) : undefined,
       userIds.length > 0 ? inArray(postLikes.userId, userIds) : undefined
     );
 
@@ -50,7 +52,6 @@ export default async function getRequest(request: NextRequest) {
       orderBy,
       where,
       columns: {
-        postId: false,
         userId: false,
       },
       with: {
