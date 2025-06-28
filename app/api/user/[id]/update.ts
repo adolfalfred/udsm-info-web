@@ -91,7 +91,7 @@ export default async function patchRequest(request: Request, id: string) {
         .where(eq(userProgrammes.userId, id));
 
     revalidatePath("/", "layout");
-    return Response.json(res[0]);
+    return new Response(`${res[0].id}`, { status: 200 });
   } catch (err) {
     console.log(err);
     if (err instanceof NeonDbError)

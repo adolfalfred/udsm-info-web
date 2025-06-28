@@ -1,7 +1,7 @@
+import { type NextRequest, NextResponse } from "next/server";
+import { and, asc, desc, eq, ilike, or } from "drizzle-orm";
 import { NeonDbError } from "@neondatabase/serverless";
-import { asc, desc, ilike, or } from "drizzle-orm";
 import { feedbacks } from "@/drizzle/schema";
-import { NextRequest } from "next/server";
 import { db } from "@/drizzle/db";
 
 export default async function getRequest(request: NextRequest) {
@@ -14,6 +14,9 @@ export default async function getRequest(request: NextRequest) {
     const s = searchParams.get("s") || "";
     const sort = searchParams.get("sort");
     const order = searchParams.get("order");
+    const user = searchParams.get("user");
+    const type = searchParams.get("type");
+    const status = searchParams.get("status");
 
     let orderBy;
     if (order === "asc") {
@@ -28,9 +31,19 @@ export default async function getRequest(request: NextRequest) {
       } else orderBy = [desc(feedbacks.updatedAt)];
     }
 
-    const where = or(
-      ilike(feedbacks.title, `%${s}%`),
-      ilike(feedbacks.description, `%${s}%`)
+    const where = and(
+      or(
+        ilike(feedbacks.title, `%${s}%`),
+        ilike(feedbacks.description, `%${s}%`)
+      ),
+      type ? eq(feedbacks.typeId, type) : undefined,
+      user ? eq(feedbacks.userId, user) : undefined,
+      status
+        ? eq(
+            feedbacks.status,
+            status as (typeof feedbacks.$inferSelect)["status"]
+          )
+        : undefined
     );
 
     const data = await db.query.feedbacks.findMany({
@@ -39,7 +52,6 @@ export default async function getRequest(request: NextRequest) {
       orderBy,
       where,
       with: {
-        type: true,
         user: {
           columns: {
             createdAt: false,
@@ -56,7 +68,10 @@ export default async function getRequest(request: NextRequest) {
     const pages = Math.ceil(total / limit);
     const prevPage = page > 1;
     const nextPage = page < pages;
-    return Response.json({ total, pages, page, nextPage, prevPage, data });
+    return NextResponse.json(
+      { total, pages, page, nextPage, prevPage, data },
+      { status: 200 }
+    );
   } catch (err) {
     console.log(err);
     if (err instanceof NeonDbError)

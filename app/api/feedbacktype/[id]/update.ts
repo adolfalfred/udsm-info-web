@@ -18,7 +18,7 @@ export default async function patchRequest(request: Request, id: string) {
       .returning({ name: feedbackTypes.name });
 
     revalidatePath("/", "layout");
-    return Response.json(res[0]);
+    return new Response(`${res[0].name}`, { status: 200 });
   } catch (err) {
     console.log(err);
     if (err instanceof NeonDbError)

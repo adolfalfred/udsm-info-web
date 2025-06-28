@@ -1,7 +1,7 @@
 import { asc, desc, ilike, and, eq, inArray, or } from "drizzle-orm";
+import { type NextRequest, NextResponse } from "next/server";
 import { departments, programmes } from "@/drizzle/schema";
 import { NeonDbError } from "@neondatabase/serverless";
-import { NextRequest } from "next/server";
 import { db } from "@/drizzle/db";
 
 export default async function getRequest(request: NextRequest) {
@@ -79,7 +79,10 @@ export default async function getRequest(request: NextRequest) {
     const pages = Math.ceil(total / limit);
     const prevPage = page > 1;
     const nextPage = page < pages;
-    return Response.json({ total, pages, page, nextPage, prevPage, data });
+    return NextResponse.json(
+      { total, pages, page, nextPage, prevPage, data },
+      { status: 200 }
+    );
   } catch (err) {
     console.log(err);
     if (err instanceof NeonDbError)
