@@ -1,10 +1,71 @@
+"use client";
 import CollegeStatCard from "@/app/adminPanel/_components/collegeStatCard";
-import { departments } from "@/app/adminPanel/_components/departments";
-import Table from "@/app/adminPanel/_components/table";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Main from "./main";
+import { useParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import useUserQuery from "../../users/query";
+import useDepartmentQuery from "../../departments/query";
+import useProgrammeQuery from "../../programmes/query";
 
 const College = () => {
+  const params = useParams();
+  const queryClient = useQueryClient();
+  const [stats, setStats] = useState({
+    students: 0,
+    departments: 0,
+    programmes: 0,
+  });
+
+  // Check cache and fetch data if needed
+  const cachedUsers = queryClient.getQueryData<any>([
+    "users",
+    { limit: 10, page: 1, search: "" },
+  ]);
+  const cachedDepartments = queryClient.getQueryData<any>([
+    "departments",
+    { limit: 10, page: 1, search: "" },
+  ]);
+  const cachedProgrammes = queryClient.getQueryData<any>([
+    "programmes",
+    { limit: 10, page: 1, search: "" },
+  ]);
+
+  // Fetch data if not in cache
+  const { data: users } = useUserQuery("", 10, 1);
+  const { data: departments } = useDepartmentQuery("", 10, 1);
+  const { data: programmes } = useProgrammeQuery("", 10, 1);
+
+  useEffect(() => {
+    const userData = users?.data || cachedUsers?.data || [];
+    const departmentData = departments?.data || cachedDepartments?.data || [];
+    const programmeData = programmes?.data || cachedProgrammes?.data || [];
+
+    // Calculate statistics for the specific college
+    const collegeId = params.id as string;
+    
+    // Count students in this college
+    const studentsCount = userData.filter((user: any) => 
+      user.programme?.[0]?.programme?.department?.college?.id === collegeId
+    ).length;
+
+    // Count departments in this college
+    const departmentsCount = departmentData.filter((dept: any) => 
+      dept.collegeId === collegeId
+    ).length;
+
+    // Count programmes in this college
+    const programmesCount = programmeData.filter((prog: any) => 
+      prog.department?.collegeId === collegeId
+    ).length;
+
+    setStats({
+      students: studentsCount,
+      departments: departmentsCount,
+      programmes: programmesCount,
+    });
+  }, [users, departments, programmes, cachedUsers, cachedDepartments, cachedProgrammes, params.id]);
+
   const collegeStats = [
     {
       title: "Students",
@@ -25,8 +86,7 @@ const College = () => {
         </svg>
       ),
       iconBackground: "bg-[#FFD7A7]",
-      value: 1090,
-      percentage: 23.45,
+      value: stats.students,
     },
     {
       title: "Departments",
@@ -47,8 +107,7 @@ const College = () => {
         </svg>
       ),
       iconBackground: "bg-[#A4F4CF]",
-      value: 4,
-      percentage: 0,
+      value: stats.departments,
     },
     {
       title: "Programmes",
@@ -69,10 +128,10 @@ const College = () => {
         </svg>
       ),
       iconBackground: "bg-[#EAD5FF]",
-      value: 10,
-      percentage: 0,
+      value: stats.programmes,
     },
   ];
+
   return (
     <div className="w-full flex flex-col items-center overflow-auto py-10 gap-10">
       <div className="flex justify-between w-[95%] gap-10">
@@ -83,7 +142,6 @@ const College = () => {
             icon={collegestat.icon}
             iconBackground={collegestat.iconBackground}
             value={collegestat.value}
-            percentage={collegestat.percentage}
           />
         ))}
       </div>

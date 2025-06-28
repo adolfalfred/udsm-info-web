@@ -58,7 +58,7 @@ export interface CategoryCategory {
 }
 
 export interface Media {
-  [key: number]: {
+  [key: string]: {
     url: string;
     blur: string | null;
     width: number | null;
