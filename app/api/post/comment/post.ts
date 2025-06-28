@@ -31,7 +31,7 @@ export default async function postRequest(request: Request) {
     // const res = await db.transaction(async (db) => {
     await db
       .update(posts)
-      .set({ comments: sql`${posts.comments} + 1` })
+      .set({ comments: sql`${posts.comments} + 1`, updatedAt: posts.updatedAt })
       .where(eq(posts.id, e.postId));
 
     const res = await db

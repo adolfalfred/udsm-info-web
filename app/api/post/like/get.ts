@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
+import { type NextRequest, NextResponse } from "next/server";
 import { NeonDbError } from "@neondatabase/serverless";
 import { postLikes, users } from "@/drizzle/schema";
-import { NextRequest } from "next/server";
 import { db } from "@/drizzle/db";
 
 export default async function getRequest(request: NextRequest) {
@@ -15,6 +15,7 @@ export default async function getRequest(request: NextRequest) {
     const sort = searchParams.get("sort");
     const order = searchParams.get("order");
     const post = searchParams.get("post");
+    const user = searchParams.get("user");
 
     let orderBy;
     if (order === "asc") {
@@ -41,6 +42,7 @@ export default async function getRequest(request: NextRequest) {
 
     const where = and(
       post ? eq(postLikes.postId, post) : undefined,
+      user ? eq(postLikes.userId, user) : undefined,
       userIds.length > 0 ? inArray(postLikes.userId, userIds) : undefined
     );
 
@@ -50,7 +52,6 @@ export default async function getRequest(request: NextRequest) {
       orderBy,
       where,
       columns: {
-        postId: false,
         userId: false,
       },
       with: {
@@ -72,7 +73,10 @@ export default async function getRequest(request: NextRequest) {
     const pages = Math.ceil(total / limit);
     const prevPage = page > 1;
     const nextPage = page < pages;
-    return Response.json({ total, pages, page, nextPage, prevPage, data });
+    return NextResponse.json(
+      { total, pages, page, nextPage, prevPage, data },
+      { status: 200 }
+    );
   } catch (err) {
     console.log(err);
     if (err instanceof NeonDbError)

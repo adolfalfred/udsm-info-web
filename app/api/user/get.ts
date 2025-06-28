@@ -1,7 +1,7 @@
+import { and, asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
+import { type NextRequest, NextResponse } from "next/server";
+import { userProgrammes, users } from "@/drizzle/schema";
 import { NeonDbError } from "@neondatabase/serverless";
-import { asc, desc, ilike, or } from "drizzle-orm";
-import { NextRequest } from "next/server";
-import { users } from "@/drizzle/schema";
 import { db } from "@/drizzle/db";
 
 export default async function getRequest(request: NextRequest) {
@@ -14,6 +14,8 @@ export default async function getRequest(request: NextRequest) {
     const s = searchParams.get("s") || "";
     const sort = searchParams.get("sort");
     const order = searchParams.get("order");
+    const programme = searchParams.get("programme");
+    const year = searchParams.get("year");
 
     let orderBy;
     if (order === "asc") {
@@ -28,10 +30,27 @@ export default async function getRequest(request: NextRequest) {
       } else orderBy = [desc(users.updatedAt)];
     }
 
-    const where = or(
-      ilike(users.name, `%${s}%`),
-      ilike(users.email, `%${s}%`),
-      ilike(users.regNo, `%${s}%`)
+    let ids: string[] = [];
+    if (programme || year) {
+      const y = !isNaN(Number(year)) ? Number(year) : undefined;
+      ids = await db.query.userProgrammes
+        .findMany({
+          where: and(
+            programme ? eq(userProgrammes.programmeId, programme) : undefined,
+            y ? eq(userProgrammes.currentStudyYear, y) : undefined
+          ),
+          columns: { userId: true },
+        })
+        .then((res) => res.map((item) => item.userId));
+    }
+
+    const where = and(
+      or(
+        ilike(users.name, `%${s}%`),
+        ilike(users.email, `%${s}%`),
+        ilike(users.regNo, `%${s}%`)
+      ),
+      ids.length > 0 ? inArray(users.id, ids) : undefined
     );
 
     const data = await db.query.users.findMany({
@@ -39,22 +58,10 @@ export default async function getRequest(request: NextRequest) {
       offset: limit * (page - 1),
       orderBy,
       where,
+      columns: {
+        password: false,
+      },
       with: {
-        posts: {
-          limit: 10,
-          columns: {
-            userId: false,
-          },
-        },
-        events: {
-          limit: 10,
-          columns: {
-            userId: false,
-          },
-          with: {
-            event: true,
-          },
-        },
         programme: {
           limit: 10,
           columns: {
@@ -73,7 +80,7 @@ export default async function getRequest(request: NextRequest) {
           },
         },
         leadingUnits: {
-          limit: 10,
+          limit: 1000,
           columns: {
             userId: false,
           },
@@ -86,7 +93,7 @@ export default async function getRequest(request: NextRequest) {
           },
         },
         subscribedUnits: {
-          limit: 10,
+          limit: 1000,
           columns: {
             userId: false,
           },
@@ -99,7 +106,7 @@ export default async function getRequest(request: NextRequest) {
           },
         },
         userRoles: {
-          limit: 10,
+          limit: 1000,
           columns: {
             userId: false,
           },
@@ -115,7 +122,10 @@ export default async function getRequest(request: NextRequest) {
     const pages = Math.ceil(total / limit);
     const prevPage = page > 1;
     const nextPage = page < pages;
-    return Response.json({ total, pages, page, nextPage, prevPage, data });
+    return NextResponse.json(
+      { total, pages, page, nextPage, prevPage, data },
+      { status: 200 }
+    );
   } catch (err) {
     console.log(err);
     if (err instanceof NeonDbError)

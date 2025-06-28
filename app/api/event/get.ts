@@ -1,7 +1,7 @@
-import { NeonDbError } from "@neondatabase/serverless";
 import { asc, desc, ilike, and, inArray, eq, or } from "drizzle-orm";
+import { type NextRequest, NextResponse } from "next/server";
 import { eventCategories, events } from "@/drizzle/schema";
-import { NextRequest } from "next/server";
+import { NeonDbError } from "@neondatabase/serverless";
 import { db } from "@/drizzle/db";
 
 export default async function getRequest(request: NextRequest) {
@@ -15,6 +15,7 @@ export default async function getRequest(request: NextRequest) {
     const sort = searchParams.get("sort");
     const order = searchParams.get("order");
     const category = searchParams.get("category");
+    const user = searchParams.get("user");
     const categoryId = isNaN(Number(category)) ? undefined : Number(category);
 
     let orderBy;
@@ -43,7 +44,8 @@ export default async function getRequest(request: NextRequest) {
 
     const where = and(
       or(ilike(events.title, `%${s}%`), ilike(events.content, `%${s}%`)),
-      categoryId ? inArray(events.id, eventIds) : undefined
+      categoryId ? inArray(events.id, eventIds) : undefined,
+      user ? eq(events.userId, user) : undefined
     );
 
     const data = await db.query.events.findMany({
@@ -74,7 +76,10 @@ export default async function getRequest(request: NextRequest) {
     const pages = Math.ceil(total / limit);
     const prevPage = page > 1;
     const nextPage = page < pages;
-    return Response.json({ total, pages, page, nextPage, prevPage, data });
+    return NextResponse.json(
+      { total, pages, page, nextPage, prevPage, data },
+      { status: 200 }
+    );
   } catch (err) {
     console.log(err);
     if (err instanceof NeonDbError)

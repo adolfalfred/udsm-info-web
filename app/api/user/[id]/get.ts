@@ -1,26 +1,15 @@
 import { NeonDbError } from "@neondatabase/serverless";
+import { NextResponse } from "next/server";
 import { db } from "@/drizzle/db";
 
 export default async function getRequest(id: string) {
   try {
     const data = await db.query.users.findFirst({
       where: (table, { eq }) => eq(table.id, id),
+      columns: {
+        password: false,
+      },
       with: {
-        posts: {
-          limit: 10,
-          columns: {
-            userId: false,
-          },
-        },
-        events: {
-          limit: 10,
-          columns: {
-            userId: false,
-          },
-          with: {
-            event: true,
-          },
-        },
         programme: {
           limit: 10,
           columns: {
@@ -39,7 +28,7 @@ export default async function getRequest(id: string) {
           },
         },
         leadingUnits: {
-          limit: 10,
+          limit: 1000,
           columns: {
             userId: false,
           },
@@ -52,7 +41,7 @@ export default async function getRequest(id: string) {
           },
         },
         subscribedUnits: {
-          limit: 10,
+          limit: 1000,
           columns: {
             userId: false,
           },
@@ -65,7 +54,7 @@ export default async function getRequest(id: string) {
           },
         },
         userRoles: {
-          limit: 10,
+          limit: 1000,
           columns: {
             userId: false,
           },
@@ -75,8 +64,8 @@ export default async function getRequest(id: string) {
         },
       },
     });
-    if (!data) return new Response(null, { status: 404 });
-    return Response.json(data);
+    if (!data) return new NextResponse(null, { status: 204 });
+    return NextResponse.json(data, { status: 200 });
   } catch (err) {
     console.log(err);
     if (err instanceof NeonDbError)
