@@ -1,4 +1,3 @@
-import ActivityPost from "@/app/adminPanel/_components/activityPost";
 import React from "react";
 import UserDetailsCard from "./userDetailsCard";
 import PostWrapper from "./postWrapper";
@@ -10,14 +9,12 @@ const UserDetails = () => {
         <div className="border-b-1 border-white/10  w-full py-2">
           <span className="font-bold text-xl px-3">Posts</span>
         </div>
-        <div className="flex flex-col w-full overflow-auto">
-          <span className="font-semibold text-white/60 flex py-5">
-            SUNDAY, 06 MARCH 2025
-          </span>
+        <div className="flex flex-col w-full overflow-auto h-full">
+          
           <PostWrapper/>
         </div>
       </div>
-      <div className="w-[25%] bg-[#262626] flex flex-col items-center h-fit rounded-xl gap-5 py-10">
+      <div className="w-[25%] bg-[#262626] flex flex-col items-center h-full rounded-xl gap-5 py-10">
         <UserDetailsCard/>
       </div>
     </div>
