@@ -1,4 +1,11 @@
-import { bucketName, cloudFrontUrl, s3 } from "@/lib/s3";
+import {
+  s3,
+  bucketName,
+  cloudFront,
+  cloudFrontUrl,
+  distributionId,
+} from "@/lib/s3";
+import { CreateInvalidationCommand } from "@aws-sdk/client-cloudfront";
 import { userProgrammes, users } from "@/drizzle/schema";
 import { NeonDbError } from "@neondatabase/serverless";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
@@ -62,9 +69,33 @@ export default async function patchRequest(request: Request, id: string) {
             result?.["$metadata"]?.httpStatusCode &&
             result["$metadata"].httpStatusCode >= 200 &&
             result["$metadata"].httpStatusCode <= 299
-          )
+          ) {
             data.image = `${cloudFrontUrl}/udsm/avatar/${present.regNo}.${ext}`;
-          else return new Response("Failed to upload image!", { status: 400 });
+
+            if (present?.image) {
+              const path = present.image.replace(/^https?:\/\/[^\/]+/, "");
+              const invalidationCommand = new CreateInvalidationCommand({
+                DistributionId: distributionId,
+                InvalidationBatch: {
+                  CallerReference:
+                    `user-${id}` + Math.floor(Math.random() * 90000) + 10000,
+                  Paths: {
+                    Quantity: 1,
+                    Items: [path],
+                  },
+                },
+              });
+              const result2 = await cloudFront.send(invalidationCommand);
+              if (
+                result2 &&
+                result2["$metadata"]?.httpStatusCode !== undefined &&
+                result2["$metadata"]?.httpStatusCode < 200 &&
+                result2["$metadata"]?.httpStatusCode > 299
+              )
+                console.log(result2["$metadata"]);
+            }
+          } else
+            return new Response("Failed to upload image!", { status: 400 });
         } else
           return new Response("Only image files are required!", {
             status: 400,

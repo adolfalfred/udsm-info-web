@@ -183,7 +183,7 @@ export default async function postRequest(request: Request) {
 
           const command = new PutObjectCommand({
             Bucket: bucketName,
-            Key: `udsm/event/${res[0].id}-${i + 1}.${ext}`,
+            Key: `udsm/event/${res[0].id}-organizer-${i + 1}.${ext}`,
             Body: Buffer.from(await organizersImage.arrayBuffer()),
             ContentType: organizersImage.type,
           });
@@ -195,7 +195,7 @@ export default async function postRequest(request: Request) {
             result["$metadata"].httpStatusCode >= 200 &&
             result["$metadata"].httpStatusCode <= 299
           ) {
-            const url = `${cloudFrontUrl}/udsm/event/${res[0].id}-${
+            const url = `${cloudFrontUrl}/udsm/event/${res[0].id}-organizer-${
               i + 1
             }.${ext}`;
             return {

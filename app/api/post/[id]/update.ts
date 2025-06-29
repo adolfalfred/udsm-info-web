@@ -1,19 +1,26 @@
-import { NeonDbError } from "@neondatabase/serverless";
-import { revalidatePath } from "next/cache";
 import {
-  postCategories,
-  postColleges,
-  postDepartments,
-  postUnits,
-  postProgrammes,
   posts,
+  postUnits,
+  postColleges,
+  postProgrammes,
+  postCategories,
+  postDepartments,
 } from "@/drizzle/schema";
-import { db } from "@/drizzle/db";
-import { eq } from "drizzle-orm";
+import {
+  s3,
+  bucketName,
+  cloudFront,
+  cloudFrontUrl,
+  distributionId,
+} from "@/lib/s3";
+import { CreateInvalidationCommand } from "@aws-sdk/client-cloudfront";
+import { NeonDbError } from "@neondatabase/serverless";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
 import getBlur from "@/lib/getPlaiceholderBlur";
 import getVideoMeta from "@/lib/getVideoMeta";
-import { PutObjectCommand } from "@aws-sdk/client-s3";
-import { bucketName, cloudFrontUrl, s3 } from "@/lib/s3";
+import { revalidatePath } from "next/cache";
+import { db } from "@/drizzle/db";
+import { eq } from "drizzle-orm";
 
 type Props = typeof posts.$inferInsert;
 
@@ -215,6 +222,31 @@ export default async function patchRequest(request: Request, id: string) {
           }
         });
         data.media = files;
+
+        const paths = Object.keys(files).map((key) => {
+          const { url } = files![+key];
+          return url.replace(/^https?:\/\/[^\/]+/, "");
+        });
+
+        const invalidationCommand = new CreateInvalidationCommand({
+          DistributionId: distributionId,
+          InvalidationBatch: {
+            CallerReference:
+              `post-${id}` + Math.floor(Math.random() * 90000) + 10000,
+            Paths: {
+              Quantity: Object.keys(files).length,
+              Items: paths,
+            },
+          },
+        });
+        const result2 = await cloudFront.send(invalidationCommand);
+        if (
+          result2 &&
+          result2["$metadata"]?.httpStatusCode !== undefined &&
+          result2["$metadata"]?.httpStatusCode < 200 &&
+          result2["$metadata"]?.httpStatusCode > 299
+        )
+          console.log(result2["$metadata"]);
       }
     }
 

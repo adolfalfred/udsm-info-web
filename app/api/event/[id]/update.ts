@@ -1,5 +1,12 @@
+import {
+  s3,
+  bucketName,
+  cloudFront,
+  cloudFrontUrl,
+  distributionId,
+} from "@/lib/s3";
+import { CreateInvalidationCommand } from "@aws-sdk/client-cloudfront";
 import { eventCategories, events } from "@/drizzle/schema";
-import { bucketName, cloudFrontUrl, s3 } from "@/lib/s3";
 import { NeonDbError } from "@neondatabase/serverless";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import getBlur from "@/lib/getPlaiceholderBlur";
@@ -144,6 +151,31 @@ export default async function patchRequest(request: Request, id: string) {
           }
         });
         data.media = files;
+
+        const paths = Object.keys(files).map((key) => {
+          const { url } = files![+key];
+          return url.replace(/^https?:\/\/[^\/]+/, "");
+        });
+
+        const invalidationCommand = new CreateInvalidationCommand({
+          DistributionId: distributionId,
+          InvalidationBatch: {
+            CallerReference:
+              `event-${id}` + Math.floor(Math.random() * 90000) + 10000,
+            Paths: {
+              Quantity: Object.keys(files).length,
+              Items: paths,
+            },
+          },
+        });
+        const result2 = await cloudFront.send(invalidationCommand);
+        if (
+          result2 &&
+          result2["$metadata"]?.httpStatusCode !== undefined &&
+          result2["$metadata"]?.httpStatusCode < 200 &&
+          result2["$metadata"]?.httpStatusCode > 299
+        )
+          console.log(result2["$metadata"]);
       }
     }
 
@@ -181,7 +213,7 @@ export default async function patchRequest(request: Request, id: string) {
 
             const command = new PutObjectCommand({
               Bucket: bucketName,
-              Key: `udsm/event/${res[0].id}-${i + 1}.${ext}`,
+              Key: `udsm/event/${id}-organizer-${i + 1}.${ext}`,
               Body: Buffer.from(await organizersImage.arrayBuffer()),
               ContentType: organizersImage.type,
             });
@@ -193,7 +225,7 @@ export default async function patchRequest(request: Request, id: string) {
               result["$metadata"].httpStatusCode >= 200 &&
               result["$metadata"].httpStatusCode <= 299
             ) {
-              const url = `${cloudFrontUrl}/udsm/event/${res[0].id}-${
+              const url = `${cloudFrontUrl}/udsm/event/${id}-organizer-${
                 i + 1
               }.${ext}`;
               if (present?.organizers && present.organizers[i + 1])
@@ -241,6 +273,34 @@ export default async function patchRequest(request: Request, id: string) {
         organizersArray.map((org) => [org.index, org])
       );
       data.organizers = organizersObject;
+
+      const paths = Object.keys(organizersObject)
+        .map((key) => {
+          const { image } = organizersObject![+key];
+          if (image?.url) return image.url.replace(/^https?:\/\/[^\/]+/, "");
+          return null;
+        })
+        .filter((path) => path !== null);
+
+      const invalidationCommand = new CreateInvalidationCommand({
+        DistributionId: distributionId,
+        InvalidationBatch: {
+          CallerReference:
+            `event-organizer-${id}` + Math.floor(Math.random() * 90000) + 10000,
+          Paths: {
+            Quantity: paths.length,
+            Items: paths,
+          },
+        },
+      });
+      const result2 = await cloudFront.send(invalidationCommand);
+      if (
+        result2 &&
+        result2["$metadata"]?.httpStatusCode !== undefined &&
+        result2["$metadata"]?.httpStatusCode < 200 &&
+        result2["$metadata"]?.httpStatusCode > 299
+      )
+        console.log(result2["$metadata"]);
     }
 
     const res = await db

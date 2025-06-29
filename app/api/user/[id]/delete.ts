@@ -8,20 +8,24 @@ import { eq } from "drizzle-orm";
 
 export default async function deleteRequest(id: string) {
   try {
-    const present = await db.query.users.findFirst({
-      where: eq(users.id, id),
-      columns: {
-        image: true,
-      },
-    });
+    const present = await db
+      .delete(users)
+      .where(eq(users.id, id))
+      .returning({ image: users.image });
 
-    if (present?.image && present.image.includes(cloudFrontUrl)) {
-      const path = present.image.replace(/^https?:\/\/[^\/]+/, "");
+    console.log(present);
+
+    if (
+      present.length > 0 &&
+      present[0]?.image &&
+      present[0].image.includes(cloudFrontUrl)
+    ) {
+      const path = present[0].image.replace(/^https?:\/\/[^\/]+/, "");
       const invalidationCommand = new CreateInvalidationCommand({
         DistributionId: distributionId,
         InvalidationBatch: {
           CallerReference:
-            `post-${id}` + Math.floor(Math.random() * 90000) + 10000,
+            `user-${id}` + Math.floor(Math.random() * 90000) + 10000,
           Paths: {
             Quantity: 1,
             Items: [path],
@@ -38,7 +42,6 @@ export default async function deleteRequest(id: string) {
         console.log(result2["$metadata"]);
     }
 
-    await db.delete(users).where(eq(users.id, id));
     revalidatePath(`/`, "layout");
     return new Response(`${id}`);
   } catch (err) {
