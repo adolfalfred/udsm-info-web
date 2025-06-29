@@ -1,5 +1,12 @@
 import { CreateInvalidationCommand } from "@aws-sdk/client-cloudfront";
-import { cloudFront, cloudFrontUrl, distributionId } from "@/lib/s3";
+import {
+  bucketName,
+  cloudFront,
+  cloudFrontUrl,
+  distributionId,
+  s3,
+} from "@/lib/s3";
+import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { NeonDbError } from "@neondatabase/serverless";
 import { revalidatePath } from "next/cache";
 import { users } from "@/drizzle/schema";
@@ -13,33 +20,43 @@ export default async function deleteRequest(id: string) {
       .where(eq(users.id, id))
       .returning({ image: users.image });
 
-    console.log(present);
-
-    if (
-      present.length > 0 &&
-      present[0]?.image &&
-      present[0].image.includes(cloudFrontUrl)
-    ) {
-      const path = present[0].image.replace(/^https?:\/\/[^\/]+/, "");
-      const invalidationCommand = new CreateInvalidationCommand({
-        DistributionId: distributionId,
-        InvalidationBatch: {
-          CallerReference:
-            `user-${id}` + Math.floor(Math.random() * 90000) + 10000,
-          Paths: {
-            Quantity: 1,
-            Items: [path],
-          },
-        },
+    if (present.length > 0 && present[0]?.image) {
+      const path = present[0]?.image.replace(/^https?:\/\/[^\/]+\//, "");
+      const deleteCommand = new DeleteObjectCommand({
+        Bucket: bucketName,
+        Key: path,
       });
-      const result2 = await cloudFront.send(invalidationCommand);
+
+      const resul = await s3.send(deleteCommand);
       if (
-        result2 &&
-        result2["$metadata"]?.httpStatusCode !== undefined &&
-        result2["$metadata"]?.httpStatusCode < 200 &&
-        result2["$metadata"]?.httpStatusCode > 299
-      )
-        console.log(result2["$metadata"]);
+        resul &&
+        resul["$metadata"]?.httpStatusCode !== undefined &&
+        (resul["$metadata"]?.httpStatusCode >= 200 ||
+          resul["$metadata"]?.httpStatusCode <= 299)
+      ) {
+        if (present[0].image.includes(cloudFrontUrl)) {
+          const path = present[0].image.replace(/^https?:\/\/[^\/]+/, "");
+          const invalidationCommand = new CreateInvalidationCommand({
+            DistributionId: distributionId,
+            InvalidationBatch: {
+              CallerReference:
+                `user-${id}` + Math.floor(Math.random() * 90000) + 10000,
+              Paths: {
+                Quantity: 1,
+                Items: [path],
+              },
+            },
+          });
+          const result2 = await cloudFront.send(invalidationCommand);
+          if (
+            result2 &&
+            result2["$metadata"]?.httpStatusCode !== undefined &&
+            result2["$metadata"]?.httpStatusCode < 200 &&
+            result2["$metadata"]?.httpStatusCode > 299
+          )
+            console.log(result2["$metadata"]);
+        }
+      } else console.log(resul["$metadata"]);
     }
 
     revalidatePath(`/`, "layout");
