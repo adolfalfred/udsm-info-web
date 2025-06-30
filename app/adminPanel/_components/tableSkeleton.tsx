@@ -8,8 +8,7 @@ interface TableSkeletonProps {
   columns?: number;
 }
 
-const TableSkeleton: React.FC<TableSkeletonProps> = ({ 
-  title = "Loading...", 
+const TableSkeleton: React.FC<TableSkeletonProps> = ({
   rows = 10,
   columns = 5 
 }) => {

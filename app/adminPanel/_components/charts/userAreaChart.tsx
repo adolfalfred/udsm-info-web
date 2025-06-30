@@ -20,7 +20,7 @@ interface AreaChartData {
 
 export default function UserAreaChart() {
   const [data, setData] = useState<AreaChartData[]>([]);
-  const { data: users, isLoading } = useUserQuery("", 1000, 1); // Fetch a large number for analytics
+  const { data: users } = useUserQuery("", 1000, 1); // Fetch a large number for analytics
 
   useEffect(() => {
     if (users && users.data) {

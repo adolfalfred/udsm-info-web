@@ -66,7 +66,7 @@ export default function UserBarCharts() {
       }
     },[queryClient]);
 
-  const {data:Users , isLoading, isError} = useUserQuery("",10,1);
+  const {data:Users } = useUserQuery("",10,1);
 
   useEffect(() => {
     if(Users){

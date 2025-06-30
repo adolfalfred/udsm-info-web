@@ -74,7 +74,7 @@ const UserDetailsCard = () => {
     }
   }, [param.id, queryClient]);
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["user", param.id],
     enabled: userData === null, // only run if user not in cache
     queryFn: async () => {
@@ -115,7 +115,7 @@ const UserDetailsCard = () => {
   }, []);
 
   // React Hook Form setup
-  const { register, handleSubmit, reset, setValue, formState: { errors, isSubmitting } } = useForm<EditUserForm>({
+  const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm<EditUserForm>({
     defaultValues: userData
       ? {
           name: userData.name,

@@ -4,7 +4,6 @@ import useCollegeQuery from "../colleges/query";
 import CollegeStatCard from "../../_components/collegeStatCard";
 import useDepartmentQuery from "../departments/query";
 import useProgrammeQuery from "../programmes/query";
-import { title } from "process";
 import useUserQuery from "../users/query";
 import CollegeStatCardSkeleton from "../../_components/skeletons/collegeStatCardSkeleton";
 

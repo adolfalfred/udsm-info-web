@@ -24,7 +24,6 @@ interface props {
 
 const Table: React.FC<props> = ({ data, title }) => {
   const pathname = usePathname();
-  const {deleteFn} = useDelete()
   const allColumns =
     data.length > 0
       ? Object.keys(data[0]).filter(

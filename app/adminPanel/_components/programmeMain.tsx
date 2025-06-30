@@ -6,9 +6,7 @@ const ProgrammeMain = () => {
   const [selectDepartments, setSelectDepartments] = useState([]);
 
   const {
-    data: departments,
-    isLoading,
-    isError,
+    data: departments
   } = useDepartmentQuery("", 10, 1);
   
   useEffect(() => {

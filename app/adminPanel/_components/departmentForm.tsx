@@ -1,9 +1,7 @@
 "use client";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { FetchData, SubmitData } from "@/actions";
+import { FetchData } from "@/actions";
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import { toast } from "sonner";
 import { College } from "../types";
 import { useSubmit } from "@/app/hooks/useSubmit";
 

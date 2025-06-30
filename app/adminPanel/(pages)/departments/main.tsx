@@ -1,15 +1,12 @@
 "use client";
-import React, { useState } from "react";
+import React from "react";
 import useDepartmentQuery from "./query";
 import Table from "../../_components/table";
 import TableSkeleton from "../../_components/tableSkeleton";
 import QueryError from "../../_components/queryError";
 
 const Main = () => {
-  const [search, setSearch] = useState("");
-  const [limit, setLimit] = useState(10);
-  const [page, setPage] = useState(1);
-  const { data, isLoading, isError } = useDepartmentQuery(search, limit, page);
+  const { data, isLoading, isError } = useDepartmentQuery("", 10, 1);
 
   if (data?.data !== undefined) {
     const departments = data.data.map((department:any) => ({

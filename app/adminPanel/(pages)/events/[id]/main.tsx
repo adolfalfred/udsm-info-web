@@ -53,7 +53,7 @@ const Main = () => {
     }
   }, [queryClient, params.id]);
 
-  const {data:Event , isLoading, isError} = useEventQuery(params.id as string, eventData);
+  const {data:Event } = useEventQuery(params.id as string, eventData);
 
   useEffect(() => {
     if(Event){

@@ -17,11 +17,8 @@ interface tableUser {
 }
 
 const Main = () => {
-  const [search, setSearch] = useState("");
-  const [limit, setLimit] = useState(10);
-  const [page, setPage] = useState(1);
   const [modifiedUsers, setmodifiedUsers] = useState<tableUser[]>([]);
-  const { data: users, isLoading, isError } = useUserQuery(search, limit, page);
+  const { data: users, isLoading, isError } = useUserQuery("", 10, 1);
 
   useEffect(() => {
     if (users !== undefined) {

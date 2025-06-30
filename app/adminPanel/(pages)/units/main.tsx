@@ -13,11 +13,8 @@ interface TableUnit {
 }
 
 const Main = () => {
-  const [search, setSearch] = useState("");
-  const [limit, setLimit] = useState(10);
-  const [page, setPage] = useState(1);
   const [modifiedUnits, setModifiedUnits] = useState<TableUnit[]>([]);
-  const { data: units, isLoading, isError } = useUnitQuery(search, limit, page);
+  const { data: units, isLoading, isError } = useUnitQuery("", 10, 1);
 
   useEffect(() => {
     if (units !== undefined) {

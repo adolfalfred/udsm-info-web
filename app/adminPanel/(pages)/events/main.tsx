@@ -7,10 +7,7 @@ import QueryError from "../../_components/queryError";
 import TableSkeleton from "../../_components/tableSkeleton";
 
 const Main = () => {
-  const [search, setSearch] = React.useState("");
-  const [limit, setLimit] = React.useState(10);
-  const [page, setPage] = React.useState(1);
-  const { data, isLoading, isError } = useEventsQuery(search, limit, page);
+  const { data, isLoading, isError } = useEventsQuery("", 10, 1);
   const [modifiedEvents, setmodifiedEvents] = useState([])
 
   useEffect(() => {

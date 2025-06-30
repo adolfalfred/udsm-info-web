@@ -6,10 +6,7 @@ import TableSkeleton from "../../_components/tableSkeleton";
 import QueryError from "../../_components/queryError";
 
 const Main = () => {
-  const [search, setSearch] = useState("");
-  const [limit, setLimit] = useState(10);
-  const [page, setPage] = useState(1);
-  const { data, isLoading, isError } = useProgrammeQuery(search, limit, page);
+  const { data, isLoading, isError } = useProgrammeQuery("", 10, 1);
 
   if (data?.data !== undefined) {
     const programmes = data.data.map((programme: any) => ({
