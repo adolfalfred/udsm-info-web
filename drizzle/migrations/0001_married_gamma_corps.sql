@@ -1,0 +1,1 @@
+ALTER TABLE "user" ADD COLUMN "notificationIds" text[] DEFAULT '{}'::text[] NOT NULL;

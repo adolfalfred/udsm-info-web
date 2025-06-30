@@ -5,10 +5,10 @@ import {
   cloudFrontUrl,
   distributionId,
 } from "@/lib/s3";
+import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { CreateInvalidationCommand } from "@aws-sdk/client-cloudfront";
 import { userProgrammes, users } from "@/drizzle/schema";
 import { NeonDbError } from "@neondatabase/serverless";
-import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { revalidatePath } from "next/cache";
 import { hashData } from "@/lib/utils";
 import { db } from "@/drizzle/db";
@@ -36,6 +36,7 @@ export default async function patchRequest(request: Request, id: string) {
     const name = e.get("name") as string;
     const email = e.get("email") as string;
     const phone = e.get("phone") as string;
+    const notificationId = e.get("notificationId") as string;
     const pass = e.get("password") as string;
     const photo = e.get("image") as string | File | null;
     const programmeId = e.get("programmeId") as string;
@@ -50,6 +51,12 @@ export default async function patchRequest(request: Request, id: string) {
     if (email) data.email = email;
     if (phone) data.phone = phone;
     if (pass) data.password = hashData(pass);
+    if (notificationId) {
+      const notificationIds = [
+        ...new Set([...present.notificationIds, notificationId]),
+      ];
+      data.notificationIds = notificationIds;
+    }
     if (photo) {
       if (typeof photo === "string") data.image = photo;
       else if (photo instanceof File) {
