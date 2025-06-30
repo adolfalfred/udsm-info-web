@@ -15,7 +15,7 @@ export function useCommentsQuery(postId: string) {
   return useQuery<Comment[]>({
     queryKey: ["comments", postId],
     queryFn: async () => {
-      const res = await fetch(`/api/post/comment/${postId}`);
+      const res = await fetch(`/api/post/comment?post=${postId}`);
       if (!res.ok) throw new Error("Failed to fetch comments");
       const data = await res.json();
       return data.data as Comment[];
