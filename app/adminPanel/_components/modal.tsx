@@ -5,7 +5,6 @@ import {
   ModalContent,
   ModalHeader,
   ModalBody,
-  useDisclosure,
 } from "@heroui/react";
 
 interface props {
@@ -15,6 +14,9 @@ interface props {
   buttonText?: string;
   buttonClassName?: string;
   handleClose?: () => void;
+  isOpen?: boolean;
+  onOpen?: () => void;
+  onClose?: () => void;
 }
 
 export default function WebModal({
@@ -24,25 +26,31 @@ export default function WebModal({
   buttonText,
   buttonClassName,
   handleClose,
+  isOpen,
+  onOpen,
+  onClose,
 }: props) {
-  const { isOpen, onOpen, onClose } = useDisclosure();
-
-  const handleOpen = () => {
-    onOpen();
-  };
-
-  const defaultHandleClose = () => {
-    onClose();
-  };
-
   return (
     <>
-      <div className={`${buttonClassName}`} onClick={() => handleOpen()}>
-        {icon}
-        {buttonText && <span>{buttonText}</span>}
-      </div>
-      <Modal backdrop="blur" isOpen={isOpen} onClose={handleClose || defaultHandleClose}>
-        <ModalContent className="bg-[#404040]">
+      {onOpen ? (
+        <div className={`${buttonClassName}`} onClick={onOpen}>
+          {icon}
+          {buttonText && <span>{buttonText}</span>}
+        </div>
+      ) : (
+        <div className={`${buttonClassName}`}>
+          {icon}
+          {buttonText && <span>{buttonText}</span>}
+        </div>
+      )}
+      <Modal
+        backdrop="blur"
+        isOpen={isOpen}
+        onClose={onClose || handleClose}
+        closeOnOverlayClick={true}
+        closeOnEsc={true}
+      >
+        <ModalContent className="bg-[#404040] max-w-2xl w-full">
           <ModalHeader className="flex flex-col gap-1 pb-0">
             {title}
           </ModalHeader>
