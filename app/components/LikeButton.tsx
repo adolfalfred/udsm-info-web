@@ -43,6 +43,8 @@ const LikeButton = ({ postId, initialLikeCount, initiallyLiked }: LikeButtonProp
             data: old.data.map((p: any) => p.id === postId ? { ...p, ...updatedPost } : p)
           };
         });
+        // Update the detail post cache as well
+        queryClient.setQueryData(['post', postId], updatedPost);
       }
     } finally {
       setLoading(false);

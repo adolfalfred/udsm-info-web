@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Post } from '@/app/(pages)/types';
 import ActionsBar from './ActionsBar';
 import Image from "next/image"
@@ -11,12 +11,35 @@ interface NewsCardProps {
 }
 
 const NewsCard = React.forwardRef<HTMLDivElement, NewsCardProps>(({ post, isLoading, onClick, onHover }, ref) => {
+  const [showFullContent, setShowFullContent] = useState(false);
   const date = post ? new Date(post.createdAt) : null;
   const formattedTime = date ? date.toLocaleString() : '';
 
   const image = post?.media && Object.values(post.media).length > 0
     ? Object.values(post.media)[0]
     : null;
+
+  // Determine if the media is a video
+  const isVideo = image && (
+    (image.url && /\.(mp4|webm|ogg)$/i.test(image.url)) || image.duration !== null
+  );
+
+  // Content preview logic
+  const PREVIEW_LENGTH = 160;
+  const content = post?.content || '';
+  const isLongContent = content.length > PREVIEW_LENGTH;
+  const displayedContent = showFullContent || !isLongContent
+    ? content
+    : content.slice(0, PREVIEW_LENGTH) + '...';
+
+  // Robust avatar logic
+  const getAvatarSrc = () => {
+    const img = post?.user?.image;
+    if (img && typeof img === 'string' && img.trim() && img.trim() !== 'null' && img.trim() !== 'undefined') {
+      return img;
+    }
+    return '/udsm-logo.png';
+  };
 
   if (isLoading) {
     return (
@@ -79,10 +102,12 @@ const NewsCard = React.forwardRef<HTMLDivElement, NewsCardProps>(({ post, isLoad
       <div className="flex items-start gap-4">
         <div className="w-12 h-12 rounded-full overflow-hidden bg-[#181c20] border-2 border-[#1da1f2] shadow">
           <Image
-          src={post.user?.image || '/udsm-logo.png'}
-          className="w-full h-full object-cover object-center" alt="avatar"
-          height={500}
-          width={500}
+            src={getAvatarSrc()}
+            className="w-full h-full object-cover object-center"
+            alt="avatar"
+            height={48}
+            width={48}
+            onError={e => { e.currentTarget.src = '/udsm-logo.png'; }}
           />
         </div>
         <div className="flex-1">
@@ -96,20 +121,41 @@ const NewsCard = React.forwardRef<HTMLDivElement, NewsCardProps>(({ post, isLoad
               <button className="text-lg leading-none hover:text-[#1da1f2] transition">⋯</button>
             </div>
           </div>
-          <p className="mt-2 text-base text-[#b0b8bf]">{post.content}</p>
+          <p className="mt-2 text-base text-[#b0b8bf]">
+            {displayedContent}
+            {isLongContent && (
+              <button
+                className="ml-2 text-[#1da1f2] hover:underline text-sm font-semibold focus:outline-none"
+                onClick={e => {
+                  e.stopPropagation();
+                  setShowFullContent(v => !v);
+                }}
+              >
+                {showFullContent ? 'Show less' : 'View all'}
+              </button>
+            )}
+          </p>
           {image && image?.url && (
             <div className="overflow-hidden rounded-xl mt-4 aspect-video transition-transform"
-            style={image.blur ? { backgroundImage: `url(${image.blur})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}
-            >
-              <Image
-              src={image.url}
-              className="w-full h-full object-cover object-center duration-300 hover:scale-105"
-              alt={`${post.title}`}
-              height={image?.height || 1920}
-              width={image?.width || 720}
-              placeholder={image?.blur ? "blur" : "empty"}
-              blurDataURL={image?.blur ? image.blur : undefined}
-              />
+            style={image.blur ? { backgroundImage: `url(${image.blur})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}>
+              {isVideo ? (
+                <video
+                  src={image.url}
+                  controls
+                  className="w-full h-full object-cover object-center rounded-xl"
+                  poster={image.blur || undefined}
+                />
+              ) : (
+                <Image
+                  src={image.url}
+                  className="w-full h-full object-cover object-center duration-300 hover:scale-105"
+                  alt={`${post.title}`}
+                  height={image?.height || 1920}
+                  width={image?.width || 720}
+                  placeholder={image?.blur ? "blur" : "empty"}
+                  blurDataURL={image?.blur ? image.blur : undefined}
+                />
+              )}
             </div>
           )}
           <ActionsBar post={post} />
