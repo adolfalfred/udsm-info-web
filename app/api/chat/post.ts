@@ -79,11 +79,23 @@ export default async function postRequest(request: Request) {
       }
     }
 
-    await db.insert(chatMembers).values({
-      chatId: res[0].id,
-      userId: userId,
-      isAdmin: type === "group" ? true : false,
-    });
+    let members: (typeof chatMembers.$inferInsert)[] = [
+      {
+        chatId: res[0].id,
+        userId: userId,
+        isAdmin: type === "group" ? true : false,
+      },
+    ];
+
+    const userLength = e?.get("userLength") as string;
+    const userIds = Array.from({ length: Number(userLength) }, (_, i) => {
+      const userId = e?.get(`userId-${i + 1}`) as string | null;
+      return { userId, chatId: res[0].id };
+    }).filter((dt): dt is { chatId: string; userId: string } => dt !== null);
+
+    for (const user of userIds) members.push({ ...user, isAdmin: false });
+
+    await db.insert(chatMembers).values(members);
 
     revalidatePath("/", "layout");
     return new Response(`${res[0].id}`, { status: 201 });
