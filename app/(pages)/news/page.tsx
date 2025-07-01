@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePostContext } from '@/app/context/PostContext';
 import { ArrowUp } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 
 const fetchPosts = async (): Promise<IPosts> => {
   const response = await fetch('/api/post?type=news');
@@ -20,6 +21,7 @@ const NewsPage: React.FC = () => {
   const pageTopRef = useRef<HTMLDivElement>(null);
   const newestPostRef = useRef<HTMLDivElement>(null);
   const [shouldScrollToNewPost, setShouldScrollToNewPost] = React.useState(false);
+  const { data: session, status } = useSession();
   
   const { data, isLoading, error } = useQuery<IPosts, Error>({
     queryKey: ['posts'],
@@ -29,6 +31,10 @@ const NewsPage: React.FC = () => {
     refetchOnMount: false,
   });
 
+  // Move all hook-dependent logic here, before any early returns
+  const posts = data?.data || [];
+  const sortedPosts = [...posts].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
   React.useEffect(() => {
     if (data && data.data) {
       data.data.forEach((post: Post) => {
@@ -37,10 +43,19 @@ const NewsPage: React.FC = () => {
     }
   }, [data, queryClient]);
 
-  const posts = data?.data || [];
+  React.useEffect(() => {
+    if (status === 'loading') return;
+    if (!session) {
+      router.replace('/login');
+    }
+  }, [session, status, router]);
 
-  // Sort posts by createdAt descending (newest first)
-  const sortedPosts = [...posts].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  React.useEffect(() => {
+    if (shouldScrollToNewPost && posts.length > 0) {
+      newestPostRef.current?.scrollIntoView({ behavior: 'smooth' });
+      setShouldScrollToNewPost(false);
+    }
+  }, [posts, shouldScrollToNewPost]);
 
   // Prefetch post detail on hover
   const handlePrefetch = (id: string) => {
@@ -61,12 +76,10 @@ const NewsPage: React.FC = () => {
     setShouldScrollToNewPost(true);
   };
 
-  React.useEffect(() => {
-    if (shouldScrollToNewPost && posts.length > 0) {
-      newestPostRef.current?.scrollIntoView({ behavior: 'smooth' });
-      setShouldScrollToNewPost(false);
-    }
-  }, [posts, shouldScrollToNewPost]);
+  // NOW it's safe to do early returns after all hooks are called
+  if (status === 'loading' || !session) {
+    return null; // or a loader if you prefer
+  }
 
   return (
     <div ref={pageTopRef} className="min-h-screen bg-gradient-to-br from-[#181c20] via-[#23272b] to-[#101214] text-[#e1e8ed] flex flex-col items-center p-8 w-full relative">

@@ -4,6 +4,7 @@ import { MessageCircle, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useQueryClient } from '@tanstack/react-query';
+import CommentsDrawer from './CommentsDrawer';
 
 interface CommentButtonProps {
   postId: string;
@@ -78,40 +79,23 @@ const CommentButton = ({ postId, commentCount }: CommentButtonProps) => {
         <MessageCircle className="w-5 h-5" />
         <span className="text-sm font-medium">{commentCount}</span>
       </button>
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="bg-[#23272b] rounded-2xl w-full max-w-lg max-h-[80vh] overflow-y-auto p-6 relative">
-            <button className="absolute top-4 right-4 text-gray-400 hover:text-white" onClick={e => { e.stopPropagation(); setOpen(false); }} type="button"><X /></button>
-            <h2 className="text-xl font-bold mb-4 text-white">Comments</h2>
-            {fetching ? <div className="text-gray-400">Loading...</div> : (
-              <div className="space-y-4 mb-4">
-                {comments.length === 0 ? <div className="text-gray-400">No comments yet.</div> : comments.map((c, i) => (
-                  <div key={i} className="bg-gray-800 rounded-lg p-3 text-white">
-                    <div className="font-semibold">{c.user?.name || 'User'}</div>
-                    <div className="text-sm text-gray-300">{c.content}</div>
-                  </div>
-                ))}
-              </div>
-            )}
-            <div className="flex gap-2 mt-4">
-              <input
-                className="flex-1 rounded-lg p-2 bg-gray-900 text-white border border-gray-700"
-                placeholder="Add a comment..."
-                value={newComment}
-                onChange={e => setNewComment(e.target.value)}
-                disabled={loading || !userId}
-              />
-              <button
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-blue-700 disabled:bg-gray-500"
-                onClick={handleAddComment}
-                disabled={loading || !newComment.trim() || !userId}
-              >
-                {loading ? '...' : 'Post'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <CommentsDrawer
+        isOpen={open}
+        onOpenChange={openVal => {
+          setOpen(openVal);
+          if (!openVal) {
+            window.__drawerJustClosed = true;
+          }
+        }}
+        comments={comments}
+        fetching={fetching}
+        newComment={newComment}
+        setNewComment={setNewComment}
+        loading={loading}
+        handleAddComment={handleAddComment}
+        fetchComments={fetchComments}
+        userId={userId}
+      />
     </>
   );
 };

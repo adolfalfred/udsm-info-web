@@ -54,9 +54,22 @@ const NewsCard = React.forwardRef<HTMLDivElement, NewsCardProps>(({ post, isLoad
       ref={ref}
       className="bg-[#23272b] p-6 rounded-2xl shadow-lg border border-[#23272b] hover:border-[#1da1f2] transition-all flex flex-col gap-4"
       onClick={e => {
+        if (typeof window !== 'undefined' && (window as any).__drawerJustClosed) {
+          (window as any).__drawerJustClosed = false;
+          return;
+        }
         let el = e.target as HTMLElement | null;
         while (el) {
-          if (el.tagName === 'BUTTON' || el.getAttribute('role') === 'button') return;
+          const tag = el.tagName;
+          if (
+            tag === 'BUTTON' ||
+            tag === 'INPUT' ||
+            tag === 'TEXTAREA' ||
+            tag === 'SELECT' ||
+            tag === 'LABEL' ||
+            el.getAttribute('role') === 'button' ||
+            el.tabIndex === 0
+          ) return;
           el = el.parentElement;
         }
         if (onClick) onClick();

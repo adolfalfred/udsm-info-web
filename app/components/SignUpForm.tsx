@@ -296,7 +296,6 @@ const SignUpForm = () => {
             <Button
               type="submit"
               className="flex-1"
-              onClick={() => setShowErrors(true)}
             >
               Create
             </Button>
