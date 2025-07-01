@@ -79,7 +79,7 @@ export default async function postRequest(request: Request) {
       }
     }
 
-    let members: (typeof chatMembers.$inferInsert)[] = [
+    const members: (typeof chatMembers.$inferInsert)[] = [
       {
         chatId: res[0].id,
         userId: userId,
