@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { NeonDbError } from "@neondatabase/serverless";
-import { asc, desc, ilike, or } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, or } from "drizzle-orm";
 import { units } from "@/drizzle/schema";
 import { db } from "@/drizzle/db";
 
@@ -14,6 +14,7 @@ export default async function getRequest(request: NextRequest) {
     const s = searchParams.get("s") || "";
     const sort = searchParams.get("sort");
     const order = searchParams.get("order");
+    const type = searchParams.get("type");
 
     let orderBy;
     if (order === "asc") {
@@ -28,9 +29,11 @@ export default async function getRequest(request: NextRequest) {
       } else orderBy = [desc(units.updatedAt)];
     }
 
-    const where = or(
-      ilike(units.name, `%${s}%`),
-      ilike(units.description, `%${s}%`)
+    const where = and(
+      or(ilike(units.name, `%${s}%`), ilike(units.description, `%${s}%`)),
+      type && !isNaN(Number(type))
+        ? eq(units.unitTypeId, Number(type))
+        : undefined
     );
 
     const data = await db.query.units.findMany({
