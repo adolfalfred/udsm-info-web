@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { IUnits } from "../../types";
 
 const fetchUnits = async (search: string, limit: number, page: number) => {
   const params = new URLSearchParams({
@@ -12,7 +13,7 @@ const fetchUnits = async (search: string, limit: number, page: number) => {
 };
 
 export default function useUnitQuery(search: string, limit: number, page: number) {
-  return useQuery({
+  return useQuery<IUnits>({
     queryKey: ["units", search, limit, page],
     queryFn: () => fetchUnits(search, limit, page),
   });

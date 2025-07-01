@@ -15,6 +15,7 @@ import {
 import { Tabs, Tab } from "@heroui/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
+import { IFeedbacks, IFeedbackTypes } from "../../types";
 
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#8884D8", "#82CA9D"];
 
@@ -22,11 +23,11 @@ export default function FeedbackAnalytics() {
   const queryClient = useQueryClient();
 
   // Try to get cached data first
-  const cachedFeedback = queryClient.getQueryData(["feedback", 1000]);
-  const cachedTypes = queryClient.getQueryData(["feedbacktype", 1000]);
+  const cachedFeedback = queryClient.getQueryData<IFeedbacks>(["feedback", 1000]);
+  const cachedTypes = queryClient.getQueryData<IFeedbackTypes>(["feedbacktype", 1000]);
 
   // Fetch feedbacks
-  const { data: feedbackData, isLoading: loadingFeedback } = useQuery({
+  const { data: feedbackData, isLoading: loadingFeedback } = useQuery<IFeedbacks>({
     queryKey: ["feedback", 1000],
     queryFn: async () => {
       const res = await fetch("/api/feedback?limit=1000");
@@ -37,7 +38,7 @@ export default function FeedbackAnalytics() {
   });
 
   // Fetch feedback types
-  const { data: typesData, isLoading: loadingTypes } = useQuery({
+  const { data: typesData, isLoading: loadingTypes } = useQuery<IFeedbackTypes>({
     queryKey: ["feedbacktype", 1000],
     queryFn: async () => {
       const res = await fetch("/api/feedbacktype?limit=1000");
@@ -53,13 +54,13 @@ export default function FeedbackAnalytics() {
 
     // Build a map from typeId to typeName
     const typeIdToName: Record<string, string> = {};
-    typesData.data.forEach((type: any) => {
+    typesData.data.forEach((type) => {
       typeIdToName[type.name] = type.name;
     });
 
     // By Type
     const typeCounts: Record<string, number> = {};
-    feedbackData.data.forEach((feedback: any) => {
+    feedbackData.data.forEach((feedback) => {
       const typeName = typeIdToName[feedback.typeId] || "Unknown";
       typeCounts[typeName] = (typeCounts[typeName] || 0) + 1;
     });
@@ -70,7 +71,7 @@ export default function FeedbackAnalytics() {
 
     // By Month
     const monthCounts: Record<string, number> = {};
-    feedbackData.data.forEach((feedback: any) => {
+    feedbackData.data.forEach((feedback) => {
       const month = format(new Date(feedback.createdAt), "yyyy-MM");
       monthCounts[month] = (monthCounts[month] || 0) + 1;
     });

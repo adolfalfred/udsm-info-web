@@ -36,7 +36,7 @@ export function useSubmit() {
       const data = await toast.promise(submitPromise, {
         loading: "Submitting...",
         success: () => "Submitted Successfully",
-        error: (error: any) =>
+        error: (error: Error) =>
           error.message || "An error occurred while submitting",
       });
 

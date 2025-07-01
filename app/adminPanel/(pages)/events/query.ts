@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { IEVents } from "../../types";
 
 const useEventsQuery = (search: string, limit:number, page: number) => {
-    return useQuery({
+    return useQuery<IEVents>({
         queryKey: ["events", { search, limit, page }],
         queryFn: async () => {
         const response = await fetch(

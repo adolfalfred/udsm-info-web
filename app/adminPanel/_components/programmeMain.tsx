@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import useDepartmentQuery from "../(pages)/departments/query";
 
 const ProgrammeMain = () => {
-  const [selectDepartments, setSelectDepartments] = useState([]);
+  const [selectDepartments, setSelectDepartments] = useState<{id: string, code: string}[]>([]);
 
   const {
     data: departments
@@ -12,7 +12,7 @@ const ProgrammeMain = () => {
   useEffect(() => {
     if (departments && departments.data?.length > 0) {
       setSelectDepartments(
-        departments.data.map((department: any) => ({
+        departments.data.map((department) => ({
           id: department.id,
           code: department.code,
         }))
@@ -22,7 +22,7 @@ const ProgrammeMain = () => {
   return (
     <>
       {selectDepartments.length > 0 ? (
-        selectDepartments.map((department: any) => (
+        selectDepartments.map((department) => (
           <option key={department.id} value={department.id}>
             {department.code}
           </option>

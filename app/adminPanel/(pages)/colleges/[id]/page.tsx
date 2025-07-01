@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import useUserQuery from "../../users/query";
 import useDepartmentQuery from "../../departments/query";
 import useProgrammeQuery from "../../programmes/query";
+import { IDepartments, IProgrammes, IUsers } from "@/app/adminPanel/types";
 
 const College = () => {
   const params = useParams();
@@ -18,15 +19,15 @@ const College = () => {
   });
 
   // Check cache and fetch data if needed
-  const cachedUsers = queryClient.getQueryData<any>([
+  const cachedUsers = queryClient.getQueryData<IUsers>([
     "users",
     { limit: 10, page: 1, search: "" },
   ]);
-  const cachedDepartments = queryClient.getQueryData<any>([
+  const cachedDepartments = queryClient.getQueryData<IDepartments>([
     "departments",
     { limit: 10, page: 1, search: "" },
   ]);
-  const cachedProgrammes = queryClient.getQueryData<any>([
+  const cachedProgrammes = queryClient.getQueryData<IProgrammes>([
     "programmes",
     { limit: 10, page: 1, search: "" },
   ]);
@@ -45,17 +46,17 @@ const College = () => {
     const collegeId = params.id as string;
     
     // Count students in this college
-    const studentsCount = userData.filter((user: any) => 
+    const studentsCount = userData.filter((user) => 
       user.programme?.[0]?.programme?.department?.college?.id === collegeId
     ).length;
 
     // Count departments in this college
-    const departmentsCount = departmentData.filter((dept: any) => 
+    const departmentsCount = departmentData.filter((dept) => 
       dept.collegeId === collegeId
     ).length;
 
     // Count programmes in this college
-    const programmesCount = programmeData.filter((prog: any) => 
+    const programmesCount = programmeData.filter((prog) => 
       prog.department?.collegeId === collegeId
     ).length;
 

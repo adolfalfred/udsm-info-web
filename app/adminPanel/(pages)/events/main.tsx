@@ -8,22 +8,35 @@ import TableSkeleton from "../../_components/tableSkeleton";
 
 const Main = () => {
   const { data, isLoading, isError } = useEventsQuery("", 10, 1);
-  const [modifiedEvents, setmodifiedEvents] = useState([])
+  const [modifiedEvents, setmodifiedEvents] = useState<
+    {
+      id: string;
+      name: string;
+      location: string;
+      date: string;
+      time: string;
+      posted: string;
+      organizer: number;
+    }[]
+  >([]);
 
   useEffect(() => {
     if (data && data.data !== undefined) {
-      setmodifiedEvents(data.data.map((Event: any) => ({
-        id: Event.id,
-        name: Event.title,
-        location: Event.location,
-        date: format(Event.date, "dd/MM/yyyy"),
-        time: format(Event.date, "HH:mm"),
-        posted: format(Event.createdAt, "yyyy-MM-dd, HH:mm"),
-        organizer: 0,
-      })));
+      setmodifiedEvents(
+        data.data.map((Event) => ({
+          id: Event.id,
+          name: Event.title,
+          location: Event.location,
+          date: format(Event.date, "dd/MM/yyyy"),
+          time: format(Event.date, "HH:mm"),
+          posted: format(Event.createdAt, "yyyy-MM-dd, HH:mm"),
+          organizer: 0,
+        }))
+      );
     }
-  },[data]);
-  if(data && modifiedEvents.length > 0)return <Table data={modifiedEvents} title="Events" />;
+  }, [data]);
+  if (data && modifiedEvents.length > 0)
+    return <Table data={modifiedEvents} title="Events" />;
   if (isLoading) return <TableSkeleton />;
   if (isError) return <QueryError />;
 };

@@ -120,7 +120,7 @@ export default function DepartmentForm({
                 <option value="" disabled>
                   -- Select College --
                 </option>
-                {colleges.map((college: any) => (
+                {colleges.map((college) => (
                   <option key={college.id} value={college.id}>
                     {college.code}
                   </option>

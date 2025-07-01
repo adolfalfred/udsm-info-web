@@ -2,7 +2,7 @@
 import ActivityPost from "@/app/adminPanel/_components/activityPost";
 import ActivityPostSkeleton from "@/app/adminPanel/_components/skeletons/activityPostSkeleton";
 import QueryError from "@/app/adminPanel/_components/queryError";
-import { Post } from "@/app/adminPanel/types";
+import { IPosts } from "@/app/adminPanel/types";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import React from "react";
@@ -13,7 +13,7 @@ const PostWrapper = () => {
     data: posts,
     isLoading,
     isError,
-  } = useQuery<Post>({
+  } = useQuery<IPosts>({
     queryKey: ["posts", params.id],
     queryFn: async () => {
       const response = await fetch(`/api/post?user=${params.id}`, {
@@ -37,7 +37,7 @@ const PostWrapper = () => {
             id={post.id}
             author={post.user.name}
             content={post.content}
-            date={post.createdAt}
+            date={post.createdAt.toString()}
             title={post.title}
             authorImage={post.user.image}
             media={post.media}

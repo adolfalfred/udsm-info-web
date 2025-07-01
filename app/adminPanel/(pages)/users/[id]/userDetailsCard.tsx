@@ -6,11 +6,12 @@ import React, { useEffect, useState } from "react";
 import WebModal from "../../../_components/modal";
 import { useForm } from "react-hook-form";
 import { useSubmit } from "@/app/hooks/useSubmit";
+import { Datum, IUsers } from "@/app/adminPanel/types";
 
 interface UserDetail {
   id: string;
   name: string;
-  image: string;
+  image: string | null;
   college: string;
   collegeCode: string;
   programme: string;
@@ -37,19 +38,19 @@ const UserDetailsCard = () => {
   const param = useParams();
   const [userData, setUserData] = useState<UserDetail | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [programmes, setProgrammes] = useState<any[]>([]);
+  const [programmes, setProgrammes] = useState<Datum[]>([]);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const { submit, loading } = useSubmit();
 
   useEffect(() => {
-    const cachedUsers = queryClient.getQueryData<any>([
+    const cachedUsers = queryClient.getQueryData<IUsers>([
       "users",
       { limit: 10, page: 1, search: "" },
     ]);
 
     if (cachedUsers) {
       const foundUser = cachedUsers.data.find(
-        (user: any) => user.id === param.id
+        (user) => user.id === param.id
       );
       if (foundUser) {
         const userObj: UserDetail = {
@@ -64,10 +65,10 @@ const UserDetailsCard = () => {
             "",
           programme: foundUser.programme?.[0]?.programme?.name ?? "",
           regNo: foundUser.regNo ?? "",
-          year: foundUser.programme?.[0]?.currentStudyYear ?? "",
+          year: foundUser.programme?.[0]?.currentStudyYear.toString() ?? "",
           email: foundUser.email,
           phone: foundUser.phone,
-          startYear: foundUser.programme?.[0]?.startYear ?? ""
+          startYear: foundUser.programme?.[0]?.startYear.toString() ?? ""
         };
         setUserData(userObj);
       }
@@ -175,7 +176,7 @@ const UserDetailsCard = () => {
           {isLoading && <Skeleton className="w-full h-full" />}
           {userData !== null && (
             <img
-              src={userData?.image}
+              src={userData && userData.image ? userData.image :" "}
               alt=""
               className="h-full w-full object-cover"
             />

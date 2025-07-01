@@ -47,8 +47,8 @@ export default function WebModal({
         backdrop="blur"
         isOpen={isOpen}
         onClose={onClose || handleClose}
-        closeOnOverlayClick={true}
-        closeOnEsc={true}
+        // closeOnOverlayClick={true}
+        // closeOnEsc={true}
       >
         <ModalContent className="bg-[#404040] max-w-2xl w-full">
           <ModalHeader className="flex flex-col gap-1 pb-0">

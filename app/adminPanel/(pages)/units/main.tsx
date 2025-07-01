@@ -8,7 +8,7 @@ import QueryError from "../../_components/queryError";
 interface TableUnit {
   id: string;
   name: string;
-  description: string;
+  description: string | null;
   unitType: string;
 }
 
@@ -19,7 +19,7 @@ const Main = () => {
   useEffect(() => {
     if (units !== undefined) {
       setModifiedUnits(
-        units.data.map((unit: any) => ({
+        units.data.map((unit) => ({
           id: unit.id,
           name: unit.name,
           description: unit.description,

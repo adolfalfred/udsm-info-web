@@ -38,7 +38,8 @@ export default function UnitForm({ method, id, defaultValues }: {
         ? `${process.env.NEXT_PUBLIC_API_PATH}/unit`
         : `${process.env.NEXT_PUBLIC_API_PATH}/unit/${id}`,
       method,
-      values
+      //eslint-disable-next-line @typescript-eslint/no-explicit-any
+      values as any
     );
     if (success) reset();
   };

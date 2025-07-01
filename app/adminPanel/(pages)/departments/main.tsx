@@ -9,7 +9,7 @@ const Main = () => {
   const { data, isLoading, isError } = useDepartmentQuery("", 10, 1);
 
   if (data?.data !== undefined) {
-    const departments = data.data.map((department:any) => ({
+    const departments = data.data.map((department) => ({
       id: department.id,
       name: department.name,
       code: department.code,

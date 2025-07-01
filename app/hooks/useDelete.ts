@@ -21,7 +21,7 @@ export function useDelete() {
           const data = await toast.promise(deletePromise, {
             loading: "Deleting...",
             success: () => "Deleted Successfully",
-            error: (error: any) =>
+            error: (error: Error) =>
               error.message || "An error occurred while deleting",
           });
     

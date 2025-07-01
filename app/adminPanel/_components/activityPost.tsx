@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { format } from "date-fns";
-import { The1 } from "../types";
+import { Media } from "../types";
 import DeleteIcon from "./deleteIcon";
 import Image from "next/image";
 import WebModal from "./modal";
@@ -18,7 +18,7 @@ const ActivityPost = ({
   comments,
 }: {
   id: string;
-  media: { [key: string]: The1 | undefined };
+  media: Media;
   author: string;
   date: string;
   content: string;
@@ -28,11 +28,25 @@ const ActivityPost = ({
   comments: number;
 }) => {
   const [modalOpen, setModalOpen] = useState(false);
-  const [modalMedia, setModalMedia] = useState<The1 | null>(null);
+  const [modalMedia, setModalMedia] = useState<{
+    url: string;
+    blur: string | null;
+    width: number | null;
+    height: number | null;
+    duration: number | null;
+  } | null>(null);
   const [modalIsVideo, setModalIsVideo] = useState(false);
 
-  const handleMediaClick = (item: The1) => {
-    const isVideo = typeof item.url === "string" && /\.(mp4|webm|ogg)$/i.test(item.url.split("?")[0]);
+  const handleMediaClick = (item: {
+    url: string;
+    blur: string | null;
+    width: number | null;
+    height: number | null;
+    duration: number | null;
+  }) => {
+    const isVideo =
+      typeof item.url === "string" &&
+      /\.(mp4|webm|ogg)$/i.test(item.url.split("?")[0]);
     setModalMedia(item);
     setModalIsVideo(isVideo);
     setModalOpen(true);
@@ -66,7 +80,9 @@ const ActivityPost = ({
             {Object.keys(media).map((key) => {
               const item = media[key];
               if (!item) return null;
-              const isVideo = typeof item.url === "string" && /\.(mp4|webm|ogg)$/i.test(item.url.split("?")[0]);
+              const isVideo =
+                typeof item.url === "string" &&
+                /\.(mp4|webm|ogg)$/i.test(item.url.split("?")[0]);
               return (
                 <div
                   className="bg-red-900 w-[33%] rounded-xl overflow-hidden cursor-pointer"
@@ -78,7 +94,9 @@ const ActivityPost = ({
                       src={item.url}
                       controls
                       className="h-full w-full object-cover rounded-xl"
-                      poster={typeof item.blur === "string" ? item.blur : undefined}
+                      poster={
+                        typeof item.blur === "string" ? item.blur : undefined
+                      }
                       style={{ pointerEvents: "none" }}
                     />
                   ) : (
@@ -111,7 +129,11 @@ const ActivityPost = ({
                 controls
                 autoPlay
                 className="max-h-[70vh] max-w-full rounded-xl bg-black"
-                poster={typeof modalMedia.blur === "string" ? modalMedia.blur : undefined}
+                poster={
+                  typeof modalMedia.blur === "string"
+                    ? modalMedia.blur
+                    : undefined
+                }
                 style={{ background: "black" }}
               />
             ) : (

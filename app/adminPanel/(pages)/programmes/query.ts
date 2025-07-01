@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { IProgrammes } from "../../types";
 
 const useProgrammeQuery = (search: string, limit: number, page: number) => {
-  return useQuery({
+  return useQuery<IProgrammes>({
     queryKey: ["programmes", { search, limit, page }],
     queryFn: async () => {
       const response = await fetch(

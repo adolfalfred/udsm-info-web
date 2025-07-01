@@ -13,11 +13,11 @@ import { usePathname } from "next/navigation";
 import DepartmentForm from "./departmentForm";
 import ProgrammeForm from "./programmeForm";
 import EventForm from "./eventForm";
-import { useDelete } from "@/app/hooks/useDelete";
 import DeleteIcon from "./deleteIcon";
 import UnitForm from "./unitForm";
 
 interface props {
+  //eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: Array<Record<string, any>>;
   title: string;
 }

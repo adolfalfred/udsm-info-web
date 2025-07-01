@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from "react";
+import React from "react";
 import useProgrammeQuery from "./query";
 import Table from "../../_components/table";
 import TableSkeleton from "../../_components/tableSkeleton";
@@ -9,7 +9,7 @@ const Main = () => {
   const { data, isLoading, isError } = useProgrammeQuery("", 10, 1);
 
   if (data?.data !== undefined) {
-    const programmes = data.data.map((programme: any) => ({
+    const programmes = data.data.map((programme) => ({
       id:programme.id,
       name: programme.name,
       code: programme.code,

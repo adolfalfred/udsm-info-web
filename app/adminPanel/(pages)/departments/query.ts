@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { IDepartments } from "../../types";
 
 const useDepartmentQuery = (search: string, limit: number, page: number) => {
-  return useQuery({
+  return useQuery<IDepartments>({
     queryKey: ["departments", { search, limit, page }],
     queryFn: async () => {
       const response = await fetch(
