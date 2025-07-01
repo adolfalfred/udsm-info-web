@@ -1,6 +1,8 @@
 import { NeonDbError } from "@neondatabase/serverless";
 import { NextResponse } from "next/server";
 import { db } from "@/drizzle/db";
+import { messages } from "@/drizzle/schema";
+import { desc } from "drizzle-orm";
 
 export default async function getRequest(id: string) {
   try {
@@ -8,6 +10,7 @@ export default async function getRequest(id: string) {
       where: (table, { eq }) => eq(table.id, id),
       with: {
         members: {
+          limit: 2,
           columns: {
             chatId: false,
             userId: false,
@@ -24,6 +27,13 @@ export default async function getRequest(id: string) {
                 notificationIds: true,
               },
             },
+          },
+        },
+        messages: {
+          limit: 2,
+          orderBy: desc(messages.createdAt),
+          columns: {
+            chatId: false,
           },
         },
       },

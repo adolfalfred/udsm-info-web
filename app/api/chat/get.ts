@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { and, asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
 import { NeonDbError } from "@neondatabase/serverless";
-import { chatMembers, chats } from "@/drizzle/schema";
+import { chatMembers, chats, messages } from "@/drizzle/schema";
 import { db } from "@/drizzle/db";
 
 type Props = typeof chats.$inferSelect;
@@ -55,6 +55,7 @@ export default async function getRequest(request: NextRequest) {
       where,
       with: {
         members: {
+          limit: 2,
           columns: {
             chatId: false,
             userId: false,
@@ -71,6 +72,13 @@ export default async function getRequest(request: NextRequest) {
                 notificationIds: true,
               },
             },
+          },
+        },
+        messages: {
+          limit: 2,
+          orderBy: desc(messages.createdAt),
+          columns: {
+            chatId: false,
           },
         },
       },
