@@ -283,7 +283,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   variant="bordered"
                 >
                   {programmes.map((programme) => (
-                    <SelectItem key={programme.id} value={programme.id}>
+                    <SelectItem key={programme.id}>
                       {programme.name} - {programme.department.college.name}
                     </SelectItem>
                   ))}

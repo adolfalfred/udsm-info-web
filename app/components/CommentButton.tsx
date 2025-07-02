@@ -5,18 +5,29 @@ import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useQueryClient } from '@tanstack/react-query';
 import CommentsDrawer from './CommentsDrawer';
+import { IPosts, Post } from '../(pages)/types';
 
 interface CommentButtonProps {
   postId: string;
   commentCount: number;
 }
 
+export interface Comment{
+  id: string;
+  content: string;
+  createdAt: string;
+  user:{
+    id: string;
+    name:string;
+    image:string;
+  }
+}
 const CommentButton = ({ postId, commentCount }: CommentButtonProps) => {
   const { data: session } = useSession();
   const userId = session?.user?.id;
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [comments, setComments] = useState<any[]>([]);
+  const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState('');
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(false);
@@ -54,11 +65,11 @@ const CommentButton = ({ postId, commentCount }: CommentButtonProps) => {
         const postRes = await fetch(`/api/post/${postId}`);
         if (postRes.ok) {
           const updatedPost = await postRes.json();
-          queryClient.setQueryData(['posts'], (old: any) => {
+          queryClient.setQueryData(['posts'], (old: IPosts) => {
             if (!old || !old.data) return old;
             return {
               ...old,
-              data: old.data.map((p: any) => p.id === postId ? { ...p, ...updatedPost } : p)
+              data: old.data.map((p: Post) => p.id === postId ? { ...p, ...updatedPost } : p)
             };
           });
           // Update the detail post cache as well
@@ -95,8 +106,7 @@ const CommentButton = ({ postId, commentCount }: CommentButtonProps) => {
         setNewComment={setNewComment}
         loading={loading}
         handleAddComment={handleAddComment}
-        fetchComments={fetchComments}
-        userId={userId}
+        userId={userId || ""}
       />
     </>
   );

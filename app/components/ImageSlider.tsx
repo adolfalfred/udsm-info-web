@@ -8,6 +8,7 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { Autoplay, Navigation, Pagination } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
+import Image from "next/image";
 
 interface MediaItem {
   url: string;
@@ -88,7 +89,7 @@ export default function ImageSlider({ media }: ImageSliderProps) {
                   poster={typeof item.blur === "string" ? item.blur : undefined}
                 />
               ) : (
-                <img
+                <Image
                   src={item.url}
                   alt={`Slide ${index + 1}`}
                   className="w-full h-full object-cover rounded-xl"

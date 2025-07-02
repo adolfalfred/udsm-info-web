@@ -1,6 +1,7 @@
 import React from "react";
 
 interface Props {
+  id?: string;
   placeholder: string;
   label: string;
   name: string;
@@ -8,7 +9,7 @@ interface Props {
   value?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   error?: string;
-  [key: string]: any; // Allow additional props from register
+  required?: boolean;
 }
 
 const FormField = ({ placeholder, label, name, type = "text", value, onChange, error, ...props }: Props) => {

@@ -87,7 +87,7 @@ const ProfilePage = () => {
     queryFn: () => fetchUserProfile(userId!),
     enabled: !!userId && status === 'authenticated',
     staleTime: 1000 * 60 * 10, // 10 minutes
-    cacheTime: 1000 * 60 * 60, // 1 hour
+    // cacheTime: 1000 * 60 * 60, // 1 hour
   });
 
   useEffect(() => {

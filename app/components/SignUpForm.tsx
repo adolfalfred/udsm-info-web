@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import SelectField from "@/app/components/SelectField";
 import Image from "next/image";
+import type { Programme } from "@/app/(pages)/types";
 
 type SignUpFormData = {
   regNo: string;
@@ -73,8 +74,8 @@ const SignUpForm = () => {
       try {
         const response = await fetch('/api/programme');
         if (response.ok) {
-          const data: { data: { id: string; name: string }[] } = await response.json();
-          const options = data.data.map((program: any) => ({
+          const data: { data: Programme[] } = await response.json();
+          const options = data.data.map((program: Programme) => ({
             value: program.id,
             label: program.name,
           }));
@@ -135,8 +136,8 @@ const SignUpForm = () => {
 
   const handleFirstStepSubmit = async () => {
     setShowErrors(true);
-    const fieldsToValidate = formSteps[0].fields.map(field => field.name);
-    const isValid = await trigger(fieldsToValidate as any);
+    const fieldsToValidate = formSteps[0].fields.map(field => field.name) as Array<keyof SignUpFormData>;
+    const isValid = await trigger(fieldsToValidate);
 
     if (isValid) {
       try {
@@ -183,8 +184,8 @@ const SignUpForm = () => {
       await handleFirstStepSubmit();
     } else {
       setShowErrors(true);
-      const fields = formSteps[currentStep].fields.map(field => field.name);
-      const isValid = await trigger(fields as any);
+      const fields = formSteps[currentStep].fields.map(field => field.name) as Array<keyof SignUpFormData>;
+      const isValid = await trigger(fields);
       if (isValid) {
         setCurrentStep(prev => Math.min(prev + 1, formSteps.length - 1));
         setShowErrors(false);

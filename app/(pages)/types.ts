@@ -8,9 +8,8 @@ export interface IPosts {
 }
 
 export interface Post {
-    likes: any;
-    comments: any;
-    postLikes(postLikes: any): unknown;
+    likes: number;
+    comments: number;
     id:              string;
     media:           { [key: string]: Media };
     type:            string;
@@ -20,12 +19,10 @@ export interface Post {
     userId:          string;
     createdAt:       Date;
     updatedAt:       Date;
-    postCategories:  any[];
-    postColleges:    any[];
-    postDepartments: any[];
-    postProgrammes:  any[];
+    
     postUnits:       PostUnit[];
     user:            User;
+    postLikes?: Array<{ userId: string }>;
 }
 
 export interface Media {
@@ -126,3 +123,62 @@ export interface Event {
     categories?: { category: { name: string } }[];
     media?: { [key: string]: Media };
 }
+
+export interface IProgrammes {
+    total:    number;
+    pages:    number;
+    page:     number;
+    nextPage: boolean;
+    prevPage: boolean;
+    data:     Programme[];
+}
+
+export interface Programme {
+    id:           string;
+    name:         string;
+    code:         string;
+    years:        number;
+    departmentId: string;
+    createdAt:    Date;
+    updatedAt:    Date;
+    department:   Department;
+}
+
+export interface IDepartments {
+    total:    number;
+    pages:    number;
+    page:     number;
+    nextPage: boolean;
+    prevPage: boolean;
+    data:     Department[];
+}
+
+export interface Department {
+    id:         string;
+    name:       string;
+    code:       string;
+    collegeId:  string;
+    createdAt:  Date;
+    updatedAt:  Date;
+    college:    College;
+    programmes: Programme[];
+}
+export interface ICollges {
+    total:    number;
+    pages:    number;
+    page:     number;
+    nextPage: boolean;
+    prevPage: boolean;
+    data:     College[];
+}
+
+export interface College {
+    id:          string;
+    name:        string;
+    code:        string;
+    createdAt:   Date;
+    updatedAt:   Date;
+    departments: Department[];
+}
+
+

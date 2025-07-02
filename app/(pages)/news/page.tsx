@@ -35,7 +35,7 @@ const NewsPage: React.FC = () => {
   const posts = data?.data || [];
   const sortedPosts = [...posts].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
-  React.useEffect(() => {
+ useEffect(() => {
     if (data && data.data) {
       data.data.forEach((post: Post) => {
         queryClient.setQueryData(['post', post.id], post);
@@ -43,14 +43,14 @@ const NewsPage: React.FC = () => {
     }
   }, [data, queryClient]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (status === 'loading') return;
     if (!session) {
       router.replace('/login');
     }
   }, [session, status, router]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (shouldScrollToNewPost && posts.length > 0) {
       newestPostRef.current?.scrollIntoView({ behavior: 'smooth' });
       setShouldScrollToNewPost(false);

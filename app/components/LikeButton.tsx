@@ -4,6 +4,7 @@ import { Heart } from 'lucide-react';
 import { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useQueryClient } from '@tanstack/react-query';
+import { IPosts, Post } from '../(pages)/types';
 
 interface LikeButtonProps {
   postId: string;
@@ -36,11 +37,11 @@ const LikeButton = ({ postId, initialLikeCount, initiallyLiked }: LikeButtonProp
         const updatedPost = await res.json();
         setLikeCount(updatedPost.likes);
         setLiked(true); // Ensure liked is true
-        queryClient.setQueryData(['posts'], (old: any) => {
+        queryClient.setQueryData(['posts'], (old: IPosts) => {
           if (!old || !old.data) return old;
           return {
             ...old,
-            data: old.data.map((p: any) => p.id === postId ? { ...p, ...updatedPost } : p)
+            data: old.data.map((p: Post) => p.id === postId ? { ...p, ...updatedPost } : p)
           };
         });
         // Update the detail post cache as well

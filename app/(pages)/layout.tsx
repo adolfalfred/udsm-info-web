@@ -68,28 +68,8 @@ const links = [
   },
 ];
 
-// Tooltip component for sidebar
-const SidebarTooltip: React.FC<{ text: string }> = ({ text }) => (
-  <span className="absolute left-full top-1/2 -translate-y-1/2 ml-2 px-3 py-1 bg-gray-900 text-white text-xs rounded shadow-lg z-50 whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-    {text}
-  </span>
-);
 
-// Animated Hamburger/Arrow Icon for Sidebar Toggle
-const SidebarToggleIcon: React.FC<{ open: boolean }> = ({ open }) => (
-  <span className="relative flex items-center justify-center w-6 h-6">
-    {/* Hamburger when open is false (sidebar closed), X when open is true (sidebar open) */}
-    <span
-      className={`absolute h-0.5 w-6 bg-white rounded transition-all duration-300 ${open ? 'top-1' : 'rotate-45 top-3'}`}
-    />
-    <span
-      className={`absolute h-0.5 w-6 bg-white rounded transition-all duration-300 ${open ? 'top-3' : 'opacity-0'}`}
-    />
-    <span
-      className={`absolute h-0.5 w-6 bg-white rounded transition-all duration-300 ${open ? 'top-5' : '-rotate-45 top-3'}`}
-    />
-  </span>
-);
+
 
 const WebLayout: React.FC<Props> = ({ children }) => {
   const pathname = usePathname();
@@ -155,7 +135,7 @@ const WebLayout: React.FC<Props> = ({ children }) => {
           <div className="flex items-center justify-between p-4 h-20 border-b border-gray-700">
             {sidebarOpen && (
               <div className="flex items-center gap-3">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/University_of_Dar_es_Salaam.png" alt="Logo" className="w-9 h-9 rounded-full object-cover" />
+                <Image src="/udsm-logo.png" alt="Logo" className="w-9 h-9 rounded-full object-cover" width={36} height={36} />
                 <span className="text-xl font-bold">UDSM TAARIFA</span>
               </div>
             )}

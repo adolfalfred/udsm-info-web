@@ -1,18 +1,17 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useParams } from "next/navigation";
 import { Post } from "@/app/(pages)/types";
 import Link from "next/link";
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import ActionsBar from '@/app/components/ActionsBar';
 import Image from 'next/image';
 
 const PostDetailPage: React.FC = () => {
   const params = useParams();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
-  const queryClient = useQueryClient();
 
-  const { data: post, isLoading, error, refetch } = useQuery({
+  const { data: post, isLoading, error } = useQuery<Post>({
     queryKey: ['post', id],
     queryFn: async () => {
       const response = await fetch(`/api/post/${id}`);
@@ -27,7 +26,7 @@ const PostDetailPage: React.FC = () => {
 
   // Robust avatar logic
   const getAvatarSrc = () => {
-    const img = post.user?.image;
+    const img = post?.user?.image;
     if (img && typeof img === 'string' && img.trim() && img.trim() !== 'null' && img.trim() !== 'undefined') {
       return img;
     }

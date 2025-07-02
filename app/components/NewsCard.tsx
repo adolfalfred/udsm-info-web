@@ -77,8 +77,8 @@ const NewsCard = React.forwardRef<HTMLDivElement, NewsCardProps>(({ post, isLoad
       ref={ref}
       className="bg-[#23272b] p-6 rounded-2xl shadow-lg border border-[#23272b] hover:border-[#1da1f2] transition-all flex flex-col gap-4"
       onClick={e => {
-        if (typeof window !== 'undefined' && (window as any).__drawerJustClosed) {
-          (window as any).__drawerJustClosed = false;
+        if (typeof window !== 'undefined' && window.__drawerJustClosed) {
+          window.__drawerJustClosed = false;
           return;
         }
         let el = e.target as HTMLElement | null;

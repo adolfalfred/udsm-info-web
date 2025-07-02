@@ -68,8 +68,8 @@ export default function PostNewsModal({ onClose }: PostNewsModalProps) {
 
       incrementNewPostCount();
       onClose();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
       setIsSubmitting(false);
     }

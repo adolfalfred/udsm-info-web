@@ -8,11 +8,13 @@ import {
 } from "@heroui/react";
 
 import React from 'react';
+import { Comment } from "./CommentButton";
+
 
 interface CommentsDrawerProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  comments: any[];
+  comments: Comment[];
   fetching: boolean;
   newComment: string;
   setNewComment: (val: string) => void;
