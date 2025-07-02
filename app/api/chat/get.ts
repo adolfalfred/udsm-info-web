@@ -1,5 +1,5 @@
 import { chatMembers, chats, messages, users } from "@/drizzle/schema";
-import { asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
+import { and, asc, desc, eq, ne, ilike, inArray, or } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 import { NeonDbError } from "@neondatabase/serverless";
 import { db } from "@/drizzle/db";
@@ -32,47 +32,74 @@ export default async function getRequest(request: NextRequest) {
       } else orderBy = [desc(chats.updatedAt)];
     }
 
-    let ids: string[] = [];
-    if (user) {
-      ids = await db.query.chatMembers
+    let allUserChatRooms: string[] = [];
+    if (user)
+      allUserChatRooms = await db.query.chatMembers
         .findMany({
           where: eq(chatMembers.userId, user),
           columns: { chatId: true },
         })
         .then((res) => res.map((item) => item.chatId));
-    }
 
-    if (s.length > 0) {
+    let searchedRoomsByUser: string[] = [];
+    if (s.length > 0 && type === "chat") {
       const userIds = await db.query.users
         .findMany({
-          where: or(
-            ilike(users.name, `%${s}%`),
-            ilike(users.email, `%${s}%`),
-            ilike(users.regNo, `%${s}%`)
+          where: and(
+            or(
+              ilike(users.name, `%${s}%`),
+              ilike(users.email, `%${s}%`),
+              ilike(users.regNo, `%${s}%`)
+            ),
+            user ? ne(users.id, user) : undefined
           ),
           columns: { id: true },
         })
         .then((res) => res.map((item) => item.id));
 
       if (userIds.length > 0) {
-        const idz = await db.query.chatMembers
+        const ids = await db.query.chatMembers
           .findMany({
-            where: inArray(chatMembers.userId, userIds),
+            where: and(
+              inArray(chatMembers.userId, userIds),
+              user ? ne(chatMembers.userId, user) : undefined
+            ),
             columns: { chatId: true },
           })
           .then((res) => res.map((item) => item.chatId));
 
-        if (idz.length > 0) ids = Array.from(new Set([...ids, ...idz]));
-        console.log(ids);
+        if (ids.length > 0 && user)
+          searchedRoomsByUser = await db.query.chatMembers
+            .findMany({
+              where: and(
+                inArray(chatMembers.chatId, ids),
+                eq(chatMembers.userId, user)
+              ),
+              columns: { chatId: true },
+            })
+            .then((res) => res.map((item) => item.chatId));
       }
     }
 
-    const where = or(
-      or(ilike(chats.name, `%${s}%`), ilike(chats.description, `%${s}%`)),
-      type && type.length > 0
+    const where = and(
+      type === "chat" || type === "group"
         ? eq(chats.type, type as Props["type"])
         : undefined,
-      ids.length > 0 ? inArray(chats.id, ids) : undefined
+      s.length > 0 && type === "group"
+        ? and(
+            or(ilike(chats.name, `%${s}%`), ilike(chats.description, `%${s}%`)),
+            inArray(chats.id, allUserChatRooms)
+          )
+        : undefined,
+      s.length === 0 && allUserChatRooms.length > 0
+        ? inArray(chats.id, allUserChatRooms)
+        : undefined,
+      type === "chat" && s.length > 0 && searchedRoomsByUser.length > 0
+        ? inArray(chats.id, searchedRoomsByUser)
+        : undefined,
+      s.length > 0 && type === "chat" && searchedRoomsByUser.length === 0
+        ? eq(chats.id, "1")
+        : undefined
     );
 
     const data = await db.query.chats.findMany({
