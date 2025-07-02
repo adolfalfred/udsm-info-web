@@ -7,17 +7,9 @@ interface EventCardProps {
   onViewDetails?: (event: Event) => void;
 }
 
-const formatDate = (dateStr?: string) => {
-  if (!dateStr) return '';
-  const date = new Date(dateStr);
-  return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-};
 
-const formatTime = (time?: string) => {
-  if (!time) return '';
-  // Assume time is in HH:mm format
-  return time;
-};
+
+
 
 const EventCard: React.FC<EventCardProps> = ({ event, isLoading, onViewDetails }) => {
   if (isLoading) {
