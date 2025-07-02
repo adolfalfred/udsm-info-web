@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useQuery } from '@tanstack/react-query';
 import ActionsBar from '@/components/ActionsBar';
 import Image from 'next/image';
+import ImageSlider from '@/components/ImageSlider';
 
 const PostDetailPage: React.FC = () => {
   const params = useParams();
@@ -39,8 +40,7 @@ const PostDetailPage: React.FC = () => {
 
   const date = new Date(post.createdAt);
   const formattedTime = date.toLocaleString();
-  const media = post.media && Object.values(post.media).length > 0 ? Object.values(post.media)[0] : null;
-  const isVideo = media && ((media.url && /\.(mp4|webm|ogg)$/i.test(media.url)) || media.duration !== null);
+  // const media = post.media && Object.values(post.media).length > 0 ? Object.values(post.media)[0] : null;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#181c20] via-[#23272b] to-[#101214] flex flex-col items-center py-10 px-2">
@@ -66,26 +66,9 @@ const PostDetailPage: React.FC = () => {
               <div className="text-xs text-[#b0b8c1]">{formattedTime}</div>
             </div>
           </div>
-          {media && media.url && (
-            <div className="overflow-hidden rounded-2xl aspect-video bg-black border border-[#1da1f2]">
-              {isVideo ? (
-                <video
-                  src={media.url}
-                  controls
-                  className="w-full h-full object-cover object-center rounded-2xl"
-                  poster={media.blur || undefined}
-                />
-              ) : (
-                <Image
-                  src={media.url}
-                  className="w-full h-full object-cover object-center"
-                  alt={post.title}
-                  height={media?.height || 1920}
-                  width={media?.width || 720}
-                  placeholder={media?.blur ? "blur" : "empty"}
-                  blurDataURL={media?.blur ? media.blur : undefined}
-                />
-              )}
+          {post.media && Object.values(post.media).length > 0 && (
+            <div className="overflow-hidden rounded-2xl aspect-video max-w-full max-h-[400px] bg-black border border-[#1da1f2]">
+              <ImageSlider media={post.media} />
             </div>
           )}
           <div className="text-lg text-[#e1e8ed] whitespace-pre-line leading-relaxed">

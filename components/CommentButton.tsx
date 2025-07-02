@@ -47,7 +47,7 @@ const CommentButton = ({ postId, commentCount }: CommentButtonProps) => {
     if (open) {
       fetchComments();
     }
-  }, [open, postId, fetchComments]);
+  }, [open, postId]);
 
   const handleAddComment = async () => {
     if (!newComment.trim() || !userId) return;

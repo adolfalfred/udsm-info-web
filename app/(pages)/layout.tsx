@@ -18,6 +18,8 @@ import {
 import PostNewsModal from "@/components/PostNewsModal";
 import { PostProvider } from '@/context/PostContext';
 import Image from 'next/image';
+import PostFeedbackModal from '@/components/PostFeedbackModal';
+import PostEventModal from '@/components/PostEventModal';
 
 const links = [
   {
@@ -64,8 +66,51 @@ const links = [
   },
 ];
 
+function PostTypePopover({ onSelect, onClose, anchorRef }: { onSelect: (type: string) => void, onClose: () => void, anchorRef: React.RefObject<HTMLButtonElement> }) {
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState<'bottom' | 'top'>('bottom');
 
+  useEffect(() => {
+    if (anchorRef.current && popoverRef.current) {
+      const anchorRect = anchorRef.current.getBoundingClientRect();
+      const popoverHeight = popoverRef.current.offsetHeight;
+      const spaceBelow = window.innerHeight - anchorRect.bottom;
+      const spaceAbove = anchorRect.top;
+      if (spaceBelow < popoverHeight && spaceAbove > popoverHeight) {
+        setPosition('top');
+      } else {
+        setPosition('bottom');
+      }
+    }
+  }, [anchorRef]);
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (popoverRef.current && !popoverRef.current.contains(event.target as Node) && anchorRef.current && !anchorRef.current.contains(event.target as Node)) {
+        onClose();
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [onClose, anchorRef]);
+
+  return (
+    <div
+      ref={popoverRef}
+      className={`fixed z-50 bg-black/20 backdrop-blur-md border border-gray-700 rounded-xl shadow-lg p-4 flex flex-col gap-4 min-w-[180px] ${position === 'bottom' ? '' : ''}`}
+      style={anchorRef.current ? {
+        left: anchorRef.current.getBoundingClientRect().left + window.scrollX,
+        top: position === 'bottom'
+          ? anchorRef.current.getBoundingClientRect().bottom + 8 + window.scrollY
+          : anchorRef.current.getBoundingClientRect().top - ((popoverRef.current?.offsetHeight ?? 0) + 8) + window.scrollY,
+      } : {}}
+    >
+      <button className="w-full py-2 rounded hover:bg-white/10 transition text-left" onClick={() => { onSelect('news'); onClose(); }}>News</button>
+      <button className="w-full py-2 rounded hover:bg-white/10 transition text-left" onClick={() => { onSelect('feedback'); onClose(); }}>Feedback</button>
+      <button className="w-full py-2 rounded hover:bg-white/10 transition text-left" onClick={() => { onSelect('event'); onClose(); }}>Event</button>
+    </div>
+  );
+}
 
 export default function WebLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -73,7 +118,9 @@ export default function WebLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const [isPostModalOpen, setIsPostModalOpen] = useState(false);
+  const [isPostTypePopoverOpen, setIsPostTypePopoverOpen] = useState(false);
+  const [postType, setPostType] = useState<string | null>(null);
+  const postButtonRef = useRef<HTMLButtonElement>(null) as React.RefObject<HTMLButtonElement>;
 
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     if (typeof window === 'undefined') return true;
@@ -168,19 +215,28 @@ export default function WebLayout({ children }: { children: ReactNode }) {
             <div className="p-4">
               {sidebarOpen ? (
                 <button
-                  onClick={() => setIsPostModalOpen(true)}
+                  ref={postButtonRef}
+                  onClick={() => setIsPostTypePopoverOpen(v => !v)}
                   className="w-full bg-[#1da1f2] text-white font-bold py-3 rounded-full shadow hover:bg-[#1a8cd8] transition"
                 >
                   Post
                 </button>
               ) : (
                 <button
-                  onClick={() => setIsPostModalOpen(true)}
+                  ref={postButtonRef}
+                  onClick={() => setIsPostTypePopoverOpen(v => !v)}
                   className="w-full flex justify-center items-center bg-[#1da1f2] text-white h-12 rounded-full shadow hover:bg-[#1a8cd8] transition"
                   title="Create Post"
                 >
                   <Plus className="w-6 h-6" />
                 </button>
+              )}
+              {isPostTypePopoverOpen && (
+                <PostTypePopover
+                  anchorRef={postButtonRef}
+                  onSelect={(type) => { setPostType(type); }}
+                  onClose={() => setIsPostTypePopoverOpen(false)}
+                />
               )}
             </div>
           </div>
@@ -233,7 +289,15 @@ export default function WebLayout({ children }: { children: ReactNode }) {
           </header>
           <div className="flex-1 p-4">{children}</div>
         </main>
-        {isPostModalOpen && <PostNewsModal onClose={() => setIsPostModalOpen(false)} />}
+        {postType === 'news' && isPostTypePopoverOpen === false && (
+          <PostNewsModal onClose={() => setPostType(null)} />
+        )}
+        {postType === 'feedback' && isPostTypePopoverOpen === false && (
+          <PostFeedbackModal onClose={() => setPostType(null)} />
+        )}
+        {postType === 'event' && isPostTypePopoverOpen === false && (
+          <PostEventModal onClose={() => setPostType(null)} />
+        )}
       </div>
     </PostProvider>
   );

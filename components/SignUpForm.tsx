@@ -205,7 +205,12 @@ const SignUpForm = () => {
   return (
     <div className="bg-black p-10 text-white flex flex-col min-w-[550px] shadow-2xl shadow-white/60 rounded-xl">
       <div className="flex flex-col">
-        <Image src={verifiedImageSrc || "udsm-logo.png"} alt="Verified Image" className="size-32 mx-auto rounded-full object-cover" />
+        <Image 
+        src={verifiedImageSrc || "/udsm-logo.png"} 
+        alt="Verified Image" 
+        width={128}
+        height={128}
+        className="size-32 mx-auto rounded-full object-cover" />
         <h3 className="text-center mt-4 text-2xl font-bold capitalize text-[#0864AF]">
           Create Account
         </h3>

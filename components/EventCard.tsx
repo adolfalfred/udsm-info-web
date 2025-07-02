@@ -65,6 +65,8 @@ const EventCard: React.FC<EventCardProps> = ({ event, isLoading, onViewDetails }
           src={imageUrl}
           alt={event.title}
           className="w-full h-32 object-cover object-center rounded-t-2xl"
+          width={320}
+          height={180}
         />
       )}
       <div className="flex-1 flex flex-col px-8 py-6">

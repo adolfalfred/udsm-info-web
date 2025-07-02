@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Post } from '@/app/(pages)/types';
 import ActionsBar from './ActionsBar';
 import Image from "next/image"
+import ImageSlider from './ImageSlider';
 
 interface NewsCardProps {
   post?: Post;
@@ -15,14 +16,8 @@ const NewsCard = React.forwardRef<HTMLDivElement, NewsCardProps>(({ post, isLoad
   const date = post ? new Date(post.createdAt) : null;
   const formattedTime = date ? date.toLocaleString() : '';
 
-  const image = post?.media && Object.values(post.media).length > 0
-    ? Object.values(post.media)[0]
-    : null;
-
-  // Determine if the media is a video
-  const isVideo = image && (
-    (image.url && /\.(mp4|webm|ogg)$/i.test(image.url)) || image.duration !== null
-  );
+  
+ 
 
   // Content preview logic
   const PREVIEW_LENGTH = 160;
@@ -75,7 +70,7 @@ const NewsCard = React.forwardRef<HTMLDivElement, NewsCardProps>(({ post, isLoad
   return (
     <div
       ref={ref}
-      className="bg-[#23272b] p-6 rounded-2xl shadow-lg border border-[#23272b] hover:border-[#1da1f2] transition-all flex flex-col gap-4"
+      className="bg-[#23272b] p-6 rounded-2xl shadow-lg border border-[#23272b] hover:border-[#1da1f2] transition-all flex flex-col gap-4 max-w-5xl w-full"
       onClick={e => {
         if (typeof window !== 'undefined' && window.__drawerJustClosed) {
           window.__drawerJustClosed = false;
@@ -100,7 +95,7 @@ const NewsCard = React.forwardRef<HTMLDivElement, NewsCardProps>(({ post, isLoad
       onMouseEnter={onHover}
     >
       <div className="flex items-start gap-4">
-        <div className="w-12 h-12 rounded-full overflow-hidden bg-[#181c20] border-2 border-[#1da1f2] shadow">
+        <div className="w-12 h-12 min-w-12 min-h-12 rounded-full overflow-hidden bg-[#181c20] border-2 border-[#1da1f2] shadow">
           <Image
             src={getAvatarSrc()}
             className="w-full h-full object-cover object-center"
@@ -110,7 +105,7 @@ const NewsCard = React.forwardRef<HTMLDivElement, NewsCardProps>(({ post, isLoad
             onError={e => { e.currentTarget.src = '/udsm-logo.png'; }}
           />
         </div>
-        <div className="flex-1">
+        <div className="flex-1 flex flex-col">
           <div className="flex justify-between items-start">
             <div>
               <p className="font-semibold text-lg text-[#e1e8ed]">{post.title}</p>
@@ -118,7 +113,6 @@ const NewsCard = React.forwardRef<HTMLDivElement, NewsCardProps>(({ post, isLoad
             </div>
             <div className="text-[#657786] flex items-center gap-2">
               <span className="text-sm">{formattedTime}</span>
-              <button className="text-lg leading-none hover:text-[#1da1f2] transition">⋯</button>
             </div>
           </div>
           <p className="mt-2 text-base text-[#b0b8bf]">
@@ -135,27 +129,9 @@ const NewsCard = React.forwardRef<HTMLDivElement, NewsCardProps>(({ post, isLoad
               </button>
             )}
           </p>
-          {image && image?.url && (
-            <div className="overflow-hidden rounded-xl mt-4 aspect-video transition-transform"
-            style={image.blur ? { backgroundImage: `url(${image.blur})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}>
-              {isVideo ? (
-                <video
-                  src={image.url}
-                  controls
-                  className="w-full h-full object-cover object-center rounded-xl"
-                  poster={image.blur || undefined}
-                />
-              ) : (
-                <Image
-                  src={image.url}
-                  className="w-full h-full object-cover object-center duration-300 hover:scale-105"
-                  alt={`${post.title}`}
-                  height={image?.height || 1920}
-                  width={image?.width || 720}
-                  placeholder={image?.blur ? "blur" : "empty"}
-                  blurDataURL={image?.blur ? image.blur : undefined}
-                />
-              )}
+          {post?.media && Object.values(post.media).length > 0 && (
+            <div className="overflow-hidden rounded-xl mt-4 ml-[-65px] aspect-video w-full max-w-full max-h-[400px]">
+              <ImageSlider media={post.media} />
             </div>
           )}
           <ActionsBar post={post} />

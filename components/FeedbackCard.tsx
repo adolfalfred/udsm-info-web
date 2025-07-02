@@ -1,7 +1,7 @@
-import { feedback } from '@/app/(pages)/types';
+import { Feedback } from '@/app/(pages)/types';
 
 interface FeedbackCardProps {
-  feedback?: feedback;
+  feedback?: Feedback;
   isLoading?: boolean;
 }
 

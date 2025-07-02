@@ -123,7 +123,12 @@ const EventsPage: React.FC = () => {
           <div className="bg-[#23272b] rounded-2xl shadow-2xl p-8 max-w-lg w-full relative" onClick={e => e.stopPropagation()}>
             <button className="absolute top-4 right-4 text-white text-2xl" onClick={() => setIsModalOpen(false)}>&times;</button>
             {selectedEvent.media && Object.values(selectedEvent.media).length > 0 && (
-              <Image src={Object.values(selectedEvent.media)[0].url} alt={selectedEvent.title} className="w-full h-48 object-cover object-center rounded-xl mb-4" />
+              <Image
+               src={Object.values(selectedEvent.media)[0].url} 
+               alt={selectedEvent.title} 
+               width={320}
+               height={180}
+               className="w-full h-48 object-cover object-center rounded-xl mb-4"  />
             )}
             <h2 className="text-2xl font-bold mb-2 text-white">{selectedEvent.title}</h2>
             <div className="flex items-center gap-2 mb-2">

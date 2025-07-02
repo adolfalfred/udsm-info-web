@@ -73,10 +73,10 @@ export interface Ifeedbacks {
     page:     number;
     nextPage: boolean;
     prevPage: boolean;
-    data:     feedback[];
+    data:     Feedback[];
 }
 
-export interface feedback {
+export interface Feedback {
     id:          string;
     title:       string;
     description: string;

@@ -8,7 +8,6 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { Autoplay, Navigation, Pagination } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
-import Image from "next/image";
 
 interface MediaItem {
   url: string;
@@ -74,6 +73,7 @@ export default function ImageSlider({ media }: ImageSliderProps) {
               }
             : false
         }
+        centeredSlides={true}
       >
         {mediaArray.map((item, index) => {
           const isVideo =
@@ -81,20 +81,22 @@ export default function ImageSlider({ media }: ImageSliderProps) {
             /\.(mp4|webm|ogg)$/i.test(item.url.split("?")[0]);
           return (
             <SwiperSlide key={index}>
-              {isVideo ? (
-                <video
-                  src={item.url}
-                  controls
-                  className="w-full h-full object-cover rounded-xl"
-                  poster={typeof item.blur === "string" ? item.blur : undefined}
-                />
-              ) : (
-                <Image
-                  src={item.url}
-                  alt={`Slide ${index + 1}`}
-                  className="w-full h-full object-cover rounded-xl"
-                />
-              )}
+              <div className="w-full h-full flex justify-center items-center rounded-xl">
+                {isVideo ? (
+                  <video
+                    src={item.url}
+                    controls
+                    className="w-full h-full object-cover rounded-xl"
+                    poster={typeof item.blur === "string" ? item.blur : undefined}
+                  />
+                ) : (
+                  <img
+                    src={item.url}
+                    alt={`Slide ${index + 1}`}
+                    className="w-full h-full object-cover rounded-xl"
+                  />
+                )}
+              </div>
             </SwiperSlide>
           );
         })}

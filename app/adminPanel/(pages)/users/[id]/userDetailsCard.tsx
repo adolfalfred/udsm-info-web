@@ -7,6 +7,7 @@ import WebModal from "../../../_components/modal";
 import { useForm } from "react-hook-form";
 import { useSubmit } from "@/hooks/useSubmit";
 import { Datum, IUsers } from "@/app/adminPanel/types";
+import Image from "next/image";
 
 interface UserDetail {
   id: string;
@@ -175,7 +176,9 @@ const UserDetailsCard = () => {
         <div className="w-[120px] h-[120px] overflow-hidden rounded-full">
           {isLoading && <Skeleton className="w-full h-full" />}
           {userData !== null && (
-            <img
+            <Image
+              width={120}
+              height={120}
               src={userData && userData.image ? userData.image : " "}
               alt=""
               className="h-full w-full object-cover"
