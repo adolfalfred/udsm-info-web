@@ -1,7 +1,7 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { chatMembers, chats, messages, users } from "@/drizzle/schema";
 import { and, asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
+import { type NextRequest, NextResponse } from "next/server";
 import { NeonDbError } from "@neondatabase/serverless";
-import { chatMembers, chats, messages } from "@/drizzle/schema";
 import { db } from "@/drizzle/db";
 
 type Props = typeof chats.$inferSelect;
@@ -40,6 +40,30 @@ export default async function getRequest(request: NextRequest) {
           columns: { chatId: true },
         })
         .then((res) => res.map((item) => item.chatId));
+    }
+
+    if (s.length > 0) {
+      const userIds = await db.query.users
+        .findMany({
+          where: or(
+            ilike(users.name, `%${s}%`),
+            ilike(users.email, `%${s}%`),
+            ilike(users.regNo, `%${s}%`)
+          ),
+          columns: { id: true },
+        })
+        .then((res) => res.map((item) => item.id));
+
+      if (userIds.length > 0) {
+        const idz = await db.query.chatMembers
+          .findMany({
+            where: inArray(chatMembers.userId, userIds),
+            columns: { chatId: true },
+          })
+          .then((res) => res.map((item) => item.chatId));
+
+        if (idz.length > 0) ids = Array.from(new Set([...ids, ...idz]));
+      }
     }
 
     const where = and(
