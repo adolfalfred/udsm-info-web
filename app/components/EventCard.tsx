@@ -1,5 +1,6 @@
 import React from 'react';
 import { Event } from '@/app/(pages)/types';
+import Image from 'next/image';
 
 interface EventCardProps {
   event?: Event;
@@ -61,7 +62,7 @@ const EventCard: React.FC<EventCardProps> = ({ event, isLoading, onViewDetails }
   return (
     <div className="bg-[#23272b] rounded-2xl shadow-lg border border-[#23272b] hover:border-[#1da1f2] transition-all overflow-hidden flex flex-col h-full cursor-pointer min-w-[260px] max-w-[320px]">
       {imageUrl && (
-        <img
+        <Image
           src={imageUrl}
           alt={event.title}
           className="w-full h-32 object-cover object-center rounded-t-2xl"

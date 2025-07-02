@@ -3,6 +3,7 @@ import React from 'react';
 import { Calendar, Book, CheckCircle, FileText } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Post } from '@/app/(pages)/types';
+import Image from 'next/image';
 
 const categories = [
   { name: 'Timetable', icon: <Calendar className="w-8 h-8 text-blue-400" /> },
@@ -62,7 +63,7 @@ const SchoolPage = () => {
                   key={a.id}
                   className="flex items-start gap-4 bg-[#23272b] rounded-xl shadow p-5 hover:shadow-lg border border-transparent hover:border-blue-400 transition-all"
                 >
-                  <img src={a.user?.image || '/udsm-logo.png'} alt="avatar" className="h-12 w-12 rounded-full border border-gray-700 object-cover" />
+                  <Image src={a.user?.image || '/udsm-logo.png'} alt="avatar" className="h-12 w-12 rounded-full border border-gray-700 object-cover" />
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="font-bold text-lg text-[#e1e8ed]">{a.user?.name || 'Unknown'}</span>

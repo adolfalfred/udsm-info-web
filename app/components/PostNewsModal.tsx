@@ -3,11 +3,10 @@
 import { X } from "lucide-react";
 import { FormEvent, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { usePostContext } from '@/app/context/PostContext';
 import FormField from "./FormField";
 import Button from "./Button";
+import Image from "next/image";
 
 interface PostNewsModalProps {
   onClose: () => void;
@@ -16,8 +15,6 @@ interface PostNewsModalProps {
 export default function PostNewsModal({ onClose }: PostNewsModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const { data: session } = useSession();
-  const router = useRouter();
-  const queryClient = useQueryClient();
   const { incrementNewPostCount } = usePostContext();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -125,7 +122,7 @@ export default function PostNewsModal({ onClose }: PostNewsModalProps) {
             />
             {imagePreview && (
               <div className="mt-4">
-                <img src={imagePreview} alt="Image preview" className="rounded-lg max-h-60 w-auto" />
+                <Image src={imagePreview} alt="Image preview" className="rounded-lg max-h-60 w-auto" />
               </div>
             )}
           </div>

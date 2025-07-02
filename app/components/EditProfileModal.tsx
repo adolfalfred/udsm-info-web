@@ -10,6 +10,7 @@ import {
   Select,
   SelectItem,
 } from "@heroui/react";
+import Image from "next/image";
 
 interface User {
   id: string;
@@ -315,7 +316,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
                 </label>
                 {imagePreview && (
                   <div className="mb-3">
-                    <img 
+                    <Image 
                       src={imagePreview} 
                       alt="Profile preview" 
                       className="w-20 h-20 rounded-full object-cover border"

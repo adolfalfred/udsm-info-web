@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { signIn } from "next-auth/react";
+import Image from "next/image";
 
 type LoginFormData = {
   regNo: string;
@@ -41,7 +42,7 @@ const LoginForm = () => {
   return (
     <div className="bg-black p-10 text-white flex flex-col min-w-[550px] shadow-2xl shadow-white/60 rounded-xl">
       <div className="flex flex-col">
-        <img src="udsm-logo.png" alt="" className="size-32 mx-auto" />
+        <Image src="/udsm-logo.png" width={128} height={128} alt="" className="size-32 mx-auto" />
         <h3 className="text-center mt-4 text-2xl font-bold capitalize text-[#0864AF]">
           Welcome back
         </h3>
@@ -71,7 +72,7 @@ const LoginForm = () => {
       <div className="border border-slate-400 mt-4"></div>
       <div className="flex flex-row justify-between mt-4 text-slate-400">
         <p>
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link href="/register" className="text-blue-400 hover:underline">
             Sign up
           </Link>

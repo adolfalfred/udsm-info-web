@@ -1,5 +1,6 @@
 "use client";
 
+import Image from 'next/image';
 import React from 'react';
 
 interface Message {
@@ -88,7 +89,7 @@ const MessagesPage: React.FC = () => {
           >
             <div className="mr-3">
               {message.avatar ? (
-                <img
+                <Image
                   src={message.avatar}
                   alt={`${message.name} avatar`}
                   className="w-10 h-10 rounded-full"

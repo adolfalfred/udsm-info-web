@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Post } from '@/app/(pages)/types';
 import ActionsBar from './ActionsBar';
 import Image from "next/image"

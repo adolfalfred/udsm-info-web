@@ -37,7 +37,7 @@ const CommentsDrawer = ({
   return (
     <Drawer isOpen={isOpen} onOpenChange={onOpenChange} placement="right">
       <DrawerContent onClick={e => e.stopPropagation()}>
-        {(onClose) => (
+        {() => (
           <>
             <DrawerHeader className="flex flex-col gap-1">Comments</DrawerHeader>
             <DrawerBody>

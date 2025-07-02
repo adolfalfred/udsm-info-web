@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import SelectField from "@/app/components/SelectField";
+import Image from "next/image";
 
 type SignUpFormData = {
   regNo: string;
@@ -72,7 +73,7 @@ const SignUpForm = () => {
       try {
         const response = await fetch('/api/programme');
         if (response.ok) {
-          const data = await response.json();
+          const data: { data: { id: string; name: string }[] } = await response.json();
           const options = data.data.map((program: any) => ({
             value: program.id,
             label: program.name,
@@ -203,7 +204,7 @@ const SignUpForm = () => {
   return (
     <div className="bg-black p-10 text-white flex flex-col min-w-[550px] shadow-2xl shadow-white/60 rounded-xl">
       <div className="flex flex-col">
-        <img src={verifiedImageSrc || "udsm-logo.png"} alt="Verified Image" className="size-32 mx-auto rounded-full object-cover" />
+        <Image src={verifiedImageSrc || "udsm-logo.png"} alt="Verified Image" className="size-32 mx-auto rounded-full object-cover" />
         <h3 className="text-center mt-4 text-2xl font-bold capitalize text-[#0864AF]">
           Create Account
         </h3>

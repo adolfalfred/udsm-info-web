@@ -8,18 +8,16 @@ import {
   ChevronLeft,
   ChevronRight,
   Newspaper,
-  Home,
   MessageSquare,
   Calendar,
   GraduationCap,
   Info,
   User,
-  Menu,
-  X,
   Plus,
 } from "lucide-react";
 import PostNewsModal from "@/app/components/PostNewsModal";
 import { PostProvider } from '@/app/context/PostContext';
+import Image from 'next/image';
 
 interface Props {
   children: ReactNode;
@@ -49,7 +47,7 @@ const links = [
   },
   {
     name: "Chat",
-    href: "/messaging",
+    href: "/message",
     icon: <MessageSquare className="w-9 h-9" />,
     activeIcon: <MessageSquare className="w-9 h-9" />,
     heading: "Your Conversations",
@@ -220,9 +218,11 @@ const WebLayout: React.FC<Props> = ({ children }) => {
                   className={`flex items-center gap-3 cursor-pointer ${!sidebarOpen ? 'justify-center' : ''}`}
                   onClick={() => setDropdownOpen(!dropdownOpen)}
                 >
-                  <img
+                  <Image
                     src={currentUser.image || "/udsm-logo.png"}
                     alt="User avatar"
+                    width={40}
+                    height={40}
                     className="w-10 h-10 rounded-full object-cover"
                   />
                   {sidebarOpen && (
