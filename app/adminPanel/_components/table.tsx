@@ -15,6 +15,7 @@ import ProgrammeForm from "./programmeForm";
 import EventForm from "./eventForm";
 import DeleteIcon from "./deleteIcon";
 import UnitForm from "./unitForm";
+import UnitTypeForm from "./unitTypeForm";
 
 interface props {
   //eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -168,6 +169,7 @@ const Table: React.FC<props> = ({ data, title }) => {
           {title === "Programmes" && <ProgrammeForm method="POST" />}
           {title === "Events" && <EventForm method="POST" />}
           {title === "Units" && <UnitForm method="POST" />}
+          {title === "UnitTypes" && <UnitTypeForm method="POST" />}
         </WebModal>
       </div>
       <table className="table-auto w-full text-sm">
@@ -298,12 +300,21 @@ const Table: React.FC<props> = ({ data, title }) => {
                           method="PATCH"
                         />
                       )}
+                      {title === "UnitTypes" && (
+                        <UnitTypeForm
+                            method="PATCH"
+                            id={data.id}
+                            defaultValues={{ name: data.name, description: data.description }}
+                          />
+                      )
+                      }
                     </WebModal>
-                    <Link
-                      href={`/adminPanel/${title.toLowerCase()}/${data.id}`}
-                    >
-                      <div className="p-2 rounded-lg hover:bg-[#404040] cursor-pointer">
-                        <svg
+                    {!(title === "Programmes" || title === "Units" || title === "UnitTypes") && (
+                      <Link
+                        href={`/adminPanel/${String(title).toLowerCase()}/${data.id}`}
+                      >
+                        <div className="p-2 rounded-lg hover:bg-[#404040] cursor-pointer">
+                          <svg
                           xmlns="http://www.w3.org/2000/svg"
                           fill="none"
                           width="24"
@@ -325,8 +336,8 @@ const Table: React.FC<props> = ({ data, title }) => {
                           />
                         </svg>
                       </div>
-                    </Link>
-                    <DeleteIcon url={`${process.env.NEXT_PUBLIC_API_PATH}/event/${data.id}`}/>
+                    </Link>)}
+                    <DeleteIcon url={`${process.env.NEXT_PUBLIC_API_PATH}/${title.slice(0,-1).toLowerCase()}/${data.id}`}/>
                   </div>
                 </td>
               </tr>
