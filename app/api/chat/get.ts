@@ -1,5 +1,5 @@
 import { chatMembers, chats, messages, users } from "@/drizzle/schema";
-import { and, asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
+import { and, asc, desc, eq, ne, ilike, inArray, or } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 import { NeonDbError } from "@neondatabase/serverless";
 import { db } from "@/drizzle/db";
@@ -32,9 +32,9 @@ export default async function getRequest(request: NextRequest) {
       } else orderBy = [desc(chats.updatedAt)];
     }
 
-    let ids: string[] = [];
+    let userIdz: string[] = [];
     if (user) {
-      ids = await db.query.chatMembers
+      userIdz = await db.query.chatMembers
         .findMany({
           where: eq(chatMembers.userId, user),
           columns: { chatId: true },
@@ -42,27 +42,29 @@ export default async function getRequest(request: NextRequest) {
         .then((res) => res.map((item) => item.chatId));
     }
 
+    let ids: string[] = [];
     if (s.length > 0) {
       const userIds = await db.query.users
         .findMany({
-          where: or(
-            ilike(users.name, `%${s}%`),
-            ilike(users.email, `%${s}%`),
-            ilike(users.regNo, `%${s}%`)
+          where: and(
+            or(
+              ilike(users.name, `%${s}%`),
+              ilike(users.email, `%${s}%`),
+              ilike(users.regNo, `%${s}%`)
+            ),
+            user ? ne(users.id, user) : undefined
           ),
           columns: { id: true },
         })
         .then((res) => res.map((item) => item.id));
 
       if (userIds.length > 0) {
-        const idz = await db.query.chatMembers
+        ids = await db.query.chatMembers
           .findMany({
             where: inArray(chatMembers.userId, userIds),
             columns: { chatId: true },
           })
           .then((res) => res.map((item) => item.chatId));
-
-        if (idz.length > 0) ids = Array.from(new Set([...ids, ...idz]));
       }
     }
 
@@ -75,7 +77,12 @@ export default async function getRequest(request: NextRequest) {
       or(
         ilike(chats.name, `%${s}%`),
         ilike(chats.description, `%${s}%`),
-        inArray(chats.id, ids)
+        userIdz.length > 0 && ids.length > 0
+          ? and(
+              userIdz.length > 0 ? inArray(chats.id, userIdz) : undefined,
+              ids.length > 0 ? inArray(chats.id, ids) : undefined
+            )
+          : undefined
       )
     );
 
