@@ -1,11 +1,11 @@
 import { bucketName, cloudFrontUrl, s3 } from "@/lib/s3";
 import { NeonDbError } from "@neondatabase/serverless";
+import { chatMembers, chats } from "@/drizzle/schema";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import getBlur from "@/lib/getPlaiceholderBlur";
 import { revalidatePath } from "next/cache";
-import { chatMembers, chats } from "@/drizzle/schema";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/drizzle/db";
-import { eq } from "drizzle-orm";
 
 type Props = typeof chats.$inferInsert;
 
@@ -38,6 +38,16 @@ export default async function postRequest(request: Request) {
           status: 400,
         }
       );
+    }
+
+    if (type === "chat" && name) {
+      const present = await db.query.chats.findFirst({
+        where: and(eq(chats.name, name), eq(chats.type, "chat")),
+        columns: {
+          name: true,
+        },
+      });
+      if (present) return new Response(`Chat already exists!`, { status: 400 });
     }
 
     const res = await db
