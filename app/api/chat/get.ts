@@ -32,18 +32,17 @@ export default async function getRequest(request: NextRequest) {
       } else orderBy = [desc(chats.updatedAt)];
     }
 
-    let userIdz: string[] = [];
-    if (user) {
-      userIdz = await db.query.chatMembers
+    let allUserChatRooms: string[] = [];
+    if (user)
+      allUserChatRooms = await db.query.chatMembers
         .findMany({
           where: eq(chatMembers.userId, user),
           columns: { chatId: true },
         })
         .then((res) => res.map((item) => item.chatId));
-    }
 
-    let ids: string[] = [];
-    if (s.length > 0) {
+    let searchedRoomsByUser: string[] = [];
+    if (s.length > 0 && type === "chat") {
       const userIds = await db.query.users
         .findMany({
           where: and(
@@ -59,31 +58,48 @@ export default async function getRequest(request: NextRequest) {
         .then((res) => res.map((item) => item.id));
 
       if (userIds.length > 0) {
-        ids = await db.query.chatMembers
+        const ids = await db.query.chatMembers
           .findMany({
-            where: inArray(chatMembers.userId, userIds),
+            where: and(
+              inArray(chatMembers.userId, userIds),
+              user ? ne(chatMembers.userId, user) : undefined
+            ),
             columns: { chatId: true },
           })
           .then((res) => res.map((item) => item.chatId));
+
+        if (ids.length > 0 && user)
+          searchedRoomsByUser = await db.query.chatMembers
+            .findMany({
+              where: and(
+                inArray(chatMembers.chatId, ids),
+                eq(chatMembers.userId, user)
+              ),
+              columns: { chatId: true },
+            })
+            .then((res) => res.map((item) => item.chatId));
       }
     }
 
     const where = and(
-      type
-        ? type === "chat" || type === "group"
-          ? eq(chats.type, type as Props["type"])
-          : or(eq(chats.type, "chat"), eq(chats.type, "group"))
-        : or(eq(chats.type, "chat"), eq(chats.type, "group")),
-      or(
-        ilike(chats.name, `%${s}%`),
-        ilike(chats.description, `%${s}%`),
-        userIdz.length > 0 && ids.length > 0
-          ? and(
-              userIdz.length > 0 ? inArray(chats.id, userIdz) : undefined,
-              ids.length > 0 ? inArray(chats.id, ids) : undefined
-            )
-          : undefined
-      )
+      type === "chat" || type === "group"
+        ? eq(chats.type, type as Props["type"])
+        : undefined,
+      s.length > 0 && type === "group"
+        ? and(
+            or(ilike(chats.name, `%${s}%`), ilike(chats.description, `%${s}%`)),
+            inArray(chats.id, allUserChatRooms)
+          )
+        : undefined,
+      s.length === 0 && allUserChatRooms.length > 0
+        ? inArray(chats.id, allUserChatRooms)
+        : undefined,
+      type === "chat" && s.length > 0 && searchedRoomsByUser.length > 0
+        ? inArray(chats.id, searchedRoomsByUser)
+        : undefined,
+      s.length > 0 && type === "chat" && searchedRoomsByUser.length === 0
+        ? eq(chats.id, "1")
+        : undefined
     );
 
     const data = await db.query.chats.findMany({
