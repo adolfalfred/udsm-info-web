@@ -1,5 +1,5 @@
 import { chatMembers, chats, messages, users } from "@/drizzle/schema";
-import { and, asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
+import { asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 import { NeonDbError } from "@neondatabase/serverless";
 import { db } from "@/drizzle/db";
@@ -63,12 +63,15 @@ export default async function getRequest(request: NextRequest) {
           .then((res) => res.map((item) => item.chatId));
 
         if (idz.length > 0) ids = Array.from(new Set([...ids, ...idz]));
+        console.log(ids);
       }
     }
 
-    const where = and(
+    const where = or(
       or(ilike(chats.name, `%${s}%`), ilike(chats.description, `%${s}%`)),
-      type ? eq(chats.type, type as Props["type"]) : undefined,
+      type && type.length > 0
+        ? eq(chats.type, type as Props["type"])
+        : undefined,
       ids.length > 0 ? inArray(chats.id, ids) : undefined
     );
 
