@@ -14,7 +14,7 @@ import {
   Spinner,
 } from "@heroui/react";
 import { Edit, LogOut, User, Mail, Phone, GraduationCap, Calendar } from "lucide-react";
-import EditProfileModal from "@/app/components/EditProfileModal";
+import EditProfileModal from "@/components/EditProfileModal";
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 interface User {
@@ -132,9 +132,9 @@ const ProfilePage = () => {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <p className="text-gray-600">Failed to load user data</p>
-          <Button 
-            color="primary" 
-            variant="flat" 
+          <Button
+            color="primary"
+            variant="flat"
             onPress={() => refetch()}
             className="mt-4"
           >
@@ -171,7 +171,7 @@ const ProfilePage = () => {
                   {typedUser.name}
                 </h2>
                 <p className="text-[#b0b8c1] mb-4">{typedUser.regNo}</p>
-                
+
                 <div className="space-y-3">
                   <Button
                     color="primary"
@@ -213,9 +213,9 @@ const ProfilePage = () => {
                       <p className="font-medium">{typedUser.name}</p>
                     </div>
                   </div>
-                  
+
                   <Divider className="bg-gray-700" />
-                  
+
                   <div className="flex items-center space-x-3">
                     <Mail className="w-5 h-5 text-[#b0b8c1]" />
                     <div>
@@ -223,9 +223,9 @@ const ProfilePage = () => {
                       <p className="font-medium">{typedUser.email}</p>
                     </div>
                   </div>
-                  
+
                   <Divider className="bg-gray-700" />
-                  
+
                   <div className="flex items-center space-x-3">
                     <Phone className="w-5 h-5 text-[#b0b8c1]" />
                     <div>
@@ -233,9 +233,9 @@ const ProfilePage = () => {
                       <p className="font-medium">{typedUser.phone}</p>
                     </div>
                   </div>
-                  
+
                   <Divider className="bg-gray-700" />
-                  
+
                   <div className="flex items-center space-x-3">
                     <GraduationCap className="w-5 h-5 text-[#b0b8c1]" />
                     <div>
@@ -267,9 +267,9 @@ const ProfilePage = () => {
                         </p>
                       </div>
                     </div>
-                    
+
                     <Divider className="bg-gray-700" />
-                    
+
                     <div className="flex items-center space-x-3">
                       <Calendar className="w-5 h-5 text-[#b0b8c1]" />
                       <div>

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import FeedbackCard from '@/app/components/FeedbackCard';
+import FeedbackCard from '@/components/FeedbackCard';
 import { feedback } from '@/app/(pages)/types';
 import { useQuery } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';

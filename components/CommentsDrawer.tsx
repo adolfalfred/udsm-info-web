@@ -6,10 +6,7 @@ import {
   DrawerFooter,
   Button,
 } from "@heroui/react";
-
-import React from 'react';
 import { Comment } from "./CommentButton";
-
 
 interface CommentsDrawerProps {
   isOpen: boolean;

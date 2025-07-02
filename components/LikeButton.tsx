@@ -4,7 +4,7 @@ import { Heart } from 'lucide-react';
 import { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { IPosts, Post } from '../(pages)/types';
+import { IPosts, Post } from '../app/(pages)/types';
 
 interface LikeButtonProps {
   postId: string;

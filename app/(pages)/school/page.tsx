@@ -1,5 +1,5 @@
 'use client'
-import React from 'react';
+
 import { Calendar, Book, CheckCircle, FileText } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Post } from '@/app/(pages)/types';

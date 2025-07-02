@@ -1,5 +1,5 @@
 import { SubmitHandler, useForm } from "react-hook-form";
-import { useSubmit } from "@/app/hooks/useSubmit";
+import { useSubmit } from "@/hooks/useSubmit";
 import ProgrammeMain from "./programmeMain";
 
 type DepartmentFormData = {
@@ -31,7 +31,7 @@ export default function ProgrammeForm({
   id?: string;
 }) {
   const { submit, loading } = useSubmit();
-  
+
   const {
     register,
     handleSubmit,
@@ -41,11 +41,11 @@ export default function ProgrammeForm({
     defaultValues:
       defaultValues === undefined
         ? {
-            name: "",
-            code: "",
-            departmentId: undefined,
-            years: undefined,
-          }
+          name: "",
+          code: "",
+          departmentId: undefined,
+          years: undefined,
+        }
         : { ...defaultValues },
   });
   const onSubmit: SubmitHandler<DepartmentFormData> = async (values) => {
@@ -115,7 +115,7 @@ export default function ProgrammeForm({
           {...register("departmentId", { required: "Select College" })}
           className="w-full px-3 py-2.5 bg-[#262626] outline-0 focus:ring-0 border border-gray-600 rounded-xl text-white"
         >
-          <ProgrammeMain/>
+          <ProgrammeMain />
         </select>
         {errors.code && (
           <p className="text-red-500 text-sm">{errors.departmentId?.message}</p>

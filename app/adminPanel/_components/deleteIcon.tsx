@@ -1,9 +1,9 @@
 'use client'
-import { useDelete } from "@/app/hooks/useDelete";
+import { useDelete } from "@/hooks/useDelete";
 import React from "react";
 
-const DeleteIcon = ({url}:{url:string}) => {
-    const {deleteFn} = useDelete()
+const DeleteIcon = ({ url }: { url: string }) => {
+  const { deleteFn } = useDelete()
   return (
     <div
       className="p-2 rounded-lg hover:bg-red-900 cursor-pointer"

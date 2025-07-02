@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import EventCard from '@/app/components/EventCard';
+import EventCard from '@/components/EventCard';
 import { IEvents, Event } from '@/app/(pages)/types';
 import { useQuery } from '@tanstack/react-query';
 import Image from 'next/image';
@@ -54,7 +54,7 @@ const EventsPage: React.FC = () => {
             <button
               type="button"
               className="absolute right-3 top-1/2 transform -translate-y-1/2 bg-[#1da1f2] hover:bg-[#1a8cd8] text-white rounded-full px-4 py-2 font-semibold shadow transition text-sm"
-              onClick={() => {}}
+              onClick={() => { }}
               tabIndex={-1}
             >
               Search
@@ -75,11 +75,10 @@ const EventsPage: React.FC = () => {
             <>
               <div
                 onClick={() => setActiveCategory(null)}
-                className={`cursor-pointer px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap border transition-all duration-150 ${
-                  activeCategory === null
+                className={`cursor-pointer px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap border transition-all duration-150 ${activeCategory === null
                     ? 'bg-[#1da1f2] text-white border-[#1da1f2] shadow-md'
                     : 'bg-[#23272b] text-[#e1e8ed] border-[#23272b] hover:bg-[#23272b]/80 hover:text-white'
-                }`}
+                  }`}
               >
                 All
               </div>
@@ -87,11 +86,10 @@ const EventsPage: React.FC = () => {
                 <div
                   key={category}
                   onClick={() => setActiveCategory(category)}
-                  className={`cursor-pointer px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap border transition-all duration-150 ${
-                    activeCategory === category
+                  className={`cursor-pointer px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap border transition-all duration-150 ${activeCategory === category
                       ? 'bg-[#1da1f2] text-white border-[#1da1f2] shadow-md'
                       : 'bg-[#23272b] text-[#e1e8ed] border-[#23272b] hover:bg-[#23272b]/80 hover:text-white'
-                  }`}
+                    }`}
                 >
                   {category}
                 </div>

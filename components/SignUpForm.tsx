@@ -1,13 +1,13 @@
 'use client'
-import Button from "@/app/components/Button";
-import FormField from "@/app/components/FormField";
+import Button from "@/components/Button";
+import FormField from "@/components/FormField";
 import Link from "next/link";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import SelectField from "@/app/components/SelectField";
+import SelectField from "@/components/SelectField";
 import Image from "next/image";
 import type { Programme } from "@/app/(pages)/types";
 

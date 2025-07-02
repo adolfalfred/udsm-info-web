@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { Post } from "@/app/(pages)/types";
 import Link from "next/link";
 import { useQuery } from '@tanstack/react-query';
-import ActionsBar from '@/app/components/ActionsBar';
+import ActionsBar from '@/components/ActionsBar';
 import Image from 'next/image';
 
 const PostDetailPage: React.FC = () => {

@@ -1,7 +1,6 @@
 "use client";
 
 import Image from 'next/image';
-import React from 'react';
 
 interface Message {
   id: string;
@@ -55,7 +54,7 @@ const messages: Message[] = [
 const MessagesPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-black text-white flex flex-col">
-        
+
       {/* Header */}
       <header className="bg-black text-white px-4 py-3 sticky top-0 z-10 flex justify-between items-center">
         <h1 className="text-xl font-bold">Messages</h1>
@@ -83,9 +82,8 @@ const MessagesPage: React.FC = () => {
         {messages.map((message) => (
           <div
             key={message.id}
-            className={`flex items-center mb-4 p-2 rounded-lg ${
-              message.isSelected ? 'bg-gray-800' : ''
-            }`}
+            className={`flex items-center mb-4 p-2 rounded-lg ${message.isSelected ? 'bg-gray-800' : ''
+              }`}
           >
             <div className="mr-3">
               {message.avatar ? (
@@ -111,7 +109,7 @@ const MessagesPage: React.FC = () => {
         ))}
       </div>
 
-    
+
     </div>
   );
 };

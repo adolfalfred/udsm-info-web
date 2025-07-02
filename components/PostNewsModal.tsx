@@ -3,7 +3,7 @@
 import { X } from "lucide-react";
 import { FormEvent, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
-import { usePostContext } from '@/app/context/PostContext';
+import { usePostContext } from '@/context/PostContext';
 import FormField from "./FormField";
 import Button from "./Button";
 import Image from "next/image";

@@ -5,21 +5,21 @@ import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useQueryClient } from '@tanstack/react-query';
 import CommentsDrawer from './CommentsDrawer';
-import { IPosts, Post } from '../(pages)/types';
+import { IPosts, Post } from '../app/(pages)/types';
 
 interface CommentButtonProps {
   postId: string;
   commentCount: number;
 }
 
-export interface Comment{
+export interface Comment {
   id: string;
   content: string;
   createdAt: string;
-  user:{
+  user: {
     id: string;
-    name:string;
-    image:string;
+    name: string;
+    image: string;
   }
 }
 const CommentButton = ({ postId, commentCount }: CommentButtonProps) => {
@@ -47,7 +47,7 @@ const CommentButton = ({ postId, commentCount }: CommentButtonProps) => {
     if (open) {
       fetchComments();
     }
-  }, [open, postId]);
+  }, [open, postId, fetchComments]);
 
   const handleAddComment = async () => {
     if (!newComment.trim() || !userId) return;

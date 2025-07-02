@@ -1,5 +1,5 @@
 
-import SignUpForm from "@/app/components/SignUpForm";
+import SignUpForm from "@/components/SignUpForm";
 import React from "react";
 
 const RegisterPage = () => {

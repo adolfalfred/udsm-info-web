@@ -1,5 +1,5 @@
 "use client";
-import { useSubmit } from "@/app/hooks/useSubmit";
+import { useSubmit } from "@/hooks/useSubmit";
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useSession } from "next-auth/react"
@@ -20,66 +20,66 @@ interface EventFormInputs {
 }
 
 const EventForm = ({ method, id }: { method: string; id?: string; }) => {
-    const queryClient = useQueryClient()
-    const {data: session} = useSession()
-    const {
-        register,
-        handleSubmit,
-        formState: { errors },
-        reset,
-    } = useForm<EventFormInputs>({
-        defaultValues: {
-            title: "",
-            content: "",
-            location: "",
-            date: "",
-            startTime: "",
-            endTime: "",
-            userId: session?.user.id || "",
-          },
-    });
-    
-    useEffect(() => {
-        const cachedEvents = queryClient.getQueryData<IEVents>(["events",{"limit":10,"page":1,"search":""}])
-        if(cachedEvents){
-            const foundEvent = cachedEvents.data.find((cachedEvent) => cachedEvent.id === id)
-            if(foundEvent){
-                reset({
-                    title: foundEvent.title,
-                    content: foundEvent.content,
-                    location: foundEvent.location,
-                    date: format(parseISO(foundEvent.date.toString()), "yyyy-MM-dd"),
-                    startTime: foundEvent.startTime || "",
-                    endTime: foundEvent.endTime || "",
-                    userId: session?.user.id || "",
-                  });
-            }
-        }
-        reset()
-    },[id, queryClient, reset])
+  const queryClient = useQueryClient()
+  const { data: session } = useSession()
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm<EventFormInputs>({
+    defaultValues: {
+      title: "",
+      content: "",
+      location: "",
+      date: "",
+      startTime: "",
+      endTime: "",
+      userId: session?.user.id || "",
+    },
+  });
+
+  useEffect(() => {
+    const cachedEvents = queryClient.getQueryData<IEVents>(["events", { "limit": 10, "page": 1, "search": "" }])
+    if (cachedEvents) {
+      const foundEvent = cachedEvents.data.find((cachedEvent) => cachedEvent.id === id)
+      if (foundEvent) {
+        reset({
+          title: foundEvent.title,
+          content: foundEvent.content,
+          location: foundEvent.location,
+          date: format(parseISO(foundEvent.date.toString()), "yyyy-MM-dd"),
+          startTime: foundEvent.startTime || "",
+          endTime: foundEvent.endTime || "",
+          userId: session?.user.id || "",
+        });
+      }
+    }
+    reset()
+  }, [id, queryClient, reset, session?.user.id])
 
   const { submit, loading } = useSubmit();
-  
+
   const onSubmit = async (data: EventFormInputs) => {
-      const formData = new FormData();
-      
-      formData.append("title", data.title);
-      formData.append("content", data.content);
-      formData.append("location", data.location);
-      formData.append("date", data.date);
-      formData.append("startTime", data.startTime || "");
-      formData.append("endTime", data.endTime || "");
-      formData.append("userId", data.userId);
+    const formData = new FormData();
+
+    formData.append("title", data.title);
+    formData.append("content", data.content);
+    formData.append("location", data.location);
+    formData.append("date", data.date);
+    formData.append("startTime", data.startTime || "");
+    formData.append("endTime", data.endTime || "");
+    formData.append("userId", data.userId);
 
     // Append media files
     const files = Array.from(data.media);
     formData.append("mediaLength", files.length.toString());
     files.forEach((file, index) => {
-        formData.append(`media-${index + 1}`, file);
+      formData.append(`media-${index + 1}`, file);
     });
-    
+
     const { success } = await submit(
-      !id?`${process.env.NEXT_PUBLIC_API_PATH}/event`:`${process.env.NEXT_PUBLIC_API_PATH}/event/${id}`,
+      !id ? `${process.env.NEXT_PUBLIC_API_PATH}/event` : `${process.env.NEXT_PUBLIC_API_PATH}/event/${id}`,
       method,
       formData
     );

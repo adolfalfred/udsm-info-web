@@ -15,13 +15,9 @@ import {
   User,
   Plus,
 } from "lucide-react";
-import PostNewsModal from "@/app/components/PostNewsModal";
-import { PostProvider } from '@/app/context/PostContext';
+import PostNewsModal from "@/components/PostNewsModal";
+import { PostProvider } from '@/context/PostContext';
 import Image from 'next/image';
-
-interface Props {
-  children: ReactNode;
-}
 
 const links = [
   {
@@ -71,7 +67,7 @@ const links = [
 
 
 
-const WebLayout: React.FC<Props> = ({ children }) => {
+export default function WebLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const router = useRouter();
@@ -156,9 +152,8 @@ const WebLayout: React.FC<Props> = ({ children }) => {
                   <Link
                     key={link.name}
                     href={link.href}
-                    className={`flex items-center space-x-4 p-3 rounded-full transition ${
-                      isActive ? "bg-blue-600 text-white font-bold" : "hover:bg-gray-700"
-                    } ${!sidebarOpen ? 'justify-center' : ''}`}
+                    className={`flex items-center space-x-4 p-3 rounded-full transition ${isActive ? "bg-blue-600 text-white font-bold" : "hover:bg-gray-700"
+                      } ${!sidebarOpen ? 'justify-center' : ''}`}
                     title={link.name}
                   >
                     <span className="flex-shrink-0">
@@ -243,5 +238,3 @@ const WebLayout: React.FC<Props> = ({ children }) => {
     </PostProvider>
   );
 };
-
-export default WebLayout;

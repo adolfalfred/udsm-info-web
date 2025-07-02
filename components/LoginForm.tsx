@@ -1,6 +1,6 @@
 'use client'
-import Button from "@/app/components/Button";
-import FormField from "@/app/components/FormField";
+import Button from "@/components/Button";
+import FormField from "@/components/FormField";
 import Link from "next/link";
 import React from "react";
 import { useForm } from "react-hook-form";
@@ -55,9 +55,9 @@ const LoginForm = () => {
             {...register("regNo", { required: "Registration number is required" })}
             error={errors.regNo?.message}
           />
-          <FormField 
-            label="Password" 
-            placeholder="Enter your password" 
+          <FormField
+            label="Password"
+            placeholder="Enter your password"
             type="password"
             {...register("password", { required: "Password is required" })}
             error={errors.password?.message}

@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import WebModal from "../../../_components/modal";
 import { useForm } from "react-hook-form";
-import { useSubmit } from "@/app/hooks/useSubmit";
+import { useSubmit } from "@/hooks/useSubmit";
 import { Datum, IUsers } from "@/app/adminPanel/types";
 
 interface UserDetail {
@@ -119,13 +119,13 @@ const UserDetailsCard = () => {
   const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm<EditUserForm>({
     defaultValues: userData
       ? {
-          name: userData.name,
-          email: userData.email,
-          phone: userData.phone,
-          programmeId: "", // set below
-          startYear: userData.startYear ? Number(userData.startYear) : undefined,
-          currentStudyYear: userData.year ? Number(userData.year) : undefined,
-        }
+        name: userData.name,
+        email: userData.email,
+        phone: userData.phone,
+        programmeId: "", // set below
+        startYear: userData.startYear ? Number(userData.startYear) : undefined,
+        currentStudyYear: userData.year ? Number(userData.year) : undefined,
+      }
       : {},
   });
 
@@ -176,7 +176,7 @@ const UserDetailsCard = () => {
           {isLoading && <Skeleton className="w-full h-full" />}
           {userData !== null && (
             <img
-              src={userData && userData.image ? userData.image :" "}
+              src={userData && userData.image ? userData.image : " "}
               alt=""
               className="h-full w-full object-cover"
             />
@@ -220,7 +220,7 @@ const UserDetailsCard = () => {
           {isLoading && <Skeleton className="w-[20%] h-5" />}
           {userData !== null && <span className="text-white/60">Year</span>}
           {isLoading && <Skeleton className="w-[10%] h-5" />}
-         {userData !== null &&  <span>{userData?.year}</span>}
+          {userData !== null && <span>{userData?.year}</span>}
         </div>
         <div className="flex flex-col font-bold w-[85%] gap-1">
           {isLoading && <Skeleton className="w-[20%] h-5" />}
@@ -255,7 +255,7 @@ const UserDetailsCard = () => {
                 <label className="text-white/60 font-bold">Phone</label>
                 <input className="bg-[#262626] text-white rounded-xl px-3 py-2" {...register("phone", { required: true })} />
                 <label className="text-white/60 font-bold">Password (blank to keep unchanged)</label>
-                <input type="password" className="bg-[#262626] text-white rounded-xl px-3 py-2" {...register("password")}/>
+                <input type="password" className="bg-[#262626] text-white rounded-xl px-3 py-2" {...register("password")} />
               </div>
               <div className="flex flex-col gap-4 w-1/2">
                 <label className="text-white/60 font-bold">Profile Image</label>

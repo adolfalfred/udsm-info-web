@@ -1,10 +1,10 @@
 'use client'
-import React, { useRef, useEffect } from 'react';
-import NewsCard from '@/app/components/NewsCard';
+import React, { useRef, useEffect, useMemo } from 'react';
+import NewsCard from '@/components/NewsCard';
 import { IPosts, Post } from '@/app/(pages)/types';
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { usePostContext } from '@/app/context/PostContext';
+import { usePostContext } from '@/context/PostContext';
 import { ArrowUp } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 
@@ -22,7 +22,7 @@ const NewsPage: React.FC = () => {
   const newestPostRef = useRef<HTMLDivElement>(null);
   const [shouldScrollToNewPost, setShouldScrollToNewPost] = React.useState(false);
   const { data: session, status } = useSession();
-  
+
   const { data, isLoading, error } = useQuery<IPosts, Error>({
     queryKey: ['posts'],
     queryFn: fetchPosts,
@@ -32,10 +32,10 @@ const NewsPage: React.FC = () => {
   });
 
   // Move all hook-dependent logic here, before any early returns
-  const posts = data?.data || [];
+  const posts = useMemo(() => data?.data || [], [data]);
   const sortedPosts = [...posts].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
- useEffect(() => {
+  useEffect(() => {
     if (data && data.data) {
       data.data.forEach((post: Post) => {
         queryClient.setQueryData(['post', post.id], post);

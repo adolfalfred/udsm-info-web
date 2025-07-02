@@ -3,7 +3,7 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { FetchData } from "@/actions";
 import { useEffect, useState } from "react";
 import { College } from "../types";
-import { useSubmit } from "@/app/hooks/useSubmit";
+import { useSubmit } from "@/hooks/useSubmit";
 
 type DepartmentFormData = {
   name: string;
@@ -107,7 +107,7 @@ export default function DepartmentForm({
           <select
             {...register("collegeId", { required: "Select College" })}
             className="w-full px-3 py-2.5 bg-[#262626] outline-0 focus:ring-0 border border-gray-600 rounded-xl text-white"
-            
+
           >
             {defaultValues?.collegeId ? (
               <option value={defaultValues.collegeId}>
