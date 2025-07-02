@@ -17,7 +17,7 @@ export default async function postRequest(request: Request) {
     const media = e.get("media") as File;
 
     const missingFields = [];
-    if (!content) missingFields.push("Content");
+    if (!content && !media) missingFields.push("Content");
     if (!userId) missingFields.push("User Id");
     if (!chatId) missingFields.push("Chat Id");
     if (missingFields.length > 0) {
