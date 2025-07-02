@@ -71,15 +71,12 @@ const EventCard: React.FC<EventCardProps> = ({ event, isLoading, onViewDetails }
       )}
       <div className="flex-1 flex flex-col px-8 py-6">
         <div className="flex items-center gap-2 mb-1">
-          <span className="text-[10px] bg-blue-700 text-white px-2 py-0.5 rounded-full font-semibold uppercase tracking-wide">
-            {formatDate(event.date)}
+          <span className="text-[10px] bg-gray-700 text-white px-2 py-0.5 rounded-full font-semibold uppercase tracking-wide">
+            {new Date(event.date).toLocaleDateString()}
           </span>
-          {event.startTime && (
-            <span className="text-[10px] bg-gray-700 text-white px-2 py-0.5 rounded-full font-semibold">
-              {formatTime(event.startTime)}
-              {event.endTime ? ` - ${formatTime(event.endTime)}` : ''}
-            </span>
-          )}
+          <span className="text-[10px] bg-gray-700 text-white px-2 py-0.5 rounded-full font-semibold uppercase tracking-wide">
+            {new Date(event.date).toLocaleTimeString()}
+          </span>
         </div>
         <h2 className="text-base font-bold mb-1 text-white line-clamp-2" title={event.title}>{event.title}</h2>
         <div className="text-xs text-gray-400 mb-1 flex items-center gap-1" title={event.location}>

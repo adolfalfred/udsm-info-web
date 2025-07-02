@@ -27,8 +27,6 @@ export default function PostEventModal({ onClose }: PostEventModalProps) {
   const [content, setContent] = useState("");
   const [location, setLocation] = useState("");
   const [date, setDate] = useState("");
-  const [startTime, setStartTime] = useState("");
-  const [endTime, setEndTime] = useState("");
 
   useEffect(() => {
     fetch("/api/category")
@@ -75,8 +73,6 @@ export default function PostEventModal({ onClose }: PostEventModalProps) {
     formData.set("content", content);
     formData.set("location", location);
     formData.set("date", date);
-    if (startTime) formData.set("startTime", startTime);
-    if (endTime) formData.set("endTime", endTime);
     formData.set("userId", session.user.id);
     // Media
     formData.set("mediaLength", String(mediaFiles.length));
@@ -108,8 +104,6 @@ export default function PostEventModal({ onClose }: PostEventModalProps) {
       setContent("");
       setLocation("");
       setDate("");
-      setStartTime("");
-      setEndTime("");
       setMediaFiles([]);
       setMediaPreviews([]);
       setSelectedCategories([]);
@@ -171,33 +165,13 @@ export default function PostEventModal({ onClose }: PostEventModalProps) {
               />
             </div>
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-300 mb-2">Date</label>
+              <label className="block text-sm font-medium text-gray-300 mb-2">Start Date and Time</label>
               <input
-                type="date"
+                type="datetime-local"
                 className="w-full bg-[#23272b] text-[#e1e8ed] rounded-lg py-3 px-4 focus:outline-none focus:ring-2 focus:ring-[#1da1f2] border border-[#23272b]"
                 value={date}
                 onChange={e => setDate(e.target.value)}
                 required
-              />
-            </div>
-          </div>
-          <div className="flex gap-4">
-            <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-300 mb-2">Start Time</label>
-              <input
-                type="time"
-                className="w-full bg-[#23272b] text-[#e1e8ed] rounded-lg py-3 px-4 focus:outline-none focus:ring-2 focus:ring-[#1da1f2] border border-[#23272b]"
-                value={startTime}
-                onChange={e => setStartTime(e.target.value)}
-              />
-            </div>
-            <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-300 mb-2">End Time</label>
-              <input
-                type="time"
-                className="w-full bg-[#23272b] text-[#e1e8ed] rounded-lg py-3 px-4 focus:outline-none focus:ring-2 focus:ring-[#1da1f2] border border-[#23272b]"
-                value={endTime}
-                onChange={e => setEndTime(e.target.value)}
               />
             </div>
           </div>
