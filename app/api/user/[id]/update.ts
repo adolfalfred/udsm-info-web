@@ -1,7 +1,14 @@
-import { bucketName, cloudFrontUrl, s3 } from "@/lib/s3";
+import {
+  s3,
+  bucketName,
+  cloudFront,
+  cloudFrontUrl,
+  distributionId,
+} from "@/lib/s3";
+import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { CreateInvalidationCommand } from "@aws-sdk/client-cloudfront";
 import { userProgrammes, users } from "@/drizzle/schema";
 import { NeonDbError } from "@neondatabase/serverless";
-import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { revalidatePath } from "next/cache";
 import { hashData } from "@/lib/utils";
 import { db } from "@/drizzle/db";
@@ -29,6 +36,7 @@ export default async function patchRequest(request: Request, id: string) {
     const name = e.get("name") as string;
     const email = e.get("email") as string;
     const phone = e.get("phone") as string;
+    const notificationId = e.get("notificationId") as string;
     const pass = e.get("password") as string;
     const photo = e.get("image") as string | File | null;
     const programmeId = e.get("programmeId") as string;
@@ -43,12 +51,44 @@ export default async function patchRequest(request: Request, id: string) {
     if (email) data.email = email;
     if (phone) data.phone = phone;
     if (pass) data.password = hashData(pass);
+    if (notificationId) {
+      const notificationIds = [
+        ...new Set([...present.notificationIds, notificationId]),
+      ];
+      data.notificationIds = notificationIds;
+    }
     if (photo) {
       if (typeof photo === "string") data.image = photo;
       else if (photo instanceof File) {
         const ext = photo.type.split("/")[1];
 
         if (photo.type.startsWith("image/")) {
+          if (present?.image && present.image.includes(cloudFrontUrl)) {
+            const pathname = new URL(present.image).pathname;
+            const parts = pathname.split(".");
+            const oldExt = parts.length > 1 ? parts.pop() : null;
+
+            if (oldExt && oldExt !== ext) {
+              const path = present.image.replace(/^https?:\/\/[^\/]+\//, "");
+              const deleteCommand = new DeleteObjectCommand({
+                Bucket: bucketName,
+                Key: path,
+              });
+              const resul = await s3.send(deleteCommand);
+              if (
+                resul &&
+                resul["$metadata"]?.httpStatusCode !== undefined &&
+                (resul["$metadata"]?.httpStatusCode < 200 ||
+                  resul["$metadata"]?.httpStatusCode > 299)
+              ) {
+                console.log(resul["$metadata"]);
+                return new Response("Failed to delete previous image!", {
+                  status: 500,
+                });
+              }
+            }
+          }
+
           const command = new PutObjectCommand({
             Bucket: bucketName,
             Key: `udsm/avatar/${present.regNo}.${ext}`,
@@ -62,14 +102,38 @@ export default async function patchRequest(request: Request, id: string) {
             result?.["$metadata"]?.httpStatusCode &&
             result["$metadata"].httpStatusCode >= 200 &&
             result["$metadata"].httpStatusCode <= 299
-          )
+          ) {
             data.image = `${cloudFrontUrl}/udsm/avatar/${present.regNo}.${ext}`;
-          else return new Response("Failed to upload image!", { status: 400 });
+
+            if (present?.image && present.image.includes(cloudFrontUrl)) {
+              const path = present.image.replace(/^https?:\/\/[^\/]+/, "");
+              const invalidationCommand = new CreateInvalidationCommand({
+                DistributionId: distributionId,
+                InvalidationBatch: {
+                  CallerReference:
+                    `user-${id}` + Math.floor(Math.random() * 90000) + 10000,
+                  Paths: {
+                    Quantity: 1,
+                    Items: [path],
+                  },
+                },
+              });
+              const result2 = await cloudFront.send(invalidationCommand);
+              if (
+                result2 &&
+                result2["$metadata"]?.httpStatusCode !== undefined &&
+                result2["$metadata"]?.httpStatusCode < 200 &&
+                result2["$metadata"]?.httpStatusCode > 299
+              )
+                console.log(result2["$metadata"]);
+            }
+          } else
+            return new Response("Failed to upload image!", { status: 400 });
         } else
           return new Response("Only image files are required!", {
             status: 400,
           });
-      }
+      } else data.image = present?.image;
     }
 
     const res = await db

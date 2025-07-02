@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
   boolean,
   timestamp,
@@ -27,6 +27,10 @@ export const users = pgTable(
     emailVerified: timestamp("emailVerified", { mode: "date" }),
     image: text("image"),
     password: text("password"),
+    notificationIds: text("notificationIds")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt")
       .defaultNow()
@@ -621,6 +625,86 @@ export const feedbacks = pgTable("feedback", {
     .$onUpdateFn(() => new Date()),
 });
 
+export const chats = pgTable("chat", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  image: json("image").$type<{
+    url: string;
+    blur: string | null;
+    width: number | null;
+    height: number | null;
+  }>(),
+  type: varchar("type", { length: 255 }).notNull().$type<"chat" | "group">(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt")
+    .defaultNow()
+    .notNull()
+    .$onUpdateFn(() => new Date()),
+});
+
+export const messages = pgTable("message", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  content: text("content"),
+  media: json("media").$type<{
+    url: string;
+    blur: string | null;
+    width: number | null;
+    height: number | null;
+    duration: number | null;
+  }>(),
+  userId: text("userId")
+    .notNull()
+    .references(() => users.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+  chatId: text("chatId")
+    .notNull()
+    .references(() => chats.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt")
+    .defaultNow()
+    .notNull()
+    .$onUpdateFn(() => new Date()),
+});
+
+export const chatMembers = pgTable(
+  "chat_members",
+  {
+    chatId: text("chatId")
+      .notNull()
+      .references(() => chats.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    isAdmin: boolean("isAdmin").notNull().default(false),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt")
+      .defaultNow()
+      .notNull()
+      .$onUpdateFn(() => new Date()),
+  },
+  ({ chatId, userId }) => ({
+    compositePK: primaryKey({
+      columns: [chatId, userId],
+    }),
+  })
+);
+
 // RELATIONS
 
 export const usersRelations = relations(users, ({ many }) => ({
@@ -633,6 +717,9 @@ export const usersRelations = relations(users, ({ many }) => ({
   programme: many(userProgrammes),
   posts: many(posts),
   events: many(events),
+  chats: many(chats),
+  chatMembers: many(chatMembers),
+  messages: many(messages),
 }));
 
 export const accountsRelations = relations(accounts, ({ one }) => ({
@@ -870,5 +957,32 @@ export const feedbackRelations = relations(feedbacks, ({ one }) => ({
   type: one(feedbackTypes, {
     fields: [feedbacks.typeId],
     references: [feedbackTypes.name],
+  }),
+}));
+
+export const chatsRelations = relations(chats, ({ many }) => ({
+  messages: many(messages),
+  members: many(chatMembers),
+}));
+
+export const messagesRelations = relations(messages, ({ one }) => ({
+  user: one(users, {
+    fields: [messages.userId],
+    references: [users.id],
+  }),
+  chat: one(chats, {
+    fields: [messages.chatId],
+    references: [chats.id],
+  }),
+}));
+
+export const chatMembersRelations = relations(chatMembers, ({ one }) => ({
+  user: one(users, {
+    fields: [chatMembers.userId],
+    references: [users.id],
+  }),
+  chat: one(chats, {
+    fields: [chatMembers.chatId],
+    references: [chats.id],
   }),
 }));

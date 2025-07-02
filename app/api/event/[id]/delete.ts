@@ -9,14 +9,14 @@ import { eq } from "drizzle-orm";
 
 export default async function deleteRequest(id: string) {
   try {
-    const present = await db.query.posts.findFirst({
-      where: (table, { eq }) => eq(table.id, id),
-      columns: { media: true },
-    });
+    const present = await db
+      .delete(events)
+      .where(eq(events.id, id))
+      .returning({ media: events.media });
 
-    if (present?.media) {
-      Object.keys(present.media).forEach(async (key) => {
-        const { url } = present.media![+key];
+    if (present.length > 0 && present[0]?.media) {
+      Object.keys(present[0].media).forEach(async (key) => {
+        const { url } = present[0].media![+key];
         const path = url.replace(/^https?:\/\/[^\/]+\//, "");
 
         const deleteCommand = new DeleteObjectCommand({
@@ -34,8 +34,8 @@ export default async function deleteRequest(id: string) {
           console.log(resul["$metadata"]);
       });
 
-      const paths = Object.keys(present.media).map((key) => {
-        const { url } = present.media![+key];
+      const paths = Object.keys(present[0].media).map((key) => {
+        const { url } = present[0].media![+key];
         return url.replace(/^https?:\/\/[^\/]+/, "");
       });
 
@@ -45,7 +45,7 @@ export default async function deleteRequest(id: string) {
           CallerReference:
             `event-${id}` + Math.floor(Math.random() * 90000) + 10000,
           Paths: {
-            Quantity: Object.keys(present.media).length,
+            Quantity: Object.keys(present[0].media).length,
             Items: paths,
           },
         },
@@ -60,7 +60,6 @@ export default async function deleteRequest(id: string) {
         console.log(result2["$metadata"]);
     }
 
-    await db.delete(events).where(eq(events.id, id));
     revalidatePath(`/`, "layout");
     return new Response(`${id}`);
   } catch (err) {

@@ -15,6 +15,7 @@ export default async function postRequest(request: Request) {
     const email = e.get("email") as string;
     const regNo = e.get("regNo") as string;
     const phone = e.get("phone") as string;
+    const notificationId = e.get("notificationId") as string;
     const pass = e.get("password") as string;
     const photo = e.get("image") as string | File | null;
     const programmeId = e.get("programmeId") as string;
@@ -83,6 +84,7 @@ export default async function postRequest(request: Request) {
       email,
       phone,
       image,
+      notificationIds: notificationId ? [notificationId] : [],
     };
     const res = await db.insert(users).values(data).returning({ id: users.id });
     if (programmeId && currentStudyYear && startYear)
