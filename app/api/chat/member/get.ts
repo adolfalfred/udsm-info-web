@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
+import { asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 import { NeonDbError } from "@neondatabase/serverless";
 import { chatMembers, users } from "@/drizzle/schema";
@@ -45,7 +45,7 @@ export default async function getRequest(request: NextRequest) {
         .then((res) => res.map((item) => item.id));
     }
 
-    const where = and(
+    const where = or(
       chat ? eq(chatMembers.chatId, chat) : undefined,
       admin !== undefined ? eq(chatMembers.isAdmin, admin) : undefined,
       ids.length > 0 ? inArray(chatMembers.userId, ids) : undefined

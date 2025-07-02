@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { and, asc, desc, eq, ilike } from "drizzle-orm";
+import { or, asc, desc, eq, ilike } from "drizzle-orm";
 import { NeonDbError } from "@neondatabase/serverless";
 import { messages } from "@/drizzle/schema";
 import { db } from "@/drizzle/db";
@@ -30,7 +30,7 @@ export default async function getRequest(request: NextRequest) {
       } else orderBy = [desc(messages.createdAt)];
     }
 
-    const where = and(
+    const where = or(
       ilike(messages.content, `%${s}%`),
       user ? eq(messages.userId, user) : undefined,
       chat ? eq(messages.chatId, chat) : undefined
