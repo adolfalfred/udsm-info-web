@@ -4,7 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import Google from "next-auth/providers/google";
 import { compareData } from "./lib/utils";
-import { eq, and } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 import { db } from "./drizzle/db";
 import NextAuth from "next-auth";
 
@@ -27,7 +27,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       authorize: async (credentials) => {
         if (!credentials?.regNo || !credentials?.password) return null;
         const res = await db.query.users.findFirst({
-          where: and(eq(users.regNo, credentials.regNo as string)),
+          where: or(
+            eq(users.regNo, credentials.regNo as string),
+            eq(users.email, credentials.regNo as string)
+          ),
           columns: {
             id: true,
             email: true,

@@ -1,8 +1,8 @@
+import { userProgrammes, userRoles, users } from "@/drizzle/schema";
 import { bucketName, cloudFrontUrl, s3 } from "@/lib/s3";
 import { NeonDbError } from "@neondatabase/serverless";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { revalidatePath } from "next/cache";
-import { userProgrammes, users } from "@/drizzle/schema";
 import { hashData } from "@/lib/utils";
 import { db } from "@/drizzle/db";
 
@@ -94,6 +94,9 @@ export default async function postRequest(request: Request) {
         startYear,
         userId: res[0].id,
       });
+
+    await db.insert(userRoles).values({ roleId: "student", userId: res[0].id });
+
     revalidatePath("/", "layout");
     return new Response(`${res[0].id}`, { status: 201 });
   } catch (err) {
