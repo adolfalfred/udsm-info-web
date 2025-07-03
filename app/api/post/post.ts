@@ -13,6 +13,7 @@ import {
   postUnits,
   postProgrammes,
   posts,
+  unitUsers,
 } from "@/drizzle/schema";
 
 type Props = typeof posts.$inferInsert;
@@ -88,7 +89,60 @@ export default async function postRequest(request: Request) {
       const unitId = e?.get(`unitId-${i + 1}`) as string | null;
       return { unitId, postId: res[0].id };
     }).filter((dt): dt is { unitId: string; postId: string } => dt !== null);
-    if (unitIds.length > 0) await db.insert(postUnits).values(unitIds);
+    if (unitIds.length > 0) {
+      await db
+        .insert(postUnits)
+        .values(unitIds)
+        .returning({ id: postUnits.unitId });
+
+      const results = await Promise.all(
+        unitIds
+          .map(async (element) => {
+            const dt = await db.query.unitUsers.findMany({
+              where: eq(unitUsers.unitId, element.unitId),
+              columns: {
+                unitId: false,
+                userId: false,
+              },
+              with: {
+                user: {
+                  columns: {
+                    notificationIds: true,
+                  },
+                },
+              },
+            });
+            return dt;
+          })
+          .flat()
+      );
+      const flatResults = results
+        .flat()
+        .map((id) => id.user.notificationIds)
+        .flat();
+
+      try {
+        await fetch(`https://udsmtaarifalive.adlewolf.com/notify`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            pushTokens: flatResults,
+            sound: "default",
+            title: "New Post",
+            body: content || "Open Post",
+            data: res[0]?.id
+              ? {
+                  url: `/(stack)/(protected)/(tabs)/news/${res[0]?.id}`,
+                }
+              : {},
+          }),
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    }
 
     const collegeLength = e?.get("collegeLength") as string;
     const collegeIds = Array.from({ length: Number(collegeLength) }, (_, i) => {
