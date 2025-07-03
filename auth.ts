@@ -26,6 +26,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       },
       authorize: async (credentials) => {
         if (!credentials?.regNo || !credentials?.password) return null;
+        // Admin credentials check
+        if (
+          credentials.regNo === "admin" &&
+          credentials.password === "admin123"
+        ) {
+          return {
+            id: "admin",
+            regNo: "admin",
+            name: "Administrator",
+            email: "admin@udsm.info",
+            roles: [ { name: "admin" } ], // mimic roles structure
+            isAdmin: true,
+          };
+        }
         const res = await db.query.users.findFirst({
           where: and(eq(users.regNo, credentials.regNo as string)),
           columns: {
@@ -134,6 +148,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               });
               token.roles = userRoles;
             }
+            if ('isAdmin' in user && user.isAdmin) token.isAdmin = true;
           }
         } else {
           token.id = user?.id;
@@ -143,6 +158,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           token.phone = user?.phone;
           //@ts-expect-error no defined type
           token.roles = user?.roles;
+          if ('isAdmin' in user && user.isAdmin) token.isAdmin = true;
         }
       }
       if (trigger === "update") {
@@ -167,6 +183,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           name: token?.name || null,
           image: token?.picture || null,
           roles: token?.roles || null,
+          isAdmin: token?.isAdmin || false,
         },
         accessToken: token.accessToken,
       });

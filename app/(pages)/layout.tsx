@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Newspaper,
-  MessageSquare,
   Calendar,
   GraduationCap,
   Info,
@@ -20,6 +19,7 @@ import { PostProvider } from '@/context/PostContext';
 import Image from 'next/image';
 import PostFeedbackModal from '@/components/PostFeedbackModal';
 import PostEventModal from '@/components/PostEventModal';
+import PostClassAnnouncementModal from '@/components/PostClassAnnouncementModal';
 
 const links = [
   {
@@ -43,13 +43,13 @@ const links = [
     activeIcon: <Calendar className="w-9 h-9" />,
     heading: "Campus Happenings",
   },
-  {
-    name: "Chat",
-    href: "/message",
-    icon: <MessageSquare className="w-9 h-9" />,
-    activeIcon: <MessageSquare className="w-9 h-9" />,
-    heading: "Your Conversations",
-  },
+  // {
+  //   name: "Chat",
+  //   href: "/message",
+  //   icon: <MessageSquare className="w-9 h-9" />,
+  //   activeIcon: <MessageSquare className="w-9 h-9" />,
+  //   heading: "Your Conversations",
+  // },
   {
     name: "School",
     href: "/school",
@@ -108,6 +108,7 @@ function PostTypePopover({ onSelect, onClose, anchorRef }: { onSelect: (type: st
       <button className="w-full py-2 rounded hover:bg-white/10 transition text-left" onClick={() => { onSelect('news'); onClose(); }}>News</button>
       <button className="w-full py-2 rounded hover:bg-white/10 transition text-left" onClick={() => { onSelect('feedback'); onClose(); }}>Feedback</button>
       <button className="w-full py-2 rounded hover:bg-white/10 transition text-left" onClick={() => { onSelect('event'); onClose(); }}>Event</button>
+      <button className="w-full py-2 rounded hover:bg-white/10 transition text-left" onClick={() => { onSelect('class'); onClose(); }}>Class Announcement</button>
     </div>
   );
 }
@@ -297,6 +298,9 @@ export default function WebLayout({ children }: { children: ReactNode }) {
         )}
         {postType === 'event' && isPostTypePopoverOpen === false && (
           <PostEventModal onClose={() => setPostType(null)} />
+        )}
+        {postType === 'class' && isPostTypePopoverOpen === false && (
+          <PostClassAnnouncementModal onClose={() => setPostType(null)} />
         )}
       </div>
     </PostProvider>
