@@ -136,11 +136,13 @@ export default async function patchRequest(request: Request, id: string) {
       } else data.image = present?.image;
     }
 
-    const res = await db
-      .update(users)
-      .set(data)
-      .where(eq(users.id, id))
-      .returning({ id: users.id });
+    if (data && Object.keys(data).length > 0) {
+      await db
+        .update(users)
+        .set(data)
+        .where(eq(users.id, id))
+        .returning({ id: users.id });
+    }
 
     if (programmeId || currentStudyYear || startYear)
       await db
@@ -150,7 +152,7 @@ export default async function patchRequest(request: Request, id: string) {
             currentStudyYear || present.programme[0].currentStudyYear,
           programmeId: programmeId || present.programme[0].programmeId,
           startYear: startYear || present.programme[0].startYear,
-          userId: res[0].id,
+          userId: id,
         })
         .where(eq(userProgrammes.userId, id));
 
@@ -162,7 +164,7 @@ export default async function patchRequest(request: Request, id: string) {
     if (unitIds.length > 0) await db.insert(unitUsers).values(unitIds);
 
     revalidatePath("/", "layout");
-    return new Response(`${res[0].id}`, { status: 200 });
+    return new Response(`${id}`, { status: 200 });
   } catch (err) {
     console.log(err);
     if (err instanceof NeonDbError)
