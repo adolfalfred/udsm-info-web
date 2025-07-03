@@ -5,12 +5,13 @@ import UnitStats from '../../_components/unitStats'
 import Table from '../../_components/table'
 import { useQuery } from '@tanstack/react-query'
 import TableSkeleton from '../../_components/tableSkeleton'
+import { IUnitType } from '../../types'
 
 const Units = () => {
   const [selected, setSelected] = useState<'units' | 'unitTypes'>('units')
 
   // Fetch unitTypes data for the table when selected
-  const { data: unitTypesData, isLoading: unitTypesLoading } = useQuery({
+  const { data: unitTypesData, isLoading: unitTypesLoading } = useQuery<IUnitType>({
     queryKey: ['unitTypes-table'],
     queryFn: async () => {
       const response = await fetch('/api/unittype?limit=1000')
@@ -21,7 +22,7 @@ const Units = () => {
   })
 
   // Prepare unitTypes table data
-  const unitTypesTableData = (unitTypesData?.data || []).map((ut: any) => ({
+  const unitTypesTableData = (unitTypesData?.data || []).map((ut) => ({
     id: ut.id,
     name: ut.name,
     description: ut.description,

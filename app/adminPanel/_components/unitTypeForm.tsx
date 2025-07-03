@@ -29,7 +29,7 @@ export default function UnitTypeForm({ method, id, defaultValues }: {
         ? `/api/unittype`
         : `/api/unittype/${id}`,
       method,
-      //@ts-ignore
+      //eslint-disable-next-line @typescript-eslint/no-explicit-any
       values as any
     );
     if (success && !id) reset();

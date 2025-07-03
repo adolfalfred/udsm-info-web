@@ -371,3 +371,45 @@ export interface User {
   phone: string;
   image: string | null;
 }
+
+export interface ICategories {
+  total:    number;
+  pages:    number;
+  page:     number;
+  nextPage: boolean;
+  prevPage: boolean;
+  data:     Category[];
+}
+
+export interface Category {
+  id:        number;
+  name:      string;
+  image:     null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface IUnitType {
+  total:    number;
+  pages:    number;
+  page:     number;
+  nextPage: boolean;
+  prevPage: boolean;
+  data:     TheUnitType[];
+}
+
+export interface TheUnitType {
+  id:          number;
+  name:        string;
+  description: null;
+  createdAt:   Date;
+  updatedAt:   Date;
+  units:       TheUnit[];
+}
+
+export interface TheUnit {
+  id:          string;
+  name:        string;
+  description: null;
+  unitTypeId:  number;
+}
