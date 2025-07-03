@@ -7,7 +7,7 @@ import {
 } from "@/lib/s3";
 import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { CreateInvalidationCommand } from "@aws-sdk/client-cloudfront";
-import { userProgrammes, users } from "@/drizzle/schema";
+import { unitUsers, userProgrammes, users } from "@/drizzle/schema";
 import { NeonDbError } from "@neondatabase/serverless";
 import { revalidatePath } from "next/cache";
 import { hashData } from "@/lib/utils";
@@ -153,6 +153,13 @@ export default async function patchRequest(request: Request, id: string) {
           userId: res[0].id,
         })
         .where(eq(userProgrammes.userId, id));
+
+    const unitLength = e?.get("unitLength") as string;
+    const unitIds = Array.from({ length: Number(unitLength) }, (_, i) => {
+      const unitId = e?.get(`unitId-${i + 1}`) as string | null;
+      return { unitId, userId: id };
+    }).filter((dt): dt is { unitId: string; userId: string } => dt !== null);
+    if (unitIds.length > 0) await db.insert(unitUsers).values(unitIds);
 
     revalidatePath("/", "layout");
     return new Response(`${res[0].id}`, { status: 200 });
