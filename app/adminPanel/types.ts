@@ -334,10 +334,10 @@ export interface IFeedbackTypes {
   page: number;
   nextPage: boolean;
   prevPage: boolean;
-  data: Datum[];
+  data: FeedbackType[];
 }
 
-export interface Datum {
+export interface FeedbackType {
   name: string;
 }
 
@@ -347,10 +347,10 @@ export interface IFeedbacks {
   page: number;
   nextPage: boolean;
   prevPage: boolean;
-  data: Datum[];
+  data: Feedback[];
 }
 
-export interface Datum {
+export interface Feedback {
   id: string;
   title: string;
   description: string | null;

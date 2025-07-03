@@ -16,6 +16,7 @@ import EventForm from "./eventForm";
 import DeleteIcon from "./deleteIcon";
 import UnitForm from "./unitForm";
 import UnitTypeForm from "./unitTypeForm";
+import CategoryForm from "./categoryForm";
 
 interface props {
   //eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -170,6 +171,7 @@ const Table: React.FC<props> = ({ data, title }) => {
           {title === "Events" && <EventForm method="POST" />}
           {title === "Units" && <UnitForm method="POST" />}
           {title === "UnitTypes" && <UnitTypeForm method="POST" />}
+          {title === "Categories" && <CategoryForm method="POST" />}
         </WebModal>
       </div>
       <table className="table-auto w-full text-sm">
@@ -308,8 +310,15 @@ const Table: React.FC<props> = ({ data, title }) => {
                           />
                       )
                       }
+                      {title === "Categories" && (
+                        <CategoryForm
+                          method="PATCH"
+                          id={data.id}
+                          defaultValues={{ name: data.name }}
+                        />
+                      )}
                     </WebModal>
-                    {!(title === "Programmes" || title === "Units" || title === "UnitTypes") && (
+                    {!(title === "Programmes" || title === "Units" || title === "UnitTypes" || title === "Categories") && (
                       <Link
                         href={`/adminPanel/${String(title).toLowerCase()}/${data.id}`}
                       >
@@ -337,7 +346,7 @@ const Table: React.FC<props> = ({ data, title }) => {
                         </svg>
                       </div>
                     </Link>)}
-                    <DeleteIcon url={`${process.env.NEXT_PUBLIC_API_PATH}/${title.slice(0,-1).toLowerCase()}/${data.id}`}/>
+                    <DeleteIcon url={`${process.env.NEXT_PUBLIC_API_PATH}/${title === "Categories" ? "category" : title.slice(0,-1).toLowerCase()}/${data.id}`}/>
                   </div>
                 </td>
               </tr>
