@@ -30,7 +30,7 @@ export default function CollegeForm({ defaultValues, method, id }: CollegeFormPr
   });
   const onSubmit: SubmitHandler<CollegeFormData> = async (values) => {
     console.log(values)
-    const { success } = await submit(!id ? `api/college` : `api/college/${id}`, method, values)
+    const { success } = await submit(!id ? `${process.env.NEXT_PUBLIC_API_PATH}/college` : `${process.env.NEXT_PUBLIC_API_PATH}/college/${id}`, method, values)
     if (success) {
       reset();
     }

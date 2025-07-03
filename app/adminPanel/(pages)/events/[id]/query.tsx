@@ -7,7 +7,7 @@ const useEventQuery = (id:string, eventData: EventData | undefined) => {
         queryKey: ["event", id],
         enabled: eventData === undefined,
         queryFn: async () => {
-            const response = await fetch(`/api/event/${id}`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_PATH}/event/${id}`, {
                 credentials: "include",
             });
 

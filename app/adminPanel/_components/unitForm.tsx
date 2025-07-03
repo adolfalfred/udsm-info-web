@@ -35,8 +35,8 @@ export default function UnitForm({ method, id, defaultValues }: {
   const onSubmit: SubmitHandler<UnitFormData> = async (values) => {
     const { success } = await submit(
       !id
-        ? `api/unit`
-        : `api/unit/${id}`,
+        ? `${process.env.NEXT_PUBLIC_API_PATH}/unit`
+        : `${process.env.NEXT_PUBLIC_API_PATH}/unit/${id}`,
       method,
       //eslint-disable-next-line @typescript-eslint/no-explicit-any
       values as any

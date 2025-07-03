@@ -52,8 +52,8 @@ export default function ProgrammeForm({
     console.log(values);
     const { success } = await submit(
       !id
-        ? `api/programme`
-        : `api/programme/${id}`,
+        ? `${process.env.NEXT_PUBLIC_API_PATH}/programme`
+        : `${process.env.NEXT_PUBLIC_API_PATH}/programme/${id}`,
       method,
       values
     );

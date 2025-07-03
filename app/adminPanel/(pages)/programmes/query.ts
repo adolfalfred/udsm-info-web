@@ -6,7 +6,7 @@ const useProgrammeQuery = (search: string, limit: number, page: number) => {
     queryKey: ["programmes", { search, limit, page }],
     queryFn: async () => {
       const response = await fetch(
-        `/api/programme?s=${search}&limit=${limit}&page=${page}`,
+        `${process.env.NEXT_PUBLIC_API_PATH}/programme?s=${search}&limit=${limit}&page=${page}`,
         {
           credentials: "include",
         }

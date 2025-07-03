@@ -16,7 +16,7 @@ const Main = () => {
     const {data, isLoading, isError} = useQuery({
         queryKey: ['department', params.id],
         queryFn: async () => {
-            const response = await fetch(`/api/department/${params.id}`)
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_PATH}/department/${params.id}`)
              
             if(!response.ok){
                 throw new Error("There is something wrong while querying the data")

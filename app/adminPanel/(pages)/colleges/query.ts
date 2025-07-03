@@ -5,7 +5,7 @@ const useCollegeQuery = (search: string, limit: number, page: number) => {
     queryKey: ["colleges", { search, limit, page }],
     queryFn: async () => {
       const response = await fetch(
-        `/api/college?s=${search}&limit=${limit}&page=${page}`,
+        `${process.env.NEXT_PUBLIC_API_PATH}/college?s=${search}&limit=${limit}&page=${page}`,
         {
           credentials: "include",
         }
