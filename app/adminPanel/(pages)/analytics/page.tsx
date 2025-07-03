@@ -4,6 +4,7 @@ import UpcomingEventCard from "../../_components/upcomingEventCard";
 import UserBarCharts from "../../_components/charts/userBarChart";
 import UserAreaChart from "../../_components/charts/userAreaChart";
 import FeedbackAnalytics from "../../_components/charts/feedbackAnalytics";
+import EventAnalytics from "../../_components/charts/eventAnalytics";
 import FeedbackStatCards from "../../_components/feedbackStatCards";
 
 const Analytics = () => {
@@ -19,7 +20,7 @@ const Analytics = () => {
       </div>
       <div className="w-[95%] rounded-xl flex justify-between gap-4 text-white font-bold">
         <div className="w-[35%]">
-          <FeedbackAnalytics/>
+          <EventAnalytics/>
         </div>
         <div className="w-[35%]">
           <FeedbackAnalytics/>

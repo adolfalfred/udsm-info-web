@@ -141,7 +141,7 @@ const Table: React.FC<props> = ({ data, title }) => {
             ))}
           </DropdownMenu>
         </Dropdown>
-        <WebModal
+        {title !== "Users" &&<WebModal
           title={`Add ${title}`}
           icon={
             <svg
@@ -172,7 +172,7 @@ const Table: React.FC<props> = ({ data, title }) => {
           {title === "Units" && <UnitForm method="POST" />}
           {title === "UnitTypes" && <UnitTypeForm method="POST" />}
           {title === "Categories" && <CategoryForm method="POST" />}
-        </WebModal>
+        </WebModal>}
       </div>
       <table className="table-auto w-full text-sm">
         <thead>
@@ -231,7 +231,7 @@ const Table: React.FC<props> = ({ data, title }) => {
                 )}
                 <td className="text-white/60">
                   <div className="flex items-center gap-2">
-                    <WebModal
+{                    title !== "Users" && <WebModal
                       title={`Edit ${title}`}
                       icon={
                         <svg
@@ -317,8 +317,8 @@ const Table: React.FC<props> = ({ data, title }) => {
                           defaultValues={{ name: data.name }}
                         />
                       )}
-                    </WebModal>
-                    {!(title === "Programmes" || title === "Units" || title === "UnitTypes" || title === "Categories") && (
+                    </WebModal>}
+                    {!(title === "Programmes" || title === "Units" || title === "UnitTypes" || title === "Categories" ) && (
                       <Link
                         href={`/adminPanel/${String(title).toLowerCase()}/${data.id}`}
                       >

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import React from "react";
+import LogoutButton from "./LogoutButton";
 
 const SideNav = () => {
   return (
@@ -156,6 +157,7 @@ const SideNav = () => {
           </Link>
         </ul>
       </div>
+      <LogoutButton />
     </div>
   );
 };
