@@ -1,4 +1,4 @@
-import { asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 import { NeonDbError } from "@neondatabase/serverless";
 import { chatMembers, users } from "@/drizzle/schema";
@@ -36,16 +36,16 @@ export default async function getRequest(request: NextRequest) {
       ids = await db.query.users
         .findMany({
           where: or(
-            ilike(users.name, s),
-            ilike(users.email, s),
-            ilike(users.regNo, s)
+            ilike(users.name, `%${s}%`),
+            ilike(users.email, `%${s}%`),
+            ilike(users.regNo, `%${s}%`)
           ),
           columns: { id: true },
         })
         .then((res) => res.map((item) => item.id));
     }
 
-    const where = or(
+    const where = and(
       chat ? eq(chatMembers.chatId, chat) : undefined,
       admin !== undefined ? eq(chatMembers.isAdmin, admin) : undefined,
       ids.length > 0 ? inArray(chatMembers.userId, ids) : undefined
