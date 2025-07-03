@@ -1,6 +1,6 @@
 "use client";
 import { useForm, SubmitHandler } from "react-hook-form";
-import { useSubmit } from "@/app/hooks/useSubmit";
+import { useSubmit } from "../../../hooks/useSubmit";
 
 interface UnitTypeFormData {
   name: string;

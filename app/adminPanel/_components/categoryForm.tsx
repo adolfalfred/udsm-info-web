@@ -1,6 +1,6 @@
 import React from 'react';
 import { useForm, SubmitHandler } from 'react-hook-form';
-import { useSubmit } from '@/app/hooks/useSubmit';
+import { useSubmit } from '../../../hooks/useSubmit';
 
 interface CategoryFormData {
   name: string;

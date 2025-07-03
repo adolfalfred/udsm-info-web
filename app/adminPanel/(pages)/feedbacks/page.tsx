@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import FeedbackStats from '../../_components/feedbackStats'
 import TableSkeleton from '../../_components/tableSkeleton'
 import FeedbackCard from '../../_components/feedbackCard'

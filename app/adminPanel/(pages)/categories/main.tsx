@@ -1,5 +1,4 @@
 "use client";
-import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import Table from "../../_components/table";
 import TableSkeleton from "../../_components/tableSkeleton";

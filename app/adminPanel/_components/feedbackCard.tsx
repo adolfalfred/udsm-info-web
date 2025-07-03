@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Feedback } from '../types';
 import WebModal from './modal';
-import { useSubmit } from '@/app/hooks/useSubmit';
+import { useSubmit } from '../../../hooks/useSubmit';
 import { useQueryClient } from '@tanstack/react-query';
 
 interface FeedbackCardProps {
