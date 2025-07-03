@@ -49,7 +49,7 @@ export default function DepartmentForm({
   useEffect(() => {
     const fetchColleges = async () => {
       const { data } = await FetchData(
-        `${process.env.NEXT_PUBLIC_API_PATH}/college`
+        `api/college`
       );
       setColleges(data.data);
     };
@@ -60,8 +60,8 @@ export default function DepartmentForm({
     console.log(values);
     const { success } = await submit(
       !id
-        ? `${process.env.NEXT_PUBLIC_API_PATH}/department`
-        : `${process.env.NEXT_PUBLIC_API_PATH}/department/${id}`,
+        ? `api/department`
+        : `api/department/${id}`,
       method,
       values
     );

@@ -79,7 +79,7 @@ const EventForm = ({ method, id }: { method: string; id?: string; }) => {
     });
 
     const { success } = await submit(
-      !id ? `${process.env.NEXT_PUBLIC_API_PATH}/event` : `${process.env.NEXT_PUBLIC_API_PATH}/event/${id}`,
+      !id ? `api/event` : `api/event/${id}`,
       method,
       formData
     );
