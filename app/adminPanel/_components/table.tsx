@@ -346,7 +346,7 @@ const Table: React.FC<props> = ({ data, title }) => {
                         </svg>
                       </div>
                     </Link>)}
-                    <DeleteIcon url={`${process.env.NEXT_PUBLIC_API_PATH}/${title === "Categories" ? "category" : title.slice(0,-1).toLowerCase()}/${data.id}`}/>
+                    <DeleteIcon url={`api/${title === "Categories" ? "category" : title.slice(0,-1).toLowerCase()}/${data.id}`}/>
                   </div>
                 </td>
               </tr>

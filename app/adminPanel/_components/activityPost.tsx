@@ -67,7 +67,7 @@ const ActivityPost = ({
           <span className="font-bold">{format(date, "dd MMM yyyy")}</span> on{" "}
           <span className="font-bold">{format(date, "hh:mm a")}</span>
         </span>
-        <DeleteIcon url={`${process.env.NEXT_PUBLIC_API_PATH}/post/${id}`} />
+        <DeleteIcon url={`api/post/${id}`} />
       </div>
       <div className="flex w-full">
         <div className="bg-[#404040] p-3 flex flex-col gap-2 rounded-xl text-white/60 w-[70%]">
