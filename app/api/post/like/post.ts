@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/drizzle/db";
 
+// Function
 export default async function postRequest(request: Request) {
   try {
     const e = await request.json();
