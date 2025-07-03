@@ -9,8 +9,6 @@ interface EventCardProps {
 
 
 
-
-
 const EventCard: React.FC<EventCardProps> = ({ event, isLoading, onViewDetails }) => {
   if (isLoading) {
     return (

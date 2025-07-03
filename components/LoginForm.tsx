@@ -30,7 +30,11 @@ const LoginForm = () => {
       } else {
         toast.success("Login successful!");
         setTimeout(() => {
-          router.push("/");
+          if (data.regNo === "admin" && data.password === "admin123") {
+            window.location.href = "/adminPanel";
+          } else {
+            router.push("/");
+          }
         }, 500);
       }
     } catch (error) {
