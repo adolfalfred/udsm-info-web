@@ -36,6 +36,7 @@ const College = () => {
   const { data: users } = useUserQuery("", 10, 1);
   const { data: departments } = useDepartmentQuery("", 10, 1);
   const { data: programmes } = useProgrammeQuery("", 10, 1);
+  const [title, setTitle] = useState("")
 
   useEffect(() => {
     const userData = users?.data || cachedUsers?.data || [];
@@ -55,6 +56,7 @@ const College = () => {
       dept.collegeId === collegeId
     ).length;
 
+    setTitle(departmentData.find((department) => department.collegeId === collegeId)?.college.name ?? "")
     // Count programmes in this college
     const programmesCount = programmeData.filter((prog) => 
       prog.department?.collegeId === collegeId
@@ -135,6 +137,7 @@ const College = () => {
 
   return (
     <div className="w-full flex flex-col items-center overflow-auto py-10 gap-10">
+      <h1 className="text-4xl font-extrabold text-start w-[94%]">{title}</h1>
       <div className="flex justify-between w-[95%] gap-10">
         {collegeStats.map((collegestat, index) => (
           <CollegeStatCard

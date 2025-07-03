@@ -15,6 +15,8 @@ import ProgrammeForm from "./programmeForm";
 import EventForm from "./eventForm";
 import DeleteIcon from "./deleteIcon";
 import UnitForm from "./unitForm";
+import UnitTypeForm from "./unitTypeForm";
+import CategoryForm from "./categoryForm";
 
 interface props {
   //eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -139,7 +141,7 @@ const Table: React.FC<props> = ({ data, title }) => {
             ))}
           </DropdownMenu>
         </Dropdown>
-        <WebModal
+        {title !== "Users" &&<WebModal
           title={`Add ${title}`}
           icon={
             <svg
@@ -168,7 +170,9 @@ const Table: React.FC<props> = ({ data, title }) => {
           {title === "Programmes" && <ProgrammeForm method="POST" />}
           {title === "Events" && <EventForm method="POST" />}
           {title === "Units" && <UnitForm method="POST" />}
-        </WebModal>
+          {title === "UnitTypes" && <UnitTypeForm method="POST" />}
+          {title === "Categories" && <CategoryForm method="POST" />}
+        </WebModal>}
       </div>
       <table className="table-auto w-full text-sm">
         <thead>
@@ -227,7 +231,7 @@ const Table: React.FC<props> = ({ data, title }) => {
                 )}
                 <td className="text-white/60">
                   <div className="flex items-center gap-2">
-                    <WebModal
+{                    title !== "Users" && <WebModal
                       title={`Edit ${title}`}
                       icon={
                         <svg
@@ -298,12 +302,28 @@ const Table: React.FC<props> = ({ data, title }) => {
                           method="PATCH"
                         />
                       )}
-                    </WebModal>
-                    <Link
-                      href={`/adminPanel/${title.toLowerCase()}/${data.id}`}
-                    >
-                      <div className="p-2 rounded-lg hover:bg-[#404040] cursor-pointer">
-                        <svg
+                      {title === "UnitTypes" && (
+                        <UnitTypeForm
+                            method="PATCH"
+                            id={data.id}
+                            defaultValues={{ name: data.name, description: data.description }}
+                          />
+                      )
+                      }
+                      {title === "Categories" && (
+                        <CategoryForm
+                          method="PATCH"
+                          id={data.id}
+                          defaultValues={{ name: data.name }}
+                        />
+                      )}
+                    </WebModal>}
+                    {!(title === "Programmes" || title === "Units" || title === "UnitTypes" || title === "Categories" ) && (
+                      <Link
+                        href={`/adminPanel/${String(title).toLowerCase()}/${data.id}`}
+                      >
+                        <div className="p-2 rounded-lg hover:bg-[#404040] cursor-pointer">
+                          <svg
                           xmlns="http://www.w3.org/2000/svg"
                           fill="none"
                           width="24"
@@ -325,8 +345,8 @@ const Table: React.FC<props> = ({ data, title }) => {
                           />
                         </svg>
                       </div>
-                    </Link>
-                    <DeleteIcon url={`${process.env.NEXT_PUBLIC_API_PATH}/event/${data.id}`}/>
+                    </Link>)}
+                    <DeleteIcon url={`${process.env.NEXT_PUBLIC_API_PATH}/${title === "Categories" ? "category" : title.slice(0,-1).toLowerCase()}/${data.id}`}/>
                   </div>
                 </td>
               </tr>

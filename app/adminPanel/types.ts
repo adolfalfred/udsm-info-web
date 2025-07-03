@@ -334,10 +334,10 @@ export interface IFeedbackTypes {
   page: number;
   nextPage: boolean;
   prevPage: boolean;
-  data: Datum[];
+  data: FeedbackType[];
 }
 
-export interface Datum {
+export interface FeedbackType {
   name: string;
 }
 
@@ -347,10 +347,10 @@ export interface IFeedbacks {
   page: number;
   nextPage: boolean;
   prevPage: boolean;
-  data: Datum[];
+  data: Feedback[];
 }
 
-export interface Datum {
+export interface Feedback {
   id: string;
   title: string;
   description: string | null;
@@ -370,4 +370,46 @@ export interface User {
   email: string;
   phone: string;
   image: string | null;
+}
+
+export interface ICategories {
+  total:    number;
+  pages:    number;
+  page:     number;
+  nextPage: boolean;
+  prevPage: boolean;
+  data:     Category[];
+}
+
+export interface Category {
+  id:        number;
+  name:      string;
+  image:     null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface IUnitType {
+  total:    number;
+  pages:    number;
+  page:     number;
+  nextPage: boolean;
+  prevPage: boolean;
+  data:     TheUnitType[];
+}
+
+export interface TheUnitType {
+  id:          number;
+  name:        string;
+  description: null;
+  createdAt:   Date;
+  updatedAt:   Date;
+  units:       TheUnit[];
+}
+
+export interface TheUnit {
+  id:          string;
+  name:        string;
+  description: null;
+  unitTypeId:  number;
 }
